@@ -128,6 +128,26 @@ service cloud.firestore {
              data.updatedAt is timestamp;
     }
 
+    function isValidScheduleBackup(data) {
+      return data.keys().hasAll([
+               'backupId', 'reason', 'dataSource', 'visibility',
+               'totalTrips', 'trips', 'createdBy', 'createdByName', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'backupId', 'reason', 'dataSource', 'visibility',
+               'totalTrips', 'trips', 'createdBy', 'createdByName', 'createdAt'
+             ]) &&
+             isValidId(data.backupId) &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 64 &&
+             data.dataSource in ['scheduled', 'demo'] &&
+             data.visibility == 'team' &&
+             data.totalTrips is int && data.totalTrips >= 1 && data.totalTrips <= 500 &&
+             data.trips is list && data.trips.size() >= 1 && data.trips.size() <= 500 && data.trips[0] is map &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 128 &&
+             data.createdAt is timestamp;
+    }
+
     // 4. Users Collection
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isGeneralManager());
@@ -251,6 +271,22 @@ service cloud.firestore {
                       'updatedAt'
                     ]);
       allow delete: if isValidId(scheduleId) && isGeneralManager();
+    }
+
+    // 8. Automatic Schedule Backups Collection
+    match /schedule_backups/{backupId} {
+      allow get: if isValidId(backupId) && isAuthorizedUser();
+      allow list: if isBootstrappedAdmin() ||
+                  (isSignedIn() && (resource.data.createdBy == request.auth.uid || resource.data.visibility == 'team'));
+      allow create: if isValidId(backupId) &&
+                    isAuthorizedUser() &&
+                    isValidScheduleBackup(incoming()) &&
+                    incoming().backupId == backupId &&
+                    incoming().createdBy == request.auth.uid &&
+                    incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(backupId) &&
+                    (isGeneralManager() || (isAuthorizedUser() && existing().createdBy == request.auth.uid));
     }
   }
 }

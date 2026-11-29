@@ -30,6 +30,7 @@ interface CityRouteMapProps {
   onSelectTrip?: (trip: Trip) => void;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
+  embedded?: boolean;
 }
 
 const CITIES: Record<CityId, CityNode> = {
@@ -161,6 +162,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
   onSelectTrip,
   isExpanded = false,
   onToggleExpand,
+  embedded = false,
 }) => {
   const [statusFilter, setStatusFilter] = useState<'all' | MapStatusCategory>('all');
   const [selectedCity, setSelectedCity] = useState<CityId | null>(null);
@@ -303,9 +305,9 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
 
   return (
     <section
-      className={`w-full card-white rounded-2xl p-4 sm:p-6 select-none flex flex-col gap-4 ${
-        isExpanded ? 'flex-1' : ''
-      }`}
+      className={`w-full select-none flex flex-col gap-4 ${
+        embedded ? '' : 'card-white rounded-2xl p-4 sm:p-6'
+      } ${isExpanded ? 'flex-1' : ''}`}
     >
       {/* Header & Interactive Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">

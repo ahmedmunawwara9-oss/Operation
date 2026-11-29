@@ -10,6 +10,7 @@ export interface ScheduleKPIs {
   delayedConfirmedTrips: number;
   unconfirmedExceededTrips: number;
   uniqueBusesCount: number;
+  inProgressBusesCount?: number;
   uniqueDriversCount: number;
   conflictCount: number;
   totalPassengers: number;
@@ -191,6 +192,7 @@ export function calculateFleetKPIs(
   });
 
   const uniqueBuses = new Set<string>();
+  const inProgressBuses = new Set<string>();
   const uniqueDrivers = new Set<string>();
   let totalActiveToday = 0;
   let inProgress = 0;
@@ -216,6 +218,9 @@ export function calculateFleetKPIs(
       upcoming++;
     } else {
       inProgress++;
+      if (t.busId && t.busId !== 'غير محدد') {
+        inProgressBuses.add(t.busId);
+      }
     }
 
     if (t.conflicts && t.conflicts.length > 0) {
@@ -241,6 +246,7 @@ export function calculateFleetKPIs(
     delayedConfirmedTrips: delayedConfirmed,
     unconfirmedExceededTrips: unconfirmedExceeded,
     uniqueBusesCount: uniqueBuses.size,
+    inProgressBusesCount: inProgressBuses.size > 0 ? inProgressBuses.size : inProgress,
     uniqueDriversCount: uniqueDrivers.size,
     conflictCount,
     totalPassengers,

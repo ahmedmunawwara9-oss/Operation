@@ -13,12 +13,15 @@ import {
   FileText,
   Loader2,
   MoreHorizontal,
+  WifiOff,
 } from 'lucide-react';
 import { formatArabicDate, formatDigitalClock } from '../services/dateTimeUtils';
 import { AppUser } from '../services/firebase';
 import { Trip } from '../types';
 import { ScheduleKPIs } from '../services/scheduleEngine';
 import { exportTripsToExcel, exportTripsToPDF } from '../services/reportExporter';
+import { PWAInstallButton } from './PWAInstallButton';
+import { useConnectivityCheck } from '../hooks/useConnectivityCheck';
 
 interface HeaderProps {
   currentTime: Date;
@@ -53,6 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState<boolean>(false);
   const [exportingType, setExportingType] = useState<'excel' | 'pdf' | null>(null);
+  const { isConnected } = useConnectivityCheck();
   const userMenuRef = useRef<HTMLDivElement>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -150,14 +154,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="w-full relative mb-4 select-none z-30">
-      <div className="card-white rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 relative">
+      <div className="card-white rounded-2xl px-6 py-3.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 relative">
         {/* Right Section: 56x56 Logo + Brand Name + Operations Lines */}
         <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div className="w-14 h-14 rounded-xl bg-white p-1 border border-[#A9DDF5] dark:border-slate-600 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#F8FAFD] p-1 border border-[#A9DDF5] dark:border-[#4A9FD8]/50 flex items-center justify-center shrink-0 shadow-2xs dark:shadow-[0_2px_14px_rgba(74,159,216,0.22)] transition-colors">
             <img
-              src={`${import.meta.env.BASE_URL}assets/aistudio/logo_df9a0408.jpeg`}
+              src={`${import.meta.env.BASE_URL}assets/aistudio/du__2__931024fd.png`}
               alt="شعار درة المنورة لنقل الحجاج والمعتمرين - DMTC"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain rounded-lg"
               referrerPolicy="no-referrer"
             />
           </div>
@@ -179,10 +183,22 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex flex-wrap items-center gap-3 justify-end mr-auto">
           {/* Combined Live Status + Clock + Date Card */}
           <div className="flex items-center gap-3 bg-[#F7FBFE] dark:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700">
-            <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#22A06B] dark:text-emerald-400 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-[#22A06B] dot-pulse-live shrink-0" aria-hidden="true" />
-              <span>مباشر</span>
-            </div>
+            {isConnected ? (
+              <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#22A06B] dark:text-emerald-400 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-[#22A06B] dot-pulse-live shrink-0" aria-hidden="true" />
+                <span>مباشر</span>
+              </div>
+            ) : (
+              <div
+                role="status"
+                aria-live="polite"
+                title="تعذر الوصول للخادم في آخر فحص"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#D92D20]/10 border border-[#D92D20]/30 text-[12px] font-bold text-[#D92D20] dark:text-red-400 shrink-0"
+              >
+                <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>غير متصل</span>
+              </div>
+            )}
 
             <div className="h-6 w-px bg-[#A9DDF5] dark:bg-slate-700 shrink-0" aria-hidden="true" />
 
@@ -200,7 +216,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Primary Orange Export Button with PDF & Excel Dropdown */}
+          {/* Conditional PWA Install Button (only visible when beforeinstallprompt is available) */}
+          <PWAInstallButton />
+
+          {/* Smaller Outline Export Button (#31037F border & purple text) with PDF & Excel Dropdown */}
           <div className="relative" ref={exportMenuRef}>
             <button
               type="button"
@@ -209,16 +228,16 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={isExportMenuOpen}
               aria-haspopup="menu"
               title={trips.length === 0 ? 'استورد جدول رحلات أولاً لتفعيل التصدير' : 'تصدير التقارير'}
-              className="h-10 inline-flex items-center gap-2 px-4 rounded-xl bg-[#E8742A] hover:bg-[#d5651e] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-bold shadow-xs transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] whitespace-nowrap"
+              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-transparent hover:bg-[#31037F]/6 dark:hover:bg-[#A9DDF5]/10 disabled:opacity-45 disabled:cursor-not-allowed border border-[#31037F] dark:border-[#A9DDF5]/60 text-[#31037F] dark:text-[#A9DDF5] text-[12px] font-bold transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/35 whitespace-nowrap"
             >
               {exportingType ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
-                <Download className="w-4 h-4 shrink-0" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
               )}
               <span>تصدير</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-150 ${
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
                   isExportMenuOpen ? 'rotate-180' : ''
                 }`}
               />

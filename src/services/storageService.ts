@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
   ACK_ALERTS: 'smart_bus_fleet_ack_alerts_v1',
   ARCHIVED_TODAY: 'dmtc_archived_today_v1',
   RESTORED_TRIP_IDS: 'dmtc_restored_trip_ids_v1',
+  PENDING_CLOUD_SYNC: 'dmtc_pending_cloud_sync_v1',
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -326,6 +327,26 @@ export function getExplicitClearMsFromStorage(): number {
   }
 }
 
+export function setPendingCloudSyncFlag(pending: boolean): void {
+  try {
+    if (pending) {
+      localStorage.setItem(STORAGE_KEYS.PENDING_CLOUD_SYNC, String(Date.now()));
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.PENDING_CLOUD_SYNC);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function hasPendingCloudSyncFlag(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEYS.PENDING_CLOUD_SYNC));
+  } catch {
+    return false;
+  }
+}
+
 export function clearSavedData(): void {
   try {
     localStorage.removeItem(STORAGE_KEYS.TRIPS);
@@ -335,6 +356,7 @@ export function clearSavedData(): void {
     localStorage.removeItem(STORAGE_KEYS.ACK_ALERTS);
     localStorage.removeItem(STORAGE_KEYS.ARCHIVED_TODAY);
     localStorage.removeItem(STORAGE_KEYS.RESTORED_TRIP_IDS);
+    localStorage.removeItem(STORAGE_KEYS.PENDING_CLOUD_SYNC);
   } catch (err) {
     console.error('Failed to clear trips:', err);
   }

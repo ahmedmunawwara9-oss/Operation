@@ -172,7 +172,7 @@ export function exportTripsToExcel(trips: Trip[], options: ExportReportOptions =
 
 async function fetchLogoAsDataUrl(): Promise<string | null> {
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}assets/aistudio/logo_df9a0408.jpeg`);
+    const res = await fetch(`${import.meta.env.BASE_URL}assets/aistudio/du__2__931024fd.png`);
     if (!res.ok) return null;
     const blob = await res.blob();
     return await new Promise<string>((resolve, reject) => {

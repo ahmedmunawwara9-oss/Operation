@@ -44,6 +44,12 @@ export interface Trip {
   delayMinutes?: number;
   isElapsedAtImport?: boolean;
 
+  // Sync & Soft-Delete Metadata
+  updatedAt?: number;
+  updatedBy?: string;
+  deleted?: boolean;
+  deletedAt?: number;
+
   // Runtime computed fields
   status: TripStatus;
   progress: number;           // 0 to 1
@@ -131,3 +137,15 @@ export interface ScheduleArchive {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ScheduleBackup {
+  backupId: string;
+  reason: string;
+  dataSource: DataSourceType;
+  totalTrips: number;
+  trips: Trip[];
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+}
+

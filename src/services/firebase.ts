@@ -12,8 +12,12 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   doc,
   getDoc,
+  getDocs,
   getDocFromServer,
   setDoc,
   updateDoc,
@@ -26,7 +30,8 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { Trip, ScheduleArchive, DataSourceType } from '../types';
+import { Trip, ScheduleArchive, ScheduleBackup, DataSourceType } from '../types';
+import { capTripsForCloudStorage, filterActiveTrips } from './syncEngine';
 
 // Bootstrapped General Manager email from runtime
 export const BOOTSTRAPPED_GM_EMAIL = 'ahmedmunawwara9@gmail.com';
@@ -40,8 +45,35 @@ const secondaryApp =
   getApps().find((a) => a.name === SECONDARY_APP_NAME) ||
   initializeApp(firebaseConfig, SECONDARY_APP_NAME);
 
-// Initialize Firestore with custom database ID
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// Initialize Firestore with custom database ID & offline persistent cache
+function createFirestoreInstance() {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      firebaseConfig.firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = createFirestoreInstance();
+
+async function testConnection(): Promise<void> {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+void testConnection();
 
 // Initialize Auth instances
 export const auth = getAuth(app);
@@ -615,6 +647,14 @@ function serializeTripForArchive(trip: Trip): Record<string, unknown> {
     clean.delayMinutes = Math.round(trip.delayMinutes);
   }
   if (trip.isElapsedAtImport) clean.isElapsedAtImport = true;
+  if (typeof trip.updatedAt === 'number' && Number.isFinite(trip.updatedAt)) {
+    clean.updatedAt = Math.round(trip.updatedAt);
+  }
+  if (trip.updatedBy) clean.updatedBy = String(trip.updatedBy).slice(0, 128);
+  if (trip.deleted === true) clean.deleted = true;
+  if (typeof trip.deletedAt === 'number' && Number.isFinite(trip.deletedAt)) {
+    clean.deletedAt = Math.round(trip.deletedAt);
+  }
 
   return clean;
 }
@@ -1027,12 +1067,14 @@ export async function saveActiveScheduleToCloud(params: {
   trips: Trip[];
   dataSource: DataSourceType;
   updatedByName: string;
-}): Promise<void> {
+  onError?: (err: Error) => void;
+}): Promise<boolean> {
   const uid = auth.currentUser?.uid;
-  if (!uid) return;
+  if (!uid) return false;
 
   const schedulePath = `active_schedules/${ACTIVE_SCHEDULE_DOC_ID}`;
-  const serializedTrips = params.trips.slice(0, 500).map(serializeTripForArchive);
+  const prioritizedTrips = capTripsForCloudStorage(params.trips, 500);
+  const serializedTrips = prioritizedTrips.map(serializeTripForArchive);
   if (params.trips.length > 500) {
     console.warn('Active schedule exceeded 500 trips; cloud sync capped at 500 trips.');
   }
@@ -1049,13 +1091,139 @@ export async function saveActiveScheduleToCloud(params: {
 
   try {
     await setDoc(doc(db, 'active_schedules', ACTIVE_SCHEDULE_DOC_ID), payload);
+    return true;
   } catch (err) {
     try {
       handleFirestoreError(err, OperationType.WRITE, schedulePath);
     } catch (wrapped) {
-      console.warn('Active schedule cloud sync warning:', wrapped);
+      const errorObj = wrapped instanceof Error ? wrapped : new Error(String(wrapped));
+      console.warn('Active schedule cloud sync warning:', errorObj);
+      params.onError?.(errorObj);
+    }
+    return false;
+  }
+}
+
+const LOCAL_LATEST_BACKUP_KEY = 'dmtc_latest_schedule_backup_v1';
+
+/**
+ * Automatically saves a backup snapshot in Firestore before any full schedule replacement.
+ */
+export async function savePreReplaceBackupToCloud(params: {
+  trips: Trip[];
+  dataSource: DataSourceType;
+  reason: string;
+  createdByName: string;
+}): Promise<ScheduleBackup | null> {
+  const activeTrips = filterActiveTrips(params.trips);
+  if (activeTrips.length === 0) return null;
+
+  const uid = auth.currentUser?.uid;
+  const cleanCreatorName = (params.createdByName || 'مستخدم النظام').trim().slice(0, 128) || 'مستخدم النظام';
+  const cleanReason = (params.reason || 'full_replace').trim().slice(0, 64) || 'full_replace';
+  const cleanSource: DataSourceType = params.dataSource === 'demo' ? 'demo' : 'scheduled';
+  const backupId = `bkp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const serializedTrips = activeTrips.slice(0, 500).map(serializeTripForArchive);
+  const nowIso = new Date().toISOString();
+
+  const localBackup: ScheduleBackup = {
+    backupId,
+    reason: cleanReason,
+    dataSource: cleanSource,
+    totalTrips: serializedTrips.length,
+    trips: activeTrips.slice(0, 500),
+    createdBy: uid || 'local',
+    createdByName: cleanCreatorName,
+    createdAt: nowIso,
+  };
+
+  try {
+    localStorage.setItem(LOCAL_LATEST_BACKUP_KEY, JSON.stringify(localBackup));
+  } catch {
+    // ignore storage errors
+  }
+
+  if (!uid) return localBackup;
+
+  const backupPath = `schedule_backups/${backupId}`;
+  const payload = {
+    backupId,
+    reason: cleanReason,
+    dataSource: cleanSource,
+    visibility: 'team',
+    totalTrips: serializedTrips.length,
+    trips: serializedTrips,
+    createdBy: uid,
+    createdByName: cleanCreatorName,
+    createdAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'schedule_backups', backupId), payload);
+    return localBackup;
+  } catch (err) {
+    console.warn('Pre-replace cloud backup failed:', err);
+    try {
+      handleFirestoreError(err, OperationType.CREATE, backupPath);
+    } catch {
+      // Fallback already cached locally
+    }
+    return localBackup;
+  }
+}
+
+/**
+ * Fetches the newest backup snapshot from Firestore (or local cache fallback if offline).
+ */
+export async function fetchLatestBackupSnapshotFromCloud(): Promise<ScheduleBackup | null> {
+  const uid = auth.currentUser?.uid;
+
+  if (uid) {
+    const backupsRef = collection(db, 'schedule_backups');
+    const q = query(backupsRef, where('visibility', '==', 'team'));
+    try {
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        const list: ScheduleBackup[] = snap.docs.map((docSnap) => {
+          const d = docSnap.data();
+          return {
+            backupId: (d.backupId as string) || docSnap.id,
+            reason: (d.reason as string) || 'full_replace',
+            dataSource: d.dataSource === 'demo' ? 'demo' : 'scheduled',
+            totalTrips: typeof d.totalTrips === 'number' ? d.totalTrips : 0,
+            trips: Array.isArray(d.trips) ? (d.trips as Trip[]) : [],
+            createdBy: (d.createdBy as string) || '',
+            createdByName: (d.createdByName as string) || 'مستخدم النظام',
+            createdAt: formatFirestoreDate(d.createdAt) || '',
+          };
+        });
+        list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        if (list[0] && list[0].trips.length > 0) {
+          return list[0];
+        }
+      }
+    } catch (err) {
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'schedule_backups');
+      } catch (wrappedErr) {
+        console.warn('Failed to fetch cloud backup snapshot:', wrappedErr);
+      }
     }
   }
+
+  try {
+    const raw = localStorage.getItem(LOCAL_LATEST_BACKUP_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as ScheduleBackup;
+      if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  return null;
 }
 
 export interface CloudActiveSchedule {
@@ -1103,7 +1271,9 @@ function mapCloudScheduleSnapshot(
  * Fetches the authoritative cloud active schedule from Firestore server on startup
  * for timestamp comparison against local IndexedDB / localStorage copies.
  */
-export async function fetchCloudActiveSchedule(): Promise<CloudActiveSchedule | null> {
+export async function fetchCloudActiveSchedule(options?: {
+  onError?: (err: Error) => void;
+}): Promise<CloudActiveSchedule | null> {
   const uid = auth.currentUser?.uid;
   if (!uid) return null;
 
@@ -1113,6 +1283,9 @@ export async function fetchCloudActiveSchedule(): Promise<CloudActiveSchedule | 
     if (!serverSnap.exists()) return null;
     return mapCloudScheduleSnapshot(serverSnap.data() as Record<string, unknown>, false);
   } catch (serverErr) {
+    const errorObj =
+      serverErr instanceof Error ? serverErr : new Error('تعذر جلب البيانات من الخادم');
+    options?.onError?.(errorObj);
     try {
       const fallbackSnap = await getDoc(docRef);
       if (!fallbackSnap.exists()) return null;

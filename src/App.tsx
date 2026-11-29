@@ -23,7 +23,17 @@ import {
   loadRestoredTripIdsFromStorage,
   markExplicitClearInStorage,
   getExplicitClearMsFromStorage,
+  setPendingCloudSyncFlag,
+  hasPendingCloudSyncFlag,
 } from './services/storageService';
+import {
+  analyzeAndMergePerTrip,
+  buildFullTripsSignature,
+  capTripsForCloudStorage,
+  filterActiveTrips,
+  softDeleteTrips,
+  stampTripsMetadata,
+} from './services/syncEngine';
 import {
   computeAllTripsRuntime,
   calculateFleetKPIs,
@@ -37,7 +47,13 @@ import { AnimatedBusMovementCenter } from './components/AnimatedBusMovementCente
 import { UpcomingDeparturesBoard } from './components/UpcomingDeparturesBoard';
 import { BottomPanels, TodayStatusCard } from './components/BottomPanels';
 import { CityRouteMap } from './components/CityRouteMap';
-import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 import { DailyTripTimeline } from './components/DailyTripTimeline';
 import { OperationalAnalytics } from './components/OperationalAnalytics';
 import { AlertCenter } from './components/AlertCenter';
@@ -70,87 +86,13 @@ import {
   subscribeToActiveSchedule,
   fetchCloudActiveSchedule,
   fetchTodayAutoArchivedTrips,
+  savePreReplaceBackupToCloud,
+  fetchLatestBackupSnapshotFromCloud,
   auth,
   db,
 } from './services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
-
-function buildTripsSignature(list: Trip[]): string {
-  return list
-    .map(
-      (t) =>
-        `${t.id}|${t.tripNumber}|${t.busId}|${t.tripDate}|${t.departureTime}|${t.arrivalTime}|${t.actualStatus || ''}|${t.actualArrivalTime || ''}|${t.delayMinutes || 0}`
-    )
-    .join(';');
-}
-
-function getReconcileTripKey(t: Trip): string {
-  const num = String(t.tripNumber || '').trim().toUpperCase();
-  return `${num}|${t.tripDate || ''}|${t.departureTime || ''}|${t.busId || ''}`;
-}
-
-function analyzeScheduleDiscrepancy(
-  localTrips: Trip[],
-  cloudTrips: Trip[],
-  localMs: number,
-  cloudMs: number
-): {
-  onlyInLocal: number;
-  onlyInCloud: number;
-  modified: number;
-  timeDiffMinutes: number;
-  isSignificant: boolean;
-} {
-  const localMap = new Map<string, Trip>();
-  for (const t of localTrips) {
-    localMap.set(getReconcileTripKey(t), t);
-  }
-  const cloudMap = new Map<string, Trip>();
-  for (const t of cloudTrips) {
-    cloudMap.set(getReconcileTripKey(t), t);
-  }
-
-  let onlyInLocal = 0;
-  let onlyInCloud = 0;
-  let modified = 0;
-
-  for (const [k, lt] of localMap.entries()) {
-    const ct = cloudMap.get(k);
-    if (!ct) {
-      onlyInLocal++;
-    } else if (
-      (lt.driverName || '') !== (ct.driverName || '') ||
-      (lt.arrivalTime || '') !== (ct.arrivalTime || '') ||
-      (lt.actualStatus || '') !== (ct.actualStatus || '') ||
-      (lt.actualArrivalTime || '') !== (ct.actualArrivalTime || '') ||
-      (lt.delayMinutes || 0) !== (ct.delayMinutes || 0)
-    ) {
-      modified++;
-    }
-  }
-
-  for (const k of cloudMap.keys()) {
-    if (!localMap.has(k)) {
-      onlyInCloud++;
-    }
-  }
-
-  const timeDiffMs = Math.abs(localMs - cloudMs);
-  const timeDiffMinutes = Math.round(timeDiffMs / 60000);
-  const isSignificant =
-    onlyInLocal + onlyInCloud >= 1 ||
-    modified >= 2 ||
-    (timeDiffMs >= 60000 && (localTrips.length !== cloudTrips.length || modified >= 1));
-
-  return {
-    onlyInLocal,
-    onlyInCloud,
-    modified,
-    timeDiffMinutes,
-    isSignificant,
-  };
-}
 
 export default function App() {
   // 1. Settings state
@@ -340,7 +282,10 @@ export default function App() {
   const [isDelayedDrawerOpen, setIsDelayedDrawerOpen] = useState<boolean>(false);
   const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
   const [showMoreDashboard, setShowMoreDashboard] = useState<boolean>(false);
+  const [dashboardMovementView, setDashboardMovementView] = useState<'list' | 'map'>('list');
   const [isMapExpanded, setIsMapExpanded] = useState<boolean>(false);
+  const [dataSyncError, setDataSyncError] = useState<string | null>(null);
+  const [isRetryingSync, setIsRetryingSync] = useState<boolean>(false);
 
   // Live Clock loop
   useEffect(() => {
@@ -350,14 +295,17 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Conflict Detection and Alert Generation
+  // Active (non soft-deleted) trips displayed in the UI
+  const activeRawTrips = useMemo(() => filterActiveTrips(rawTrips), [rawTrips]);
+
+  // Conflict Detection and Alert Generation (only on non-deleted active trips)
   const { tripsWithConflicts, alerts: rawAlerts } = useMemo(() => {
     return detectConflictsAndGenerateAlerts(
-      rawTrips,
+      activeRawTrips,
       currentTime,
       settings.departureWarningMinutes
     );
-  }, [rawTrips, currentTime, settings.departureWarningMinutes]);
+  }, [activeRawTrips, currentTime, settings.departureWarningMinutes]);
 
   const alerts: OperationalAlert[] = useMemo(() => {
     return rawAlerts.map((a) => ({
@@ -373,22 +321,147 @@ export default function App() {
   );
 
   const persistActiveTrips = useCallback(
-    (nextTrips: Trip[], source: DataSourceType, options?: { syncCloud?: boolean }) => {
-      const nowMs = Date.now();
+    (
+      nextTrips: Trip[],
+      source: DataSourceType,
+      options?: { syncCloud?: boolean; mutationMs?: number }
+    ) => {
+      const nowMs = options?.mutationMs ?? Date.now();
+      const capped = capTripsForCloudStorage(nextTrips, 500);
       lastLocalMutationMsRef.current = nowMs;
-      saveTripsToStorage(nextTrips, source, { mutationMs: nowMs });
-      if (options?.syncCloud !== false && currentUser?.uid) {
-        void saveActiveScheduleToCloud({
-          trips: nextTrips,
-          dataSource: source,
-          updatedByName: currentUser.displayName,
-        });
+      saveTripsToStorage(capped, source, { mutationMs: nowMs });
+      if (options?.syncCloud === false || !currentUser?.uid) return;
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setPendingCloudSyncFlag(true);
+        return;
       }
+
+      setPendingCloudSyncFlag(true);
+      void saveActiveScheduleToCloud({
+        trips: capped,
+        dataSource: source,
+        updatedByName: currentUser.displayName,
+        onError: () => {
+          setPendingCloudSyncFlag(true);
+          setDataSyncError('تم حفظ التعديلات محلياً — تعذر الاتصال بالسحابة، ستُدمج تلقائياً عند عودة الاتصال.');
+        },
+      }).then((ok) => {
+        if (ok) {
+          setPendingCloudSyncFlag(false);
+          setDataSyncError(null);
+        }
+      });
     },
     [currentUser?.uid, currentUser?.displayName]
   );
 
-  // Startup IndexedDB / localStorage vs Firestore timestamp reconciliation + live sync
+  const handleRetryDataSync = useCallback(async () => {
+    if (isRetryingSync || !currentUser?.uid) return;
+    setIsRetryingSync(true);
+    let hadFetchError = false;
+    try {
+      const cloudSnapshot = await fetchCloudActiveSchedule({
+        onError: () => {
+          hadFetchError = true;
+        },
+      });
+      if (hadFetchError) {
+        setDataSyncError('تعذر تحديث البيانات، إعادة المحاولة...');
+        return;
+      }
+      setDataSyncError(null);
+
+      const localTrips = rawTripsRef.current;
+      const localMs = lastLocalMutationMsRef.current;
+
+      if (!cloudSnapshot) {
+        if (localTrips.length > 0) {
+          const ok = await saveActiveScheduleToCloud({
+            trips: localTrips,
+            dataSource: dataSourceRef.current,
+            updatedByName: currentUser.displayName,
+          });
+          if (ok) setPendingCloudSyncFlag(false);
+        }
+        return;
+      }
+
+      if (cloudSnapshot.fromCache) return;
+
+      const analysis = analyzeAndMergePerTrip({
+        localTrips,
+        cloudTrips: cloudSnapshot.trips,
+        localDocMs: localMs,
+        cloudDocMs: cloudSnapshot.updatedAtMs,
+      });
+
+      if (hasPendingCloudSyncFlag() && analysis.shouldShowConflictModal) {
+        setSyncConflict({
+          local: {
+            trips: localTrips,
+            source: dataSourceRef.current,
+            updatedAtMs: localMs,
+            storageOrigin: 'localstorage',
+          },
+          cloud: {
+            trips: cloudSnapshot.trips,
+            source: cloudSnapshot.dataSource,
+            updatedAtMs: cloudSnapshot.updatedAtMs,
+            updatedByName: cloudSnapshot.updatedByName,
+          },
+          recommended: analysis.recommended,
+          conflictingTrips: analysis.conflictingTrips,
+          diffStats: {
+            onlyInLocal: analysis.onlyInLocal,
+            onlyInCloud: analysis.onlyInCloud,
+            modified: analysis.modified,
+            timeDiffMinutes: analysis.timeDiffMinutes,
+          },
+        });
+        return;
+      }
+
+      const resolvedSource: DataSourceType =
+        filterActiveTrips(localTrips).length === 0 && filterActiveTrips(cloudSnapshot.trips).length > 0
+          ? cloudSnapshot.dataSource
+          : analysis.recommended === 'local'
+          ? dataSourceRef.current
+          : cloudSnapshot.dataSource;
+
+      const nextMs = Math.max(localMs, cloudSnapshot.updatedAtMs) || Date.now();
+      lastLocalMutationMsRef.current = nextMs;
+      saveTripsToStorage(analysis.mergedTrips, resolvedSource, { mutationMs: nextMs });
+      setDataSource(resolvedSource);
+      setRawTrips(analysis.mergedTrips);
+
+      if (analysis.needsCloudPush) {
+        const ok = await saveActiveScheduleToCloud({
+          trips: analysis.mergedTrips,
+          dataSource: resolvedSource,
+          updatedByName: currentUser.displayName,
+        });
+        if (ok) setPendingCloudSyncFlag(false);
+      } else {
+        setPendingCloudSyncFlag(false);
+      }
+    } finally {
+      setIsRetryingSync(false);
+    }
+  }, [currentUser?.uid, currentUser?.displayName, isRetryingSync]);
+
+  // Automatic merge & push when browser returns online
+  useEffect(() => {
+    const handleOnlineReconnect = () => {
+      if (currentUser?.uid) {
+        void handleRetryDataSync();
+      }
+    };
+    window.addEventListener('online', handleOnlineReconnect);
+    return () => window.removeEventListener('online', handleOnlineReconnect);
+  }, [currentUser?.uid, handleRetryDataSync]);
+
+  // Startup reconciliation (Firestore as single source of truth) + real-time onSnapshot sync
   useEffect(() => {
     if (!currentUser?.uid) {
       startupReconcileDoneRef.current = false;
@@ -416,13 +489,24 @@ export default function App() {
     });
 
     const runStartupReconciliation = async () => {
+      let cloudFetchFailed = false;
       const [bestLocal, cloudSnapshot] = await Promise.all([
         loadBestLocalSnapshot(),
-        fetchCloudActiveSchedule(),
+        fetchCloudActiveSchedule({
+          onError: () => {
+            cloudFetchFailed = true;
+          },
+        }),
       ]);
       if (isCancelled) return;
 
-      // Hydrate from IndexedDB immediately if IndexedDB holds newer/richer trips than localStorage
+      if (cloudFetchFailed) {
+        setDataSyncError('تعذر الاتصال بالخادم، تم تحميل النسخة المحلية المؤقتة.');
+      } else {
+        setDataSyncError(null);
+      }
+
+      // Hydrate from IndexedDB immediately if IndexedDB holds newer local cache
       if (
         bestLocal &&
         bestLocal.storageOrigin === 'indexeddb' &&
@@ -442,111 +526,66 @@ export default function App() {
       const localMs = bestLocal?.lastMutationMs ?? 0;
       const localSource = bestLocal?.source ?? dataSourceRef.current;
       const localOrigin = bestLocal?.storageOrigin ?? 'localstorage';
+      const activeLocalCount = filterActiveTrips(localTrips).length;
+      const hasPendingOffline = hasPendingCloudSyncFlag();
 
       // Case 1: No cloud document exists yet
       if (!cloudSnapshot) {
         if (localTrips.length > 0) {
+          const stampedLocal = stampTripsMetadata(localTrips, {
+            nowMs: localMs || Date.now(),
+            updatedBy: currentUser.uid,
+          });
+          setRawTrips(stampedLocal);
+          saveTripsToStorage(stampedLocal, localSource, {
+            mutationMs: localMs || Date.now(),
+          });
           void saveActiveScheduleToCloud({
-            trips: localTrips,
+            trips: stampedLocal,
             dataSource: localSource,
             updatedByName: currentUser.displayName,
+          }).then((ok) => {
+            if (ok) setPendingCloudSyncFlag(false);
           });
         }
         startupReconcileDoneRef.current = true;
         return;
       }
 
-      // Case 2: No local trips, cloud has trips
-      if (localTrips.length === 0 && cloudSnapshot.trips.length > 0) {
-        if (
-          explicitClearMs > 0 &&
-          cloudSnapshot.updatedAtMs > 0 &&
-          cloudSnapshot.updatedAtMs > explicitClearMs
-        ) {
-          const diffStats = analyzeScheduleDiscrepancy(
-            [],
-            cloudSnapshot.trips,
-            explicitClearMs,
-            cloudSnapshot.updatedAtMs
-          );
-          setSyncConflict({
-            local: {
-              trips: [],
-              source: localSource,
-              updatedAtMs: explicitClearMs,
-              storageOrigin: localOrigin,
-            },
-            cloud: {
-              trips: cloudSnapshot.trips,
-              source: cloudSnapshot.dataSource,
-              updatedAtMs: cloudSnapshot.updatedAtMs,
-              updatedByName: cloudSnapshot.updatedByName,
-            },
-            recommended: 'cloud',
-            diffStats,
-          });
-          return;
-        }
-
-        if (explicitClearMs === 0) {
-          lastLocalMutationMsRef.current = cloudSnapshot.updatedAtMs || Date.now();
-          saveTripsToStorage(cloudSnapshot.trips, cloudSnapshot.dataSource, {
-            mutationMs: lastLocalMutationMsRef.current,
-          });
-          setDataSource(cloudSnapshot.dataSource);
-          setRawTrips(cloudSnapshot.trips);
-        }
-        startupReconcileDoneRef.current = true;
-        return;
-      }
-
-      // Case 3: Both local and cloud empty
+      // Case 2: Both empty
       if (localTrips.length === 0 && cloudSnapshot.trips.length === 0) {
+        setPendingCloudSyncFlag(false);
         startupReconcileDoneRef.current = true;
         return;
       }
 
-      // Case 4: Local has >500 trips and first 500 match cloud cap
+      // Case 3: Remote user explicitly cleared an empty schedule later (legacy empty doc check)
       if (
-        localTrips.length > 500 &&
-        cloudSnapshot.trips.length === 500 &&
-        buildTripsSignature(localTrips.slice(0, 500)) === buildTripsSignature(cloudSnapshot.trips)
+        cloudSnapshot.trips.length === 0 &&
+        activeLocalCount > 0 &&
+        !hasPendingOffline &&
+        cloudSnapshot.updatedAtMs > localMs + 5000 &&
+        cloudSnapshot.updatedBy !== currentUser.uid
       ) {
+        lastLocalMutationMsRef.current = cloudSnapshot.updatedAtMs;
+        saveTripsToStorage([], cloudSnapshot.dataSource, {
+          mutationMs: cloudSnapshot.updatedAtMs,
+        });
+        setDataSource(cloudSnapshot.dataSource);
+        setRawTrips([]);
         startupReconcileDoneRef.current = true;
         return;
       }
 
-      // Case 5: Identical content
-      if (buildTripsSignature(localTrips) === buildTripsSignature(cloudSnapshot.trips)) {
-        startupReconcileDoneRef.current = true;
-        return;
-      }
-
-      // Case 6: Local has trips, cloud is empty
-      if (localTrips.length > 0 && cloudSnapshot.trips.length === 0) {
-        const clearedByOtherLater =
-          cloudSnapshot.updatedAtMs > localMs + 5000 &&
-          cloudSnapshot.updatedBy !== currentUser.uid;
-        if (!clearedByOtherLater) {
-          void saveActiveScheduleToCloud({
-            trips: localTrips,
-            dataSource: localSource,
-            updatedByName: currentUser.displayName,
-          });
-          startupReconcileDoneRef.current = true;
-          return;
-        }
-      }
-
-      // Case 7: Compare local vs cloud discrepancy
-      const diffStats = analyzeScheduleDiscrepancy(
+      // Case 4: Per-trip reconciliation (Firestore is single source of truth; suppress modal for 0 local, <5 min, or no field conflicts)
+      const analysis = analyzeAndMergePerTrip({
         localTrips,
-        cloudSnapshot.trips,
-        localMs,
-        cloudSnapshot.updatedAtMs
-      );
+        cloudTrips: cloudSnapshot.trips,
+        localDocMs: explicitClearMs > localMs ? explicitClearMs : localMs,
+        cloudDocMs: cloudSnapshot.updatedAtMs,
+      });
 
-      if (diffStats.isSignificant) {
+      if (analysis.shouldShowConflictModal) {
         setSyncConflict({
           local: {
             trips: localTrips,
@@ -560,27 +599,50 @@ export default function App() {
             updatedAtMs: cloudSnapshot.updatedAtMs,
             updatedByName: cloudSnapshot.updatedByName,
           },
-          recommended: localMs >= cloudSnapshot.updatedAtMs ? 'local' : 'cloud',
-          diffStats,
+          recommended: analysis.recommended,
+          conflictingTrips: analysis.conflictingTrips,
+          diffStats: {
+            onlyInLocal: analysis.onlyInLocal,
+            onlyInCloud: analysis.onlyInCloud,
+            modified: analysis.modified,
+            timeDiffMinutes: analysis.timeDiffMinutes,
+          },
         });
         return;
       }
 
-      // Minor difference: resolve automatically using newer timestamp
-      if (localMs >= cloudSnapshot.updatedAtMs) {
+      // Auto-apply merged result cleanly (no modal)
+      const resolvedSource: DataSourceType =
+        activeLocalCount === 0 && filterActiveTrips(cloudSnapshot.trips).length > 0
+          ? cloudSnapshot.dataSource
+          : analysis.recommended === 'local'
+          ? localSource
+          : cloudSnapshot.dataSource;
+
+      const resolvedMs =
+        activeLocalCount === 0
+          ? cloudSnapshot.updatedAtMs || Date.now()
+          : Math.max(localMs, cloudSnapshot.updatedAtMs) || Date.now();
+
+      lastLocalMutationMsRef.current = resolvedMs;
+      saveTripsToStorage(analysis.mergedTrips, resolvedSource, {
+        mutationMs: resolvedMs,
+      });
+      setDataSource(resolvedSource);
+      setRawTrips(analysis.mergedTrips);
+
+      if (analysis.needsCloudPush && !cloudSnapshot.fromCache) {
         void saveActiveScheduleToCloud({
-          trips: localTrips,
-          dataSource: localSource,
+          trips: analysis.mergedTrips,
+          dataSource: resolvedSource,
           updatedByName: currentUser.displayName,
+        }).then((ok) => {
+          if (ok) setPendingCloudSyncFlag(false);
         });
-      } else {
-        lastLocalMutationMsRef.current = cloudSnapshot.updatedAtMs || Date.now();
-        saveTripsToStorage(cloudSnapshot.trips, cloudSnapshot.dataSource, {
-          mutationMs: lastLocalMutationMsRef.current,
-        });
-        setDataSource(cloudSnapshot.dataSource);
-        setRawTrips(cloudSnapshot.trips);
+      } else if (!cloudSnapshot.fromCache) {
+        setPendingCloudSyncFlag(false);
       }
+
       startupReconcileDoneRef.current = true;
     };
 
@@ -592,11 +654,13 @@ export default function App() {
           return;
         }
         if (!cloudData) {
-          if (rawTripsRef.current.length > 0) {
+          if (rawTripsRef.current.length > 0 && hasPendingCloudSyncFlag()) {
             void saveActiveScheduleToCloud({
               trips: rawTripsRef.current,
               dataSource: dataSourceRef.current,
               updatedByName: currentUser.displayName,
+            }).then((ok) => {
+              if (ok) setPendingCloudSyncFlag(false);
             });
           }
           return;
@@ -607,62 +671,99 @@ export default function App() {
           return;
         }
 
+        if (!cloudData.fromCache) {
+          setDataSyncError(null);
+        }
+
+        const localTrips = rawTripsRef.current;
         const localMs = lastLocalMutationMsRef.current;
-        const explicitClearMs = getExplicitClearMsFromStorage();
+        const activeLocalCount = filterActiveTrips(localTrips).length;
+        const hasPendingOffline = hasPendingCloudSyncFlag();
 
-        // Protect local trips from being wiped by an empty cloud snapshot unless another user cleared after our last edit
-        if (cloudData.trips.length === 0 && rawTripsRef.current.length > 0) {
-          const clearedRemotelyAfterLocal =
-            cloudData.updatedAtMs > localMs + 5000 && cloudData.updatedBy !== currentUser.uid;
-          if (!clearedRemotelyAfterLocal && explicitClearMs <= localMs) {
-            void saveActiveScheduleToCloud({
-              trips: rawTripsRef.current,
-              dataSource: dataSourceRef.current,
-              updatedByName: currentUser.displayName,
-            });
-            return;
-          }
-        }
-
-        // Do not overwrite local list if user explicitly cleared locally after this cloud snapshot
+        // If another user cleared an empty legacy cloud schedule after local cache
         if (
-          rawTripsRef.current.length === 0 &&
-          explicitClearMs > 0 &&
-          cloudData.updatedAtMs > 0 &&
-          explicitClearMs > cloudData.updatedAtMs
+          cloudData.trips.length === 0 &&
+          activeLocalCount > 0 &&
+          !hasPendingOffline &&
+          cloudData.updatedAtMs > localMs + 5000 &&
+          cloudData.updatedBy !== currentUser.uid
         ) {
+          lastLocalMutationMsRef.current = cloudData.updatedAtMs;
+          saveTripsToStorage([], cloudData.dataSource, { mutationMs: cloudData.updatedAtMs });
+          setDataSource(cloudData.dataSource);
+          setRawTrips([]);
           return;
         }
 
-        // Preserve full local dataset if > 500 trips (cloud sync caps at 500)
-        if (rawTripsRef.current.length > 500 && cloudData.trips.length === 500) {
-          return;
-        }
+        const analysis = analyzeAndMergePerTrip({
+          localTrips,
+          cloudTrips: cloudData.trips,
+          localDocMs: localMs,
+          cloudDocMs: cloudData.updatedAtMs,
+        });
 
-        if (localMs > 0 && cloudData.updatedAtMs > 0 && localMs > cloudData.updatedAtMs + 3000) {
-          void saveActiveScheduleToCloud({
-            trips: rawTripsRef.current,
-            dataSource: dataSourceRef.current,
-            updatedByName: currentUser.displayName,
+        // If offline changes collide on the same trip(s) after >= 5 minutes, ask user per-trip
+        if (hasPendingOffline && !cloudData.fromCache && analysis.shouldShowConflictModal) {
+          setSyncConflict({
+            local: {
+              trips: localTrips,
+              source: dataSourceRef.current,
+              updatedAtMs: localMs,
+              storageOrigin: 'localstorage',
+            },
+            cloud: {
+              trips: cloudData.trips,
+              source: cloudData.dataSource,
+              updatedAtMs: cloudData.updatedAtMs,
+              updatedByName: cloudData.updatedByName,
+            },
+            recommended: analysis.recommended,
+            conflictingTrips: analysis.conflictingTrips,
+            diffStats: {
+              onlyInLocal: analysis.onlyInLocal,
+              onlyInCloud: analysis.onlyInCloud,
+              modified: analysis.modified,
+              timeDiffMinutes: analysis.timeDiffMinutes,
+            },
           });
           return;
         }
 
-        const incomingSig = buildTripsSignature(cloudData.trips);
-        const currentSig = buildTripsSignature(rawTripsRef.current);
-        if (incomingSig === currentSig && cloudData.dataSource === dataSourceRef.current) {
-          return;
+        const nextSource: DataSourceType =
+          activeLocalCount === 0 && filterActiveTrips(cloudData.trips).length > 0
+            ? cloudData.dataSource
+            : hasPendingOffline && analysis.recommended === 'local'
+            ? dataSourceRef.current
+            : cloudData.dataSource;
+
+        const currentSig = buildFullTripsSignature(localTrips);
+        const mergedSig = buildFullTripsSignature(analysis.mergedTrips);
+
+        if (mergedSig !== currentSig || nextSource !== dataSourceRef.current) {
+          const nextMs = Math.max(localMs, cloudData.updatedAtMs) || Date.now();
+          lastLocalMutationMsRef.current = nextMs;
+          saveTripsToStorage(analysis.mergedTrips, nextSource, { mutationMs: nextMs });
+          setDataSource(nextSource);
+          setRawTrips(analysis.mergedTrips);
         }
 
-        lastLocalMutationMsRef.current = cloudData.updatedAtMs || Date.now();
-        saveTripsToStorage(cloudData.trips, cloudData.dataSource, {
-          mutationMs: lastLocalMutationMsRef.current,
-        });
-        setDataSource(cloudData.dataSource);
-        setRawTrips(cloudData.trips);
+        if (hasPendingOffline && !cloudData.fromCache) {
+          if (analysis.needsCloudPush) {
+            void saveActiveScheduleToCloud({
+              trips: analysis.mergedTrips,
+              dataSource: nextSource,
+              updatedByName: currentUser.displayName,
+            }).then((ok) => {
+              if (ok) setPendingCloudSyncFlag(false);
+            });
+          } else {
+            setPendingCloudSyncFlag(false);
+          }
+        }
       },
       (err) => {
         console.warn('Active schedule subscription warning:', err);
+        setDataSyncError('تعذر تحديث البيانات، إعادة المحاولة...');
       }
     );
 
@@ -670,7 +771,7 @@ export default function App() {
       isCancelled = true;
       unsubscribe();
     };
-  }, [currentUser?.uid]);
+  }, [currentUser?.uid, currentUser?.displayName]);
 
   // Flush active trips & today's archived counters to localStorage before page unload/hide
   useEffect(() => {
@@ -821,10 +922,15 @@ export default function App() {
     isAutoArchivingRef.current = true;
     const finishedIdSet = new Set(finishedTrips.map((t) => t.id));
 
-    // Remove finished trips from the active live board immediately
-    const remaining = rawTripsRef.current.filter((t) => !finishedIdSet.has(t.id));
+    // Soft-delete finished trips from active live board (prevents resurrection from stale caches)
+    const nowArchiveMs = Date.now();
+    const remaining = softDeleteTrips(rawTripsRef.current, {
+      nowMs: nowArchiveMs,
+      updatedBy: 'auto_archive',
+      targetIds: finishedIdSet,
+    });
     setRawTrips(remaining);
-    persistActiveTrips(remaining, dataSource);
+    persistActiveTrips(remaining, dataSource, { mutationMs: nowArchiveMs });
 
     // Keep today's finished trips counted in today's KPIs (00:00 - 24:00)
     const finishedToday = finishedTrips.filter(
@@ -876,7 +982,7 @@ export default function App() {
       .finally(() => {
         isAutoArchivingRef.current = false;
       });
-  }, [computedTrips, currentOperationalDate, currentUser?.displayName, dataSource, syncConflict]);
+  }, [computedTrips, currentOperationalDate, currentUser?.displayName, dataSource, syncConflict, persistActiveTrips]);
 
   // Calculate fleet KPIs strictly for today's operational date (active today trips + today's auto-archived completed trips)
   const kpis = useMemo(() => {
@@ -889,6 +995,20 @@ export default function App() {
     );
   }, [computedTrips, archivedTodayTrips, currentOperationalDate, settings.timeZone, currentTime]);
 
+  const backupCurrentActiveSchedule = useCallback(
+    (reason: string, tripsOverride?: Trip[], sourceOverride?: DataSourceType) => {
+      const targetTrips = filterActiveTrips(tripsOverride ?? rawTripsRef.current);
+      if (targetTrips.length === 0) return;
+      void savePreReplaceBackupToCloud({
+        trips: targetTrips,
+        dataSource: sourceOverride ?? dataSourceRef.current,
+        reason,
+        createdByName: currentUser?.displayName || 'مستخدم النظام',
+      });
+    },
+    [currentUser?.displayName]
+  );
+
   // Action Handlers
   const handleConfirmImport = useCallback(
     (
@@ -896,36 +1016,83 @@ export default function App() {
       _mappingUsed: ColumnMapping,
       mode: MergeTripsMode = 'skip'
     ): MergeTripsResult => {
+      const nowMs = Date.now();
+      const editor = currentUser?.uid || 'local';
       newTrips.forEach((t) => restoredTripIdsRef.current.delete(t.id));
       saveRestoredTripIdsToStorage(Array.from(restoredTripIdsRef.current));
-      const summaryResult = mergeTrips(rawTripsRef.current, newTrips, mode);
-      setRawTrips(summaryResult.merged);
+
+      const stampedIncoming = stampTripsMetadata(newTrips, {
+        nowMs,
+        updatedBy: editor,
+        deleted: false,
+      });
+      const currentActive = filterActiveTrips(rawTripsRef.current);
+      if (mode === 'update' && currentActive.length > 0) {
+        backupCurrentActiveSchedule('before_import_update', currentActive, dataSourceRef.current);
+      }
+
+      const summaryResult = mergeTrips(currentActive, stampedIncoming, mode);
+      const mergedIds = new Set(summaryResult.merged.map((t) => t.id));
+      const preservedTombstones = rawTripsRef.current.filter(
+        (t) => t.deleted === true && !mergedIds.has(t.id)
+      );
+      const nextAllTrips = capTripsForCloudStorage(
+        [...summaryResult.merged, ...preservedTombstones],
+        500
+      );
+
+      setRawTrips(nextAllTrips);
       setDataSource('scheduled');
-      persistActiveTrips(summaryResult.merged, 'scheduled');
+      persistActiveTrips(nextAllTrips, 'scheduled', { mutationMs: nowMs });
       return summaryResult;
     },
-    [persistActiveTrips]
+    [persistActiveTrips, currentUser?.uid, backupCurrentActiveSchedule]
   );
 
   const handleLoadDemoData = useCallback(() => {
+    const nowMs = Date.now();
+    const editor = currentUser?.uid || 'local';
+    backupCurrentActiveSchedule('before_load_demo');
+
     restoredTripIdsRef.current.clear();
     saveRestoredTripIdsToStorage([]);
-    const demo = generateDemoTrips(currentOperationalDate, currentTime);
-    setRawTrips(demo);
+
+    const demo = stampTripsMetadata(
+      generateDemoTrips(currentOperationalDate, currentTime),
+      { nowMs, updatedBy: editor, deleted: false }
+    );
+    const demoIds = new Set(demo.map((t) => t.id));
+    const softDeletedOld = softDeleteTrips(
+      rawTripsRef.current.filter((t) => !demoIds.has(t.id)),
+      { nowMs, updatedBy: editor }
+    );
+    const nextAllTrips = capTripsForCloudStorage([...demo, ...softDeletedOld], 500);
+
+    setRawTrips(nextAllTrips);
     setDataSource('demo');
-    persistActiveTrips(demo, 'demo');
-  }, [currentOperationalDate, currentTime, persistActiveTrips]);
+    persistActiveTrips(nextAllTrips, 'demo', { mutationMs: nowMs });
+  }, [currentOperationalDate, currentTime, persistActiveTrips, currentUser?.uid, backupCurrentActiveSchedule]);
 
   const handleClearAllData = useCallback(() => {
+    const nowMs = Date.now();
+    const editor = currentUser?.uid || 'local';
+    backupCurrentActiveSchedule('before_clear_schedule');
+
+    // Never hard-delete trips from Firestore; mark all existing trips as soft-deleted tombstones
+    const tombstones = softDeleteTrips(rawTripsRef.current, {
+      nowMs,
+      updatedBy: editor,
+    });
+
     clearSavedData();
     saveRestoredTripIdsToStorage([]);
-    markExplicitClearInStorage();
+    markExplicitClearInStorage(nowMs);
     restoredTripIdsRef.current.clear();
-    rawTripsRef.current = [];
+    rawTripsRef.current = tombstones;
     archivedTodayTripsRef.current = [];
     previousTripStatusesRef.current = new Map();
     notifiedDueDepartureKeysRef.current.clear();
-    setRawTrips([]);
+    setRawTrips(tombstones);
     setArchivedTodayTrips([]);
     setAutoArchiveNotice(null);
     setAckAlertIds([]);
@@ -933,8 +1100,46 @@ export default function App() {
     setNewlyStartedIds(new Set());
     setDismissedLaunchIds(new Set());
     setDepartureToasts([]);
-    persistActiveTrips([], 'scheduled');
-  }, [persistActiveTrips]);
+    persistActiveTrips(tombstones, 'scheduled', { mutationMs: nowMs });
+  }, [persistActiveTrips, currentUser?.uid, backupCurrentActiveSchedule]);
+
+  const handleRestoreLatestBackup = useCallback(async (): Promise<{
+    restoredCount: number;
+    backupDate?: string;
+  } | null> => {
+    const backup = await fetchLatestBackupSnapshotFromCloud();
+    if (!backup || !backup.trips || backup.trips.length === 0) {
+      return null;
+    }
+
+    const nowMs = Date.now();
+    const editor = currentUser?.uid || 'local';
+    backupCurrentActiveSchedule('before_restore_backup');
+
+    const restoredStamped = stampTripsMetadata(backup.trips, {
+      nowMs,
+      updatedBy: editor,
+      deleted: false,
+    });
+    const restoredIds = new Set(restoredStamped.map((t) => t.id));
+    const softDeletedCurrent = softDeleteTrips(
+      rawTripsRef.current.filter((t) => !restoredIds.has(t.id)),
+      { nowMs, updatedBy: editor }
+    );
+    const nextAllTrips = capTripsForCloudStorage(
+      [...restoredStamped, ...softDeletedCurrent],
+      500
+    );
+
+    setRawTrips(nextAllTrips);
+    setDataSource(backup.dataSource);
+    persistActiveTrips(nextAllTrips, backup.dataSource, { mutationMs: nowMs });
+
+    return {
+      restoredCount: restoredStamped.length,
+      backupDate: backup.createdAt,
+    };
+  }, [currentUser?.uid, backupCurrentActiveSchedule, persistActiveTrips]);
 
   const handleAcknowledgeAlert = useCallback((alertId: string) => {
     setAckAlertIds((prev) => {
@@ -952,6 +1157,8 @@ export default function App() {
 
   const handleConfirmActualDeparture = useCallback(
     (tripId: string) => {
+      const nowMs = Date.now();
+      const editor = currentUser?.uid || 'local';
       const nowStr = formatUnifiedTime(currentTime, settings.timeZone);
       const nextTrips = rawTripsRef.current.map((t) => {
         if (t.id === tripId) {
@@ -959,17 +1166,22 @@ export default function App() {
             ...t,
             actualDepartureTime: nowStr,
             actualStatus: 'started' as const,
+            updatedAt: nowMs,
+            updatedBy: editor,
+            deleted: false,
           };
         }
         return t;
       });
       setRawTrips(nextTrips);
-      persistActiveTrips(nextTrips, dataSourceRef.current);
+      persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
     },
-    [currentTime, settings.timeZone, persistActiveTrips]
+    [currentTime, settings.timeZone, persistActiveTrips, currentUser?.uid]
   );
 
   const handleConfirmActualArrival = useCallback((tripId: string) => {
+    const nowMs = Date.now();
+    const editor = currentUser?.uid || 'local';
     restoredTripIdsRef.current.delete(tripId);
     saveRestoredTripIdsToStorage(Array.from(restoredTripIdsRef.current));
     const nowStr = formatUnifiedTime(currentTime, settings.timeZone);
@@ -979,17 +1191,21 @@ export default function App() {
           ...t,
           actualArrivalTime: nowStr,
           actualStatus: 'completed' as const,
+          updatedAt: nowMs,
+          updatedBy: editor,
+          deleted: false,
         };
       }
       return t;
     });
     setRawTrips(nextTrips);
-    persistActiveTrips(nextTrips, dataSourceRef.current);
-  }, [currentTime, settings.timeZone, persistActiveTrips]);
+    persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
+  }, [currentTime, settings.timeZone, persistActiveTrips, currentUser?.uid]);
 
   const handleUpdateTripTimes = useCallback(
     (tripId: string, updates: { departureTime: string; arrivalTime: string }) => {
       const nowMs = Date.now();
+      const editor = currentUser?.uid || 'local';
       const nextTrips = rawTripsRef.current.map((t) => {
         if (t.id !== tripId) return t;
         const timing = buildTripDateTimes(
@@ -1009,10 +1225,13 @@ export default function App() {
           isOvernight: timing.isOvernight,
           durationMinutes: timing.durationMinutes,
           isElapsedAtImport: isStillElapsed,
+          updatedAt: nowMs,
+          updatedBy: editor,
+          deleted: false,
         };
       });
       setRawTrips(nextTrips);
-      persistActiveTrips(nextTrips, dataSourceRef.current);
+      persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
       setDismissedLaunchIds((prev) => {
         if (!prev.has(tripId)) return prev;
         const next = new Set(prev);
@@ -1020,36 +1239,48 @@ export default function App() {
         return next;
       });
     },
-    [currentOperationalDate, settings.overnightInference, persistActiveTrips]
+    [currentOperationalDate, settings.overnightInference, persistActiveTrips, currentUser?.uid]
   );
 
   const handleCancelTrip = useCallback(
     (tripId: string) => {
+      const nowMs = Date.now();
+      const editor = currentUser?.uid || 'local';
       const nextTrips = rawTripsRef.current.map((t) =>
         t.id === tripId
           ? {
               ...t,
               actualStatus: 'cancelled' as const,
+              updatedAt: nowMs,
+              updatedBy: editor,
+              deleted: false,
             }
           : t
       );
       setRawTrips(nextTrips);
-      persistActiveTrips(nextTrips, dataSourceRef.current);
+      persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
     },
-    [persistActiveTrips]
+    [persistActiveTrips, currentUser?.uid]
   );
 
   const handleRestoreTrip = useCallback(
     (tripId: string) => {
+      const nowMs = Date.now();
+      const editor = currentUser?.uid || 'local';
       const nextTrips = rawTripsRef.current.map((t) => {
         if (t.id !== tripId) return t;
         const { actualStatus: _ignored, ...rest } = t;
-        return rest;
+        return {
+          ...rest,
+          updatedAt: nowMs,
+          updatedBy: editor,
+          deleted: false,
+        };
       });
       setRawTrips(nextTrips);
-      persistActiveTrips(nextTrips, dataSourceRef.current);
+      persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
     },
-    [persistActiveTrips]
+    [persistActiveTrips, currentUser?.uid]
   );
 
   const activeAlertsCount = alerts.filter(
@@ -1059,7 +1290,7 @@ export default function App() {
   // Loading skeleton while checking Firebase Auth session
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] px-4 sm:px-6 py-4 flex flex-col gap-3.5 font-sans select-none">
+      <div className="min-h-screen w-full bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] px-6 py-4 flex flex-col gap-3.5 font-sans select-none">
         {/* Header Skeleton */}
         <div className="w-full h-20 rounded-2xl bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 shadow-sm p-4 flex items-center justify-between animate-pulse">
           <div className="flex items-center gap-3">
@@ -1136,7 +1367,7 @@ export default function App() {
   const isGeneralManager = currentUser.role === 'general_manager';
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] text-[#444444] dark:text-slate-200 px-4 sm:px-6 py-4 pb-24 md:pb-5 flex flex-col font-sans select-none antialiased transition-colors box-border">
+    <div className="min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] text-[#444444] dark:text-slate-200 px-6 py-4 pb-5 flex flex-col font-sans select-none antialiased transition-colors box-border">
       {/* Top Visual Departure Toast (Works smoothly inside Fullscreen mode) */}
       <DepartureToast
         toasts={departureToasts}
@@ -1161,6 +1392,7 @@ export default function App() {
           await logoutUser();
           setCurrentUser(null);
           setActiveTab('dashboard');
+          setDashboardMovementView('list');
           setIsMapExpanded(false);
         }}
       />
@@ -1180,6 +1412,38 @@ export default function App() {
 
         {/* Right Main Content */}
         <div className="flex-1 min-w-0 flex flex-col gap-4 sm:gap-5">
+          {/* Compact Inline Live API Sync Failure Notice (keeps last successful data displayed) */}
+          {dataSyncError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-white dark:bg-[#131C31] border border-[#D92D20]/40 shadow-2xs text-[13px]"
+            >
+              <div className="flex items-center gap-2 text-[#D92D20] dark:text-red-400 font-bold min-w-0">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{dataSyncError}</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 mr-auto sm:mr-0">
+                <button
+                  type="button"
+                  disabled={isRetryingSync}
+                  onClick={() => void handleRetryDataSync()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#483878] hover:bg-[#3a2d63] disabled:opacity-60 text-white text-[12px] font-bold transition-colors cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRetryingSync ? 'animate-spin' : ''}`} />
+                  <span>{isRetryingSync ? 'جارٍ المحاولة...' : 'إعادة المحاولة'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDataSyncError(null)}
+                  aria-label="إغلاق رسالة الخطأ"
+                  className="p-1 rounded-lg text-slate-400 hover:text-[#483878] dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Single Alert Banner under Header (only shown when conflicts/delays exist) */}
           {activeTab === 'dashboard' && (
             <DashboardAlertsStrip
@@ -1199,32 +1463,6 @@ export default function App() {
           {/* Tab Views */}
           {activeTab === 'dashboard' && (
             <div className="flex-1 flex flex-col gap-4 sm:gap-5 min-w-0">
-              {/* Map Fullscreen/Expand Mode Toggle Bar */}
-              <div className="flex items-center justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsMapExpanded((prev) => !prev)}
-                  aria-pressed={isMapExpanded}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-bold transition-colors cursor-pointer ${
-                    isMapExpanded
-                      ? 'bg-[#483878] text-white hover:bg-[#3a2d63] shadow-sm'
-                      : 'card-white hover:border-[#4A9FD8] text-[#483878] dark:text-slate-100'
-                  }`}
-                >
-                  {isMapExpanded ? (
-                    <>
-                      <Minimize2 className="w-4 h-4 shrink-0" />
-                      <span>إعادة العرض الافتراضي (إظهار الأعمدة الجانبية)</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize2 className="w-4 h-4 text-[#4A9FD8] shrink-0" />
-                      <span>توسيع خريطة مسارات الحافلات</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
               {isMapExpanded ? (
                 <div className="flex-1 flex flex-col min-w-0 w-full">
                   <CityRouteMap
@@ -1237,7 +1475,7 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  {/* Main Area: Two Columns (Wide Movement Card + 340px Narrow Column) */}
+                  {/* Main Area: Two Columns (Wide Movement/Map Card + 340px Narrow Column) */}
                   <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-4 sm:gap-5 items-start">
                     <div className="min-w-0 w-full">
                       <AnimatedBusMovementCenter
@@ -1246,6 +1484,18 @@ export default function App() {
                         onSelectTrip={(t) => setSelectedTrip(t)}
                         onOpenImport={() => setIsImportModalOpen(true)}
                         enableDashboardFeatures={true}
+                        viewMode={dashboardMovementView}
+                        onChangeViewMode={setDashboardMovementView}
+                        mapContent={
+                          <CityRouteMap
+                            trips={computedTrips}
+                            currentTime={currentTime}
+                            onSelectTrip={(t) => setSelectedTrip(t)}
+                            isExpanded={false}
+                            onToggleExpand={() => setIsMapExpanded(true)}
+                            embedded={true}
+                          />
+                        }
                       />
                     </div>
 
@@ -1281,13 +1531,6 @@ export default function App() {
 
                     {showMoreDashboard && (
                       <div className="flex flex-col gap-4">
-                        <CityRouteMap
-                          trips={computedTrips}
-                          currentTime={currentTime}
-                          onSelectTrip={(t) => setSelectedTrip(t)}
-                          isExpanded={false}
-                          onToggleExpand={() => setIsMapExpanded(true)}
-                        />
                         <LiveTripStartBanner
                           trips={computedTrips}
                           currentTime={currentTime}
@@ -1344,20 +1587,39 @@ export default function App() {
                 autoArchiveNotice={autoArchiveNotice}
                 onDismissAutoArchiveNotice={() => setAutoArchiveNotice(null)}
                 onRestoreArchive={(restoredTrips) => {
+                  const nowMs = Date.now();
+                  const editor = currentUser?.uid || 'local';
+                  backupCurrentActiveSchedule('before_restore_archive');
+
                   const normalized = restoredTrips.map((t, idx) => {
-                    const id = t.id || `restored-${idx}-${Date.now()}`;
+                    const id = t.id || `restored-${idx}-${nowMs}`;
                     restoredTripIdsRef.current.add(id);
-                    return {
+                    const cleaned: Trip = {
                       ...t,
                       id,
                       isElapsedAtImport:
                         t.status === 'completed_scheduled' ? true : t.isElapsedAtImport,
+                      updatedAt: nowMs,
+                      updatedBy: editor,
+                      deleted: false,
                     };
+                    delete cleaned.deletedAt;
+                    return cleaned;
                   });
+                  const restoredIds = new Set(normalized.map((t) => t.id));
+                  const softDeletedOld = softDeleteTrips(
+                    rawTripsRef.current.filter((t) => !restoredIds.has(t.id)),
+                    { nowMs, updatedBy: editor }
+                  );
+                  const nextAllTrips = capTripsForCloudStorage(
+                    [...normalized, ...softDeletedOld],
+                    500
+                  );
+
                   saveRestoredTripIdsToStorage(Array.from(restoredTripIdsRef.current));
-                  setRawTrips(normalized);
+                  setRawTrips(nextAllTrips);
                   setDataSource('scheduled');
-                  persistActiveTrips(normalized, 'scheduled');
+                  persistActiveTrips(nextAllTrips, 'scheduled', { mutationMs: nowMs });
                 }}
               />
             </div>
@@ -1390,7 +1652,7 @@ export default function App() {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onConfirmImport={handleConfirmImport}
-        existingTrips={rawTrips}
+        existingTrips={activeRawTrips}
         onLoadDemoData={handleLoadDemoData}
         defaultOperationDate={currentOperationalDate}
       />
@@ -1409,6 +1671,7 @@ export default function App() {
         }}
         onLoadDemoData={handleLoadDemoData}
         onClearAllData={handleClearAllData}
+        onRestoreLatestBackup={handleRestoreLatestBackup}
         trips={computedTrips}
       />
 
@@ -1436,58 +1699,83 @@ export default function App() {
         conflict={syncConflict}
         timeZone={settings.timeZone}
         isApplying={isApplyingSyncChoice}
-        onChooseCloud={() => {
-          if (!syncConflict) return;
-          const { cloud } = syncConflict;
-          const mutationMs = cloud.updatedAtMs || Date.now();
-          lastLocalMutationMsRef.current = mutationMs;
-          saveTripsToStorage(cloud.trips, cloud.source, { mutationMs });
-          setDataSource(cloud.source);
-          setRawTrips(cloud.trips);
-          startupReconcileDoneRef.current = true;
-          setSyncConflict(null);
-        }}
-        onChooseLocal={async () => {
+        onChooseCloud={async () => {
           if (!syncConflict || !currentUser) return;
           setIsApplyingSyncChoice(true);
           try {
-            const { local } = syncConflict;
-            const nowMs = Date.now();
-            lastLocalMutationMsRef.current = nowMs;
-            saveTripsToStorage(local.trips, local.source, { mutationMs: nowMs });
-            setDataSource(local.source);
-            setRawTrips(local.trips);
-            await saveActiveScheduleToCloud({
-              trips: local.trips,
-              dataSource: local.source,
-              updatedByName: currentUser.displayName,
-            });
+            const { local, cloud } = syncConflict;
+            backupCurrentActiveSchedule('before_replace_with_cloud', local.trips, local.source);
+            const mutationMs = cloud.updatedAtMs || Date.now();
+            lastLocalMutationMsRef.current = mutationMs;
+            setPendingCloudSyncFlag(false);
+            saveTripsToStorage(cloud.trips, cloud.source, { mutationMs });
+            setDataSource(cloud.source);
+            setRawTrips(cloud.trips);
             startupReconcileDoneRef.current = true;
             setSyncConflict(null);
           } finally {
             setIsApplyingSyncChoice(false);
           }
         }}
-        onMergeBoth={async () => {
+        onChooseLocal={async () => {
+          if (!syncConflict || !currentUser) return;
+          setIsApplyingSyncChoice(true);
+          try {
+            const { local, cloud } = syncConflict;
+            backupCurrentActiveSchedule('before_replace_with_local', cloud.trips, cloud.source);
+            const nowMs = Date.now();
+            const stampedLocal = stampTripsMetadata(local.trips, {
+              nowMs,
+              updatedBy: currentUser.uid,
+            });
+            lastLocalMutationMsRef.current = nowMs;
+            saveTripsToStorage(stampedLocal, local.source, { mutationMs: nowMs });
+            setDataSource(local.source);
+            setRawTrips(stampedLocal);
+            const ok = await saveActiveScheduleToCloud({
+              trips: stampedLocal,
+              dataSource: local.source,
+              updatedByName: currentUser.displayName,
+            });
+            if (ok) setPendingCloudSyncFlag(false);
+            startupReconcileDoneRef.current = true;
+            setSyncConflict(null);
+          } finally {
+            setIsApplyingSyncChoice(false);
+          }
+        }}
+        onMergeBoth={async (perTripChoices) => {
           if (!syncConflict || !currentUser) return;
           setIsApplyingSyncChoice(true);
           try {
             const { local, cloud, recommended } = syncConflict;
-            const baseTrips = recommended === 'local' ? cloud.trips : local.trips;
-            const newerTrips = recommended === 'local' ? local.trips : cloud.trips;
-            const merged = mergeTrips(baseTrips, newerTrips, 'update').merged;
+            const nowMs = Date.now();
+            const analysis = analyzeAndMergePerTrip({
+              localTrips: local.trips,
+              cloudTrips: cloud.trips,
+              localDocMs: local.updatedAtMs,
+              cloudDocMs: cloud.updatedAtMs,
+              resolutions: perTripChoices,
+            });
+            // Stamp resolved conflicting trips so the resolution becomes authoritative
+            const conflictIdSet = new Set(Object.keys(perTripChoices));
+            const merged = analysis.mergedTrips.map((t) =>
+              conflictIdSet.has(t.id)
+                ? { ...t, updatedAt: nowMs, updatedBy: currentUser.uid }
+                : t
+            );
             const mergedSource: DataSourceType =
               recommended === 'local' ? local.source : cloud.source;
-            const nowMs = Date.now();
             lastLocalMutationMsRef.current = nowMs;
             saveTripsToStorage(merged, mergedSource, { mutationMs: nowMs });
             setDataSource(mergedSource);
             setRawTrips(merged);
-            await saveActiveScheduleToCloud({
+            const ok = await saveActiveScheduleToCloud({
               trips: merged,
               dataSource: mergedSource,
               updatedByName: currentUser.displayName,
             });
+            if (ok) setPendingCloudSyncFlag(false);
             startupReconcileDoneRef.current = true;
             setSyncConflict(null);
           } finally {

@@ -452,12 +452,7 @@ export function formatShortDriverName(fullName?: string): string {
   const clean = fullName.trim().replace(/\s+/g, ' ');
   if (!clean) return 'غير محدد';
   const words = clean.split(' ');
-  let formatted = clean;
-  if (words.length >= 3) {
-    formatted = `${words[0]} ${words[words.length - 1]}`;
-  } else if (clean.length > 18 && words.length === 2) {
-    formatted = `${words[0]} ${words[1].slice(0, 6)}.`;
-  }
+  const formatted = words.length >= 2 ? `${words[0]} ${words[words.length - 1]}` : words[0];
   return toDisplayTitleCase(formatted);
 }
 

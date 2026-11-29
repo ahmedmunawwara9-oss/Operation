@@ -11,9 +11,11 @@ import {
   Clock,
   Tv,
   Volume2,
+  History,
 } from 'lucide-react';
 import { AppSettings, Trip } from '../types';
 import { exportTripsToCSV } from '../services/storageService';
+import { fullAppReset } from '../services/pwaCleanup';
 import { ReportExportButtons } from './ReportExportButtons';
 
 interface SettingsModalProps {
@@ -24,6 +26,7 @@ interface SettingsModalProps {
   onResetToDefaults: () => void;
   onLoadDemoData: () => void;
   onClearAllData: () => void;
+  onRestoreLatestBackup?: () => Promise<{ restoredCount: number; backupDate?: string } | null>;
   trips: Trip[];
 }
 
@@ -35,15 +38,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onResetToDefaults,
   onLoadDemoData,
   onClearAllData,
+  onRestoreLatestBackup,
   trips,
 }) => {
   const [form, setForm] = useState<AppSettings>(settings);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmResetApp, setConfirmResetApp] = useState(false);
+  const [isResettingApp, setIsResettingApp] = useState(false);
+  const [isRestoringBackup, setIsRestoringBackup] = useState(false);
+  const [backupFeedback, setBackupFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setForm(settings);
       setConfirmClear(false);
+      setConfirmResetApp(false);
+      setIsResettingApp(false);
+      setIsRestoringBackup(false);
+      setBackupFeedback(null);
     }
   }, [isOpen, settings]);
 
@@ -291,7 +306,93 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
               )}
+
+              {onRestoreLatestBackup && (
+                <button
+                  type="button"
+                  disabled={isRestoringBackup}
+                  onClick={async () => {
+                    setIsRestoringBackup(true);
+                    setBackupFeedback(null);
+                    try {
+                      const result = await onRestoreLatestBackup();
+                      if (result && result.restoredCount > 0) {
+                        setBackupFeedback({
+                          type: 'success',
+                          text: `تم استرجاع آخر نسخة احتياطية (${result.restoredCount} رحلة) بنجاح.`,
+                        });
+                      } else {
+                        setBackupFeedback({
+                          type: 'error',
+                          text: 'لا توجد نسخة احتياطية محفوظة في Firestore حتى الآن.',
+                        });
+                      }
+                    } catch {
+                      setBackupFeedback({
+                        type: 'error',
+                        text: 'تعذّر استرجاع النسخة الاحتياطية. تحقق من الاتصال وأعد المحاولة.',
+                      });
+                    } finally {
+                      setIsRestoringBackup(false);
+                    }
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#483878]/10 dark:bg-[#483878]/35 hover:bg-[#483878]/15 text-[#483878] dark:text-[#A9DDF5] border border-[#483878]/30 dark:border-[#A9DDF5]/35 font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <History className="w-4 h-4" />
+                  <span>{isRestoringBackup ? 'جارٍ الاسترجاع...' : 'استرجاع آخر نسخة احتياطية'}</span>
+                </button>
+              )}
             </div>
+
+            {backupFeedback && (
+              <div
+                className={`p-2.5 rounded-xl border text-xs font-bold ${
+                  backupFeedback.type === 'success'
+                    ? 'bg-[#22A06B]/10 border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-300'
+                    : 'bg-[#D92D20]/10 border-[#D92D20]/30 text-[#D92D20] dark:text-red-400'
+                }`}
+              >
+                {backupFeedback.text}
+              </div>
+            )}
+          </div>
+
+          {/* Discreet App Reset Option (Clears SW, Cache, Local Storage & Reloads) */}
+          <div className="pt-2 border-t border-dashed border-[#A9DDF5]/50 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+            {!confirmResetApp ? (
+              <button
+                type="button"
+                onClick={() => setConfirmResetApp(true)}
+                className="text-[11px] font-medium text-slate-400 hover:text-[#D92D20] dark:text-slate-500 dark:hover:text-red-400 transition-colors cursor-pointer underline decoration-dotted underline-offset-4"
+              >
+                إعادة ضبط التطبيق (مسح الكاش والذاكرة المؤقتة)
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="font-bold text-[#D92D20] dark:text-red-400">
+                  سيتم مسح الـ Service Worker والكاش والتخزين المحلي وإعادة التحميل:
+                </span>
+                <button
+                  type="button"
+                  disabled={isResettingApp}
+                  onClick={() => {
+                    setIsResettingApp(true);
+                    void fullAppReset();
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#D92D20] hover:bg-red-700 disabled:opacity-60 text-white font-bold cursor-pointer"
+                >
+                  {isResettingApp ? 'جارٍ المسح...' : 'إعادة ضبط التطبيق'}
+                </button>
+                <button
+                  type="button"
+                  disabled={isResettingApp}
+                  onClick={() => setConfirmResetApp(false)}
+                  className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-[#444444] dark:text-slate-300 border border-[#A9DDF5] dark:border-slate-700 font-semibold cursor-pointer"
+                >
+                  إلغاء
+                </button>
+              </div>
+            )}
           </div>
         </form>
 

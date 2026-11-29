@@ -539,6 +539,8 @@ export function validateAndParseRows(
         actualArrivalTime: parsedActualArrivalTime || undefined,
         actualStatus: parsedActualStatus,
         delayMinutes: mapping.delayMinutes ? parsedDelayMinutes : undefined,
+        updatedAt: importNowMs,
+        deleted: false,
       };
 
       const classification = classifyImportedTripStatus(candidateTrip, importNowMs);
@@ -613,6 +615,7 @@ export function mergeTrips(
   let updated = 0;
   let duplicatesInFile = 0;
   const seenIncomingKeys = new Set<string>();
+  const mergeNowMs = Date.now();
 
   for (const incTrip of incoming) {
     const key = getTripMergeKey(incTrip);
@@ -624,7 +627,7 @@ export function mergeTrips(
 
     const existingIdx = existingIndexByKey.get(key);
     if (existingIdx === undefined) {
-      let uniqueId = incTrip.id || `imported-${Date.now()}-${merged.length + 1}`;
+      let uniqueId = incTrip.id || `imported-${mergeNowMs}-${merged.length + 1}`;
       if (usedIds.has(uniqueId)) {
         let suffix = 1;
         while (usedIds.has(`${uniqueId}-${suffix}`)) {
@@ -633,7 +636,13 @@ export function mergeTrips(
         uniqueId = `${uniqueId}-${suffix}`;
       }
       usedIds.add(uniqueId);
-      const tripToAdd = uniqueId === incTrip.id ? incTrip : { ...incTrip, id: uniqueId };
+      const tripToAdd: Trip = {
+        ...incTrip,
+        id: uniqueId,
+        updatedAt: incTrip.updatedAt || mergeNowMs,
+        deleted: false,
+      };
+      delete tripToAdd.deletedAt;
       existingIndexByKey.set(key, merged.length);
       merged.push(tripToAdd);
       added++;
@@ -641,7 +650,7 @@ export function mergeTrips(
       skipped++;
     } else {
       const current = merged[existingIdx];
-      merged[existingIdx] = {
+      const updatedTrip: Trip = {
         ...current,
         busId: incTrip.busId,
         driverName: incTrip.driverName,
@@ -663,7 +672,12 @@ export function mergeTrips(
         actualStatus: incTrip.actualStatus ?? current.actualStatus,
         delayMinutes: incTrip.delayMinutes ?? current.delayMinutes,
         isElapsedAtImport: incTrip.isElapsedAtImport,
+        updatedAt: mergeNowMs,
+        updatedBy: incTrip.updatedBy || current.updatedBy,
+        deleted: false,
       };
+      delete updatedTrip.deletedAt;
+      merged[existingIdx] = updatedTrip;
       updated++;
     }
   }

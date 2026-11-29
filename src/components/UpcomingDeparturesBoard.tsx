@@ -9,6 +9,7 @@ import {
   isTripUnassigned,
   isTripUpcoming,
 } from '../services/scheduleEngine';
+import { formatShortDriverName } from '../services/dateTimeUtils';
 
 interface UpcomingDeparturesBoardProps {
   trips: Trip[];
@@ -116,15 +117,17 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                   'bg-[#E5A100]/10 dark:bg-[#E5A100]/15 border-[#E5A100]/45';
                 badgeStyle =
                   'bg-[#E5A100]/18 text-[#92400E] dark:text-[#FDE68A] border-[#E5A100]/45 font-mono tabular-nums font-bold';
-                badgeText = formatCountdownMMSS(diffMs);
+                badgeText = `تنطلق بعد ${formatCountdownMMSS(diffMs)}`;
               } else {
                 const totalMinutes = Math.max(1, Math.ceil(diffMs / 60000));
                 badgeStyle =
                   'bg-[#EEF2F7] dark:bg-slate-800 text-[#334155] dark:text-slate-200 border-[#CBD5E1] dark:border-slate-600 font-bold';
-                badgeText = `بعد ${totalMinutes} د`;
+                badgeText = `تنطلق بعد ${totalMinutes} د`;
               }
 
               const hasBus = Boolean(trip.busId && trip.busId !== 'غير محدد');
+              const routeSummary = `${trip.origin} ← ${trip.destination}`;
+              const shortDriver = formatShortDriverName(trip.driverName);
 
               return (
                 <motion.button
@@ -139,7 +142,7 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   onClick={() => onSelectTrip && onSelectTrip(trip)}
-                  className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer flex flex-col gap-1.5 ${rowStyle}`}
+                  className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer flex flex-col gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25 dark:focus-visible:ring-[#A9DDF5]/35 ${rowStyle}`}
                 >
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -159,8 +162,21 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                     </span>
                   </div>
 
+                  {/* Subtitle Line: Route (Origin ← Destination) + Driver Name */}
+                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#5B7083] dark:text-slate-300 min-w-0">
+                    <span className="truncate" title={routeSummary}>
+                      {routeSummary}
+                    </span>
+                    <span
+                      className="font-semibold text-[#483878] dark:text-slate-200 shrink-0 truncate max-w-[130px]"
+                      title={trip.driverName || 'غير محدد'}
+                    >
+                      {shortDriver}
+                    </span>
+                  </div>
+
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className={`px-2 py-0.5 rounded-full text-[12px] border ${badgeStyle}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[12px] border tabular-nums ${badgeStyle}`}>
                       {badgeText}
                     </span>
 
@@ -199,7 +215,7 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
           <button
             type="button"
             onClick={() => setShowRecentlyDeparted((prev) => !prev)}
-            className="w-full flex items-center justify-between text-[13px] font-bold text-[#483878] dark:text-[#A9DDF5] hover:text-[#2E7CF6] transition-colors cursor-pointer py-1 rounded-lg"
+            className="w-full flex items-center justify-between text-[13px] font-bold text-[#483878] dark:text-[#A9DDF5] hover:text-[#31037F] dark:hover:text-white hover:bg-[#F7FBFE] dark:hover:bg-slate-800/70 transition-colors cursor-pointer px-3 py-2 rounded-xl border border-[#D9D3E8] dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25 dark:focus-visible:ring-[#A9DDF5]/35"
           >
             <span className="inline-flex items-center gap-1.5">
               <History className="w-4 h-4 text-[#22A06B]" />
@@ -230,7 +246,7 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                       type="button"
                       key={trip.id}
                       onClick={() => onSelectTrip && onSelectTrip(trip)}
-                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 border border-[#A9DDF5]/60 dark:border-slate-700 text-right text-[13px] transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 border border-[#A9DDF5]/60 dark:border-slate-700 text-right text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="inline-flex items-center gap-1 font-mono font-bold text-[#483878] dark:text-slate-100 shrink-0">

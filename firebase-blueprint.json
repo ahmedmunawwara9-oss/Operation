@@ -250,6 +250,71 @@
         "updatedByName",
         "updatedAt"
       ]
+    },
+    "schedule_backups": {
+      "title": "ScheduleBackup",
+      "description": "Automatic Firestore backup snapshots taken prior to full schedule replacements or clears",
+      "type": "object",
+      "properties": {
+        "backupId": {
+          "type": "string",
+          "description": "Unique backup document ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Operation reason that triggered the automatic backup",
+          "maxLength": 64
+        },
+        "dataSource": {
+          "type": "string",
+          "description": "Origin of backed-up trips (scheduled or demo)",
+          "enum": ["scheduled", "demo"],
+          "maxLength": 32
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Sharing scope for authorized team members",
+          "enum": ["team"],
+          "maxLength": 16
+        },
+        "totalTrips": {
+          "type": "integer",
+          "description": "Count of active trips captured in the backup snapshot"
+        },
+        "trips": {
+          "type": "array",
+          "description": "Native list of backed-up trip maps"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the user whose action triggered the backup",
+          "maxLength": 128
+        },
+        "createdByName": {
+          "type": "string",
+          "description": "Display name of the user whose action triggered the backup",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of backup snapshot creation",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "backupId",
+        "reason",
+        "dataSource",
+        "visibility",
+        "totalTrips",
+        "trips",
+        "createdBy",
+        "createdByName",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -268,6 +333,10 @@
     "/active_schedules/{scheduleId}": {
       "schema": "active_schedules",
       "description": "Live operational schedule snapshot persisted for cross-refresh and team synchronization"
+    },
+    "/schedule_backups/{backupId}": {
+      "schema": "schedule_backups",
+      "description": "Automatic backup snapshots created prior to full schedule replacements"
     }
   }
 }

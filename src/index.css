@@ -118,28 +118,30 @@
   );
 }
 
-/* Brand Light/Dark Adaptive Card Base */
-.card-white {
-  background-color: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--card-border);
-  box-shadow: 0 2px 10px -2px rgba(72, 56, 120, 0.06), 0 1px 3px -1px rgba(68, 68, 68, 0.04);
-}
+@layer components {
+  /* Brand Light/Dark Adaptive Card Base */
+  .card-white {
+    background-color: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 2px 10px -2px rgba(72, 56, 120, 0.06), 0 1px 3px -1px rgba(68, 68, 68, 0.04);
+  }
 
-.dark .card-white {
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
-}
+  .dark .card-white {
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  }
 
-.card-white-hover {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
+  .card-white-hover {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 
-.card-white-hover:hover {
-  background-color: var(--bg-card-hover);
-  border-color: #4A9FD8;
-  box-shadow: 0 8px 24px -2px rgba(74, 159, 216, 0.14), 0 3px 6px -2px rgba(72, 56, 120, 0.05);
-  transform: translateY(-1px);
+  .card-white-hover:hover {
+    background-color: var(--bg-card-hover);
+    border-color: #4A9FD8;
+    box-shadow: 0 8px 24px -2px rgba(74, 159, 216, 0.14), 0 3px 6px -2px rgba(72, 56, 120, 0.05);
+    transform: translateY(-1px);
+  }
 }
 
 /* Subtle pulsing animation for active KPI cards using Brand Blue -> Navy */
@@ -196,3 +198,35 @@
     animation: none;
   }
 }
+
+/* Login Page Typography (Tajawal + Noto Kufi Arabic with Tahoma fallback) */
+.login-page-font,
+.login-page-font * {
+  font-family: 'Tajawal', Tahoma, sans-serif;
+}
+
+.login-page-font .login-heading-font {
+  font-family: 'Noto Kufi Arabic', Tahoma, sans-serif;
+}
+
+@keyframes login-update-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-update-slide {
+  animation: login-update-slide 220ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-update-slide {
+    animation: none;
+  }
+}
+
