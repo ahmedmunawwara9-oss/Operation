@@ -33,6 +33,7 @@ export interface Trip {
   isOvernight: boolean;       // هل تمر بمنتصف الليل
   durationMinutes: number;    // مدة الرحلة بالدقائق
   route?: string;             // مسار الرحلة
+  tripType?: string;          // نوع المقطع (مثل: مزارات المدينة، مزارات مكة، مغادرات سوريا)
   shift?: string;             // الوردية
   passengerCount?: number;    // عدد الركاب
   notes?: string;             // ملاحظات
@@ -43,6 +44,8 @@ export interface Trip {
   actualStatus?: 'started' | 'completed' | 'delayed' | 'cancelled';
   delayMinutes?: number;
   isElapsedAtImport?: boolean;
+  confirmedDepartureAt?: string;
+  confirmedDepartureBy?: string;
 
   // Sync & Soft-Delete Metadata
   updatedAt?: number;
@@ -89,6 +92,9 @@ export interface AppSettings {
   autoRotateTV: boolean;
   enabledTVScreens: ('overview' | 'movement' | 'departures' | 'timeline' | 'analytics')[];
   departureWarningMinutes: number;
+  departureConfirmDeadlineMinutes?: number;
+  peakDayThreshold?: number;
+  tripTypeColors?: Record<string, string>;
   overnightInference: boolean;
   departureSoundEnabled?: boolean;
 }
@@ -102,6 +108,7 @@ export interface ColumnMapping {
   departureTime: string;
   arrivalTime: string;
   tripDate?: string;
+  tripType?: string;
   route?: string;
   passengerCount?: string;
   plateNumber?: string;
@@ -149,3 +156,63 @@ export interface ScheduleBackup {
   createdAt: string;
 }
 
+export type SegmentStatus = 'جديد' | 'مغلق' | 'ملغي';
+
+export interface RouteSegment {
+  segmentId: string;
+  routeCode: string;        // المسار (Unique ID, e.g. ROUTE/2026/12/01577)
+  rawTitle: string;         // العنوان الأصلي
+  cleanedTitle: string;     // العنوان بعد حذف البادئة قبل # وتوحيد المسافات
+  category: string;         // الفئة المصنفة
+  tripName: string;         // الرحلة
+  clientName: string;       // العميل
+  nationality: string;      // الجنسية
+  clientCode: string;       // كود العميل
+  fromLocation: string;     // من
+  toLocation: string;       // إلى
+  routeStartRaw: string;    // بداية المسار الخام
+  routeStartDate: string;   // YYYY-MM-DD بتوقيت السعودية أو "" إن كان فارغاً
+  routeStartTime: string;   // HH:mm بتوقيت السعودية أو ""
+  busNumber: string;        // رقم الحافلة
+  status: SegmentStatus;    // جديد | مغلق | ملغي
+  updatedAt: number;
+  updatedBy: string;
+}
+
+export type RuleMatchPosition = 'startsWith' | 'endsWith' | 'contains';
+
+export interface ClassificationRule {
+  id: string;
+  keyword: string;
+  matchPosition: RuleMatchPosition;
+  category: string;
+  priority: number;
+}
+
+export interface CategoryConfig {
+  name: string;
+  color: string;
+}
+
+export interface ImportLogEntry {
+  id: string;
+  timestamp: string;
+  fileName: string;
+  addedCount: number;
+  updatedCount: number;
+  unchangedCount: number;
+  errorCount: number;
+  noDateCount: number;
+  importedBy: string;
+}
+
+export interface RouteMetaState {
+  lastImportAt: string;
+  lastImportBy: string;
+  lastImportFileName: string;
+  planningDaysCount: number;
+  peakSegmentThreshold: number;
+  categories: CategoryConfig[];
+  classificationRules: ClassificationRule[];
+  importLogs: ImportLogEntry[];
+}

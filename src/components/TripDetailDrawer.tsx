@@ -185,6 +185,14 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#444444] dark:text-slate-300 mt-0.5">
                 <span className="font-mono tabular-nums">{trip.tripDate}</span>
+                {trip.tripType && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#31037F]/10 dark:bg-[#31037F]/35 text-[#31037F] dark:text-[#A9DDF5]">
+                      {trip.tripType}
+                    </span>
+                  </>
+                )}
                 <span aria-hidden="true">·</span>
                 <span className={`font-bold ${statusMeta.badgeText}`}>{statusMeta.label}</span>
                 {isAwaitingArrivalConfirmation(trip) && (
@@ -317,6 +325,16 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                 <div className="p-2.5 rounded-xl bg-[#22A06B]/10 border border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-300 font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{actionFeedback}</span>
+                </div>
+              )}
+
+              {trip.confirmedDepartureBy && (
+                <div className="p-2.5 rounded-xl bg-[#EAF2FF] dark:bg-[#102240] border border-[#C7DCFF] dark:border-blue-800/70 text-[#1E3A8A] dark:text-blue-200 font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E7CF6]" />
+                  <span>
+                    تم تأكيد الانطلاق بواسطة {trip.confirmedDepartureBy}
+                    {trip.actualDepartureTime ? ` الساعة ${trip.actualDepartureTime}` : ''}
+                  </span>
                 </div>
               )}
             </div>

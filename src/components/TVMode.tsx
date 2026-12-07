@@ -22,6 +22,7 @@ import { UpcomingDeparturesBoard } from './UpcomingDeparturesBoard';
 import { DailyTripTimeline } from './DailyTripTimeline';
 import { OperationalAnalytics } from './OperationalAnalytics';
 import { AlertCenter } from './AlertCenter';
+import { DepartureDueBanner } from './DepartureDueBanner';
 
 interface TVModeProps {
   trips: Trip[];
@@ -30,8 +31,10 @@ interface TVModeProps {
   currentTime: Date;
   settings: AppSettings;
   dataSource: DataSourceType;
+  confirmDeadlineMinutes?: number;
   onExitTVMode: () => void;
   onSelectTrip: (trip: Trip) => void;
+  onConfirmDeparture?: (tripId: string) => void;
   onAcknowledgeAlert: (alertId: string) => void;
   onAcknowledgeAll: () => void;
 }
@@ -59,8 +62,10 @@ export const TVMode: React.FC<TVModeProps> = ({
   currentTime,
   settings,
   dataSource,
+  confirmDeadlineMinutes,
   onExitTVMode,
   onSelectTrip,
+  onConfirmDeparture,
   onAcknowledgeAlert,
   onAcknowledgeAll,
 }) => {
@@ -227,7 +232,15 @@ export const TVMode: React.FC<TVModeProps> = ({
       )}
 
       {/* Main Viewport */}
-      <div className="flex-1 p-6 lg:p-8 overflow-y-auto">
+      <div className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-5">
+        <DepartureDueBanner
+          trips={trips}
+          currentTime={currentTime}
+          confirmDeadlineMinutes={confirmDeadlineMinutes ?? settings.departureConfirmDeadlineMinutes ?? 5}
+          onConfirmDeparture={(tripId) => onConfirmDeparture?.(tripId)}
+          onViewTripDetails={onSelectTrip}
+        />
+
         {currentScreen.id === 'overview' && (
           <div className="space-y-5">
             <KPICards kpis={kpis} />

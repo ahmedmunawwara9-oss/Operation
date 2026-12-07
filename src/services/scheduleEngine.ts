@@ -139,6 +139,7 @@ export function isTripForOperationalDate(
  */
 export function isTripUpcoming(trip: Trip, currentTime: Date = new Date()): boolean {
   if (trip.status === 'cancelled' || trip.actualStatus === 'cancelled') return false;
+  if (hasTripDeparted(trip)) return false;
   if (
     trip.actualStatus === 'completed' ||
     trip.status === 'completed_actual' ||

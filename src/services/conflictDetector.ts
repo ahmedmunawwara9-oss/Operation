@@ -16,7 +16,8 @@ function isAutoCompletedTripAtTime(trip: Trip, currentMs: number): boolean {
 export function detectConflictsAndGenerateAlerts(
   trips: Trip[],
   currentTime: Date,
-  departureWarningMinutes: number = DEPARTURE_LIFECYCLE_CONFIG.NEAR_WINDOW_MINUTES
+  departureWarningMinutes: number = DEPARTURE_LIFECYCLE_CONFIG.NEAR_WINDOW_MINUTES,
+  notStartedDelayMinutes: number = DEPARTURE_LIFECYCLE_CONFIG.NOT_STARTED_DELAY_MINUTES
 ): {
   tripsWithConflicts: Trip[];
   alerts: OperationalAlert[];
@@ -217,7 +218,8 @@ export function detectConflictsAndGenerateAlerts(
   // 4. Departure Approaching, Unassigned, & Operational Time Status Alerts
   const currentMs = currentTime.getTime();
   const nearWindowMs = DEPARTURE_LIFECYCLE_CONFIG.NEAR_WINDOW_MINUTES * 60000;
-  const notStartedDelayMs = DEPARTURE_LIFECYCLE_CONFIG.NOT_STARTED_DELAY_MINUTES * 60000;
+  const effectiveDelayMin = Math.max(1, notStartedDelayMinutes || DEPARTURE_LIFECYCLE_CONFIG.NOT_STARTED_DELAY_MINUTES);
+  const notStartedDelayMs = effectiveDelayMin * 60000;
 
   for (const trip of activeTrips) {
     // Do NOT generate delay or departure alerts for trips auto-completed from the imported schedule
@@ -275,15 +277,15 @@ export function detectConflictsAndGenerateAlerts(
       });
     }
 
-    // Trip failed to depart within 5 minutes after scheduled departure
-    if (
+    // Trip failed to depart within deadline minutes after scheduled departure
+    const isNotStartedOverdue =
       currentMs >= depMs + notStartedDelayMs &&
       !departed &&
-      !trip.isElapsedAtImport &&
-      trip.actualStatus !== 'delayed'
-    ) {
+      !trip.isElapsedAtImport;
+
+    if (isNotStartedOverdue) {
       const lateMin = Math.max(
-        DEPARTURE_LIFECYCLE_CONFIG.NOT_STARTED_DELAY_MINUTES,
+        effectiveDelayMin,
         Math.round((currentMs - depMs) / 60000)
       );
       alerts.push({
@@ -327,8 +329,9 @@ export function detectConflictsAndGenerateAlerts(
       });
     }
 
-    // Confirmed delay in operational data (never for auto-completed trips)
+    // Confirmed delay in operational data (skip duplicate if already alerted as not_started_delayed)
     if (
+      !isNotStartedOverdue &&
       !trip.isElapsedAtImport &&
       (trip.actualStatus === 'delayed' || (trip.delayMinutes && trip.delayMinutes > 0))
     ) {

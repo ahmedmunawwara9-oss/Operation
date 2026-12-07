@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Check,
   Calendar,
+  Download,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import {
@@ -21,6 +22,7 @@ import {
   classifyImportedTripStatus,
   applyImportedTripClassification,
   mergeTrips,
+  downloadSampleExcelTemplate,
   MergeTripsMode,
   MergeTripsResult,
 } from '../services/excelParser';
@@ -63,6 +65,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     departureTime: '',
     arrivalTime: '',
     tripDate: '',
+    tripType: '',
     route: '',
     passengerCount: '',
     plateNumber: '',
@@ -81,7 +84,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   const [mergeMode, setMergeMode] = useState<MergeTripsMode>('skip');
   const [importSummary, setImportSummary] = useState<Pick<
     MergeTripsResult,
-    'added' | 'skipped' | 'updated' | 'duplicatesInFile'
+    'added' | 'skipped' | 'updated' | 'replacedCount' | 'duplicatesInFile'
   > | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -186,8 +189,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   };
 
   const handleProceedToPreview = () => {
-    if (!mapping.departureTime || !mapping.arrivalTime) {
-      setErrorMsg('يجب تعيين عمود وقت الانطلاق ووقت الوصول على الأقل للمتابعة.');
+    if (!mapping.departureTime) {
+      setErrorMsg('يجب تعيين عمود الوقت (وقت الانطلاق) على الأقل للمتابعة.');
       return;
     }
     setErrorMsg(null);
@@ -253,6 +256,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         added: summary.added,
         skipped: summary.skipped,
         updated: summary.updated,
+        replacedCount: summary.replacedCount,
         duplicatesInFile: summary.duplicatesInFile,
       });
     } else {
@@ -282,6 +286,12 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
 
   const validCount = previews.filter((p) => !p.isExcluded && p.isValid).length;
   const invalidCount = previews.filter((p) => !p.isValid).length;
+  const missingDateCount = previews.filter((p) =>
+    p.errors.some((e) => e.includes('التاريخ'))
+  ).length;
+  const emptyTypeCount = previews.filter((p) =>
+    p.errors.some((e) => e.includes('نوع المقطع'))
+  ).length;
   const dateWarningCount = previews.filter((p) =>
     p.warnings.includes('تعذّر قراءة تاريخ هذا الصف، تم استخدام تاريخ التشغيل')
   ).length;
@@ -371,7 +381,10 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 تم استيراد ودمج جدول الرحلات بنجاح
               </h3>
               <p className="text-sm font-bold text-[#22A06B] dark:text-emerald-400 bg-[#22A06B]/10 dark:bg-emerald-950/40 border border-[#22A06B]/30 rounded-2xl py-3 px-5 inline-block">
-                تمت إضافة {importSummary.added} رحلة، وتخطي {importSummary.skipped} مكررة، وتحديث {importSummary.updated}
+                تمت إضافة {importSummary.added} رحلة
+                {importSummary.replacedCount > 0 ? `، واستبدال ${importSummary.replacedCount} سجل ضمن الفترة` : ''}
+                {importSummary.skipped > 0 ? `، وتخطي ${importSummary.skipped} مكررة` : ''}
+                {importSummary.updated > 0 ? `، وتحديث ${importSummary.updated}` : ''}
               </p>
               {importSummary.duplicatesInFile > 0 && (
                 <p className="text-xs text-[#444444] dark:text-slate-300 font-semibold">
@@ -418,9 +431,23 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 </p>
 
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#131C31] text-xs font-bold text-[#483878] dark:text-slate-100 border border-[#A9DDF5] dark:border-slate-700 shadow-sm">
-                  <FileText className="w-4 h-4 text-[#E8742A]" />
+                  <FileText className="w-4 h-4 text-[#DB6420]" />
                   <span>تحديد ملف جدول الرحلات</span>
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F6FC] dark:bg-slate-800/70 border border-[#D9D3E8] dark:border-slate-700 text-xs">
+                <span className="font-bold text-[#31037F] dark:text-slate-200">
+                  تحتاج إلى ملف جاهز للتعبئة؟ يتضمن النموذج: التاريخ، نوع المقطع، رقم الرحلة، الوقت، الحافلة، السائق، المسار.
+                </span>
+                <button
+                  type="button"
+                  onClick={downloadSampleExcelTemplate}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#31037F] hover:bg-[#250261] text-white font-bold shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>تحميل نموذج Excel</span>
+                </button>
               </div>
             </div>
           )}
@@ -483,17 +510,18 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               {/* Mapping Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
-                  { key: 'tripNumber', label: 'رقم الرحلة *', required: true },
-                  { key: 'busId', label: 'رقم الحافلة *', required: true },
-                  { key: 'driverName', label: 'اسم السائق *', required: true },
-                  { key: 'origin', label: 'نقطة الانطلاق *', required: true },
-                  { key: 'destination', label: 'الوجهة *', required: true },
-                  { key: 'departureTime', label: 'وقت الانطلاق *', required: true },
-                  { key: 'arrivalTime', label: 'وقت الوصول *', required: true },
+                  { key: 'tripDate', label: 'التاريخ (التاريخ)', required: false },
+                  { key: 'tripType', label: 'نوع المقطع (مثل: مزارات المدينة)', required: false },
+                  { key: 'tripNumber', label: 'رقم الرحلة', required: false },
+                  { key: 'departureTime', label: 'الوقت / وقت الانطلاق *', required: true },
+                  { key: 'busId', label: 'الحافلة', required: false },
+                  { key: 'driverName', label: 'السائق', required: false },
+                  { key: 'route', label: 'المسار / الخط', required: false },
+                  { key: 'arrivalTime', label: 'وقت الوصول (اختياري)', required: false },
+                  { key: 'origin', label: 'نقطة الانطلاق', required: false },
+                  { key: 'destination', label: 'الوجهة', required: false },
                   { key: 'actualArrivalTime', label: 'وقت الوصول الفعلي (أولوية على المجدول)', required: false },
                   { key: 'actualDepartureTime', label: 'وقت الانطلاق الفعلي', required: false },
-                  { key: 'tripDate', label: 'تاريخ الرحلة', required: false },
-                  { key: 'route', label: 'المسار / الخط', required: false },
                   { key: 'passengerCount', label: 'عدد الركاب', required: false },
                   { key: 'plateNumber', label: 'رقم اللوحة', required: false },
                   { key: 'notes', label: 'ملاحظات', required: false },
@@ -637,6 +665,16 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     </span>
                   </div>
                 </div>
+                {invalidCount > 0 && (
+                  <div className="p-2.5 rounded-xl bg-[#D92D20]/10 dark:bg-red-950/50 border border-[#D92D20]/35 flex flex-wrap items-center gap-3 text-xs font-bold text-[#D92D20] dark:text-red-300">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>
+                      يوجد {invalidCount} صف يحتوي على أخطاء وسيتم استبعاده تلقائياً:
+                      {missingDateCount > 0 ? ` (${missingDateCount} تاريخ مفقود/غير صالح)` : ''}
+                      {emptyTypeCount > 0 ? ` (${emptyTypeCount} نوع مقطع فارغ)` : ''}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Merge Summary & Mode Options (shown only when existing trips exist) */}
@@ -644,7 +682,9 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 <div className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-bold text-[#483878] dark:text-[#A9DDF5]">
-                      سيتم إضافة {dryRunMerge.added} رحلة جديدة، و{dryRunMerge.skipped + dryRunMerge.updated} رحلة مكررة موجودة مسبقًا
+                      {mergeMode === 'replace_period'
+                        ? `سيتم استبدال ${dryRunMerge.replacedCount} رحلة ضمن نطاق التواريخ المستورد وإضافة ${dryRunMerge.added} رحلة`
+                        : `سيتم إضافة ${dryRunMerge.added} رحلة جديدة، و${dryRunMerge.skipped + dryRunMerge.updated} رحلة مكررة موجودة مسبقاً`}
                     </p>
                     {dryRunMerge.duplicatesInFile > 0 && (
                       <span className="text-xs font-semibold text-[#9A6B00] dark:text-amber-400">
@@ -653,7 +693,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     )}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
                     <label className="flex items-center gap-2 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer">
                       <input
                         type="radio"
@@ -661,9 +701,9 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                         value="skip"
                         checked={mergeMode === 'skip'}
                         onChange={() => setMergeMode('skip')}
-                        className="accent-[#E8742A] cursor-pointer"
+                        className="accent-[#DB6420] cursor-pointer"
                       />
-                      <span>إضافة الجديد فقط وتخطي المكرر</span>
+                      <span>إضافة إلى الموجود (دون تكرار)</span>
                     </label>
 
                     <label className="flex items-center gap-2 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer">
@@ -673,9 +713,21 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                         value="update"
                         checked={mergeMode === 'update'}
                         onChange={() => setMergeMode('update')}
-                        className="accent-[#E8742A] cursor-pointer"
+                        className="accent-[#DB6420] cursor-pointer"
                       />
-                      <span>إضافة الجديد وتحديث المكرر (مع الحفاظ على حالة التشغيل الفعلية)</span>
+                      <span>إضافة وتحديث المكرر</span>
+                    </label>
+
+                    <label className="flex items-center gap-2 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="excel-merge-mode"
+                        value="replace_period"
+                        checked={mergeMode === 'replace_period'}
+                        onChange={() => setMergeMode('replace_period')}
+                        className="accent-[#DB6420] cursor-pointer"
+                      />
+                      <span>استبدال الفترة المستوردة</span>
                     </label>
                   </div>
                 </div>
@@ -687,11 +739,12 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     <tr>
                       <th className="py-2.5 px-3 text-center">تضمين</th>
                       <th className="py-2.5 px-3">رقم الصف</th>
+                      <th className="py-2.5 px-3">نوع المقطع</th>
                       <th className="py-2.5 px-3">رقم الرحلة</th>
                       <th className="py-2.5 px-3">الحافلة</th>
                       <th className="py-2.5 px-3">السائق</th>
-                      <th className="py-2.5 px-3">المحطات</th>
-                      <th className="py-2.5 px-3 text-center">التاريخ المحسوب</th>
+                      <th className="py-2.5 px-3">المحطات / المسار</th>
+                      <th className="py-2.5 px-3 text-center">التاريخ</th>
                       <th className="py-2.5 px-3 text-center">المواعيد</th>
                       <th className="py-2.5 px-3">الحالة / التحقق</th>
                     </tr>
@@ -724,6 +777,9 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                             />
                           </td>
                           <td className="py-2 px-3 font-mono text-[#444444] dark:text-slate-400">{row.rowIndex}</td>
+                          <td className="py-2 px-3 font-bold text-[#31037F] dark:text-[#A9DDF5] whitespace-nowrap">
+                            {row.parsed?.tripType || '-'}
+                          </td>
                           <td className="py-2 px-3 font-mono font-bold text-[#483878] dark:text-slate-100">
                             {row.parsed?.tripNumber || '-'}
                           </td>
@@ -734,7 +790,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                             {row.parsed?.driverName || '-'}
                           </td>
                           <td className="py-2 px-3 text-[#444444] dark:text-slate-300">
-                            {row.parsed?.origin || '-'} ← {row.parsed?.destination || '-'}
+                            {row.parsed?.route || `${row.parsed?.origin || '-'} ← ${row.parsed?.destination || '-'}`}
                           </td>
                           <td className="py-2 px-3 text-center font-mono font-bold text-[#483878] dark:text-[#A9DDF5] whitespace-nowrap">
                             {row.parsed?.tripDate || '-'}

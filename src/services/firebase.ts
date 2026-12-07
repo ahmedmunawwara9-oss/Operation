@@ -25,12 +25,32 @@ import {
   collection,
   query,
   where,
+  limit,
+  writeBatch,
   onSnapshot,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { Trip, ScheduleArchive, ScheduleBackup, DataSourceType } from '../types';
+import {
+  Trip,
+  ScheduleArchive,
+  ScheduleBackup,
+  DataSourceType,
+  RouteSegment,
+  RouteMetaState,
+  SegmentStatus,
+  CategoryConfig,
+  ClassificationRule,
+  ImportLogEntry,
+} from '../types';
+import { STATISTICS_CONFIG } from '../config/statisticsConfig';
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_CLASSIFICATION_RULES,
+  normalizeRouteSegmentId,
+  migrateRouteMetaToSplitUmrah,
+} from './routeClassifier';
 import { capTripsForCloudStorage, filterActiveTrips } from './syncEngine';
 
 // Bootstrapped General Manager email from runtime
@@ -635,6 +655,7 @@ function serializeTripForArchive(trip: Trip): Record<string, unknown> {
   if (trip.plateNumber) clean.plateNumber = String(trip.plateNumber).slice(0, 64);
   if (trip.driverPhone) clean.driverPhone = String(trip.driverPhone).slice(0, 32);
   if (trip.route) clean.route = String(trip.route).slice(0, 160);
+  if (trip.tripType) clean.tripType = String(trip.tripType).slice(0, 100);
   if (trip.shift) clean.shift = String(trip.shift).slice(0, 64);
   if (typeof trip.passengerCount === 'number' && !isNaN(trip.passengerCount)) {
     clean.passengerCount = Math.round(trip.passengerCount);
@@ -643,6 +664,8 @@ function serializeTripForArchive(trip: Trip): Record<string, unknown> {
   if (trip.actualDepartureTime) clean.actualDepartureTime = String(trip.actualDepartureTime).slice(0, 32);
   if (trip.actualArrivalTime) clean.actualArrivalTime = String(trip.actualArrivalTime).slice(0, 32);
   if (trip.actualStatus) clean.actualStatus = trip.actualStatus;
+  if (trip.confirmedDepartureAt) clean.confirmedDepartureAt = String(trip.confirmedDepartureAt).slice(0, 64);
+  if (trip.confirmedDepartureBy) clean.confirmedDepartureBy = String(trip.confirmedDepartureBy).slice(0, 128);
   if (typeof trip.delayMinutes === 'number' && !isNaN(trip.delayMinutes)) {
     clean.delayMinutes = Math.round(trip.delayMinutes);
   }
@@ -1058,10 +1081,27 @@ export async function archiveFinishedTripsAuto(params: {
 }
 
 export const ACTIVE_SCHEDULE_DOC_ID = 'team_active';
+const SCHEDULE_CHUNK_SIZE = 350;
 
 /**
- * Persists the current live operational schedule to Firestore so it survives
- * page reloads, browser restarts, and stays synced across team sessions.
+ * Prioritizes today's and upcoming active trips for the 500-item quick-sync document
+ * while all rows (thousands+) are persisted across schedule_chunks.
+ */
+function selectQuickSyncSubset(trips: Trip[]): Trip[] {
+  const active = filterActiveTrips(trips);
+  const sorted = [...active].sort((a, b) => {
+    const da = `${a.tripDate || ''}T${a.departureTime || ''}`;
+    const db = `${b.tripDate || ''}T${b.departureTime || ''}`;
+    return da.localeCompare(db);
+  });
+  return capTripsForCloudStorage([...sorted, ...trips.filter((t) => t.deleted === true)], 500);
+}
+
+/**
+ * Persists the current live operational & planning schedule to Firestore.
+ * Uses chunked docs in `schedule_chunks` (350 trips each) so multi-thousand-row
+ * planning sheets sync without hitting the 500-item array cap, then updates
+ * `active_schedules/team_active` as the quick-sync commit signal.
  */
 export async function saveActiveScheduleToCloud(params: {
   trips: Trip[];
@@ -1073,24 +1113,68 @@ export async function saveActiveScheduleToCloud(params: {
   if (!uid) return false;
 
   const schedulePath = `active_schedules/${ACTIVE_SCHEDULE_DOC_ID}`;
-  const prioritizedTrips = capTripsForCloudStorage(params.trips, 500);
-  const serializedTrips = prioritizedTrips.map(serializeTripForArchive);
-  if (params.trips.length > 500) {
-    console.warn('Active schedule exceeded 500 trips; cloud sync capped at 500 trips.');
-  }
+  const cleanSource = params.dataSource === 'demo' ? 'demo' : 'scheduled';
+  const cleanUpdaterName =
+    (params.updatedByName || 'مستخدم النظام').trim().slice(0, 128) || 'مستخدم النظام';
 
-  const payload = {
-    scheduleId: ACTIVE_SCHEDULE_DOC_ID,
-    dataSource: params.dataSource === 'demo' ? 'demo' : 'scheduled',
-    totalTrips: serializedTrips.length,
-    trips: serializedTrips,
-    updatedBy: uid,
-    updatedByName: (params.updatedByName || 'مستخدم النظام').trim().slice(0, 128) || 'مستخدم النظام',
-    updatedAt: serverTimestamp(),
-  };
+  const allSerialized = params.trips.map(serializeTripForArchive);
+  const chunks: Record<string, unknown>[][] = [];
+  for (let i = 0; i < allSerialized.length; i += SCHEDULE_CHUNK_SIZE) {
+    chunks.push(allSerialized.slice(i, i + SCHEDULE_CHUNK_SIZE));
+  }
+  if (chunks.length === 0) {
+    chunks.push([]);
+  }
+  const totalChunks = chunks.length;
 
   try {
-    await setDoc(doc(db, 'active_schedules', ACTIVE_SCHEDULE_DOC_ID), payload);
+    // Write all chunks (sequential batches of 5 to keep Firestore happy)
+    for (let i = 0; i < chunks.length; i += 5) {
+      const batchPromises = chunks.slice(i, i + 5).map((chunkTrips, offset) => {
+        const chunkIndex = i + offset;
+        const chunkId = `${ACTIVE_SCHEDULE_DOC_ID}_chunk_${chunkIndex}`;
+        return setDoc(doc(db, 'schedule_chunks', chunkId), {
+          chunkId,
+          scheduleId: ACTIVE_SCHEDULE_DOC_ID,
+          chunkIndex,
+          totalChunks,
+          dataSource: cleanSource,
+          trips: chunkTrips,
+          updatedBy: uid,
+          updatedByName: cleanUpdaterName,
+          updatedAt: serverTimestamp(),
+        });
+      });
+      await Promise.all(batchPromises);
+    }
+
+    // Clean up any stale chunks from a previously larger schedule
+    try {
+      const existingChunksSnap = await getDocs(
+        query(collection(db, 'schedule_chunks'), where('scheduleId', '==', ACTIVE_SCHEDULE_DOC_ID))
+      );
+      const staleDocs = existingChunksSnap.docs.filter((d) => {
+        const idx = d.data().chunkIndex;
+        return typeof idx !== 'number' || idx >= totalChunks;
+      });
+      await Promise.all(staleDocs.map((d) => deleteDoc(d.ref)));
+    } catch {
+      // Non-fatal cleanup
+    }
+
+    // Write the 500-capped active_schedules/team_active summary doc as commit signal
+    const quickSubset = selectQuickSyncSubset(params.trips);
+    const serializedQuick = quickSubset.map(serializeTripForArchive);
+
+    await setDoc(doc(db, 'active_schedules', ACTIVE_SCHEDULE_DOC_ID), {
+      scheduleId: ACTIVE_SCHEDULE_DOC_ID,
+      dataSource: cleanSource,
+      totalTrips: serializedQuick.length,
+      trips: serializedQuick,
+      updatedBy: uid,
+      updatedByName: cleanUpdaterName,
+      updatedAt: serverTimestamp(),
+    });
     return true;
   } catch (err) {
     try {
@@ -1267,9 +1351,32 @@ function mapCloudScheduleSnapshot(
   };
 }
 
+async function fetchAllScheduleChunks(): Promise<Trip[] | null> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'schedule_chunks'), where('scheduleId', '==', ACTIVE_SCHEDULE_DOC_ID))
+    );
+    if (snap.empty) return null;
+    const docs = snap.docs
+      .map((d) => d.data())
+      .sort((a, b) => (Number(a.chunkIndex) || 0) - (Number(b.chunkIndex) || 0));
+    const expectedTotal = Number(docs[0]?.totalChunks) || docs.length;
+    const validDocs = docs.filter((d) => (Number(d.chunkIndex) || 0) < expectedTotal);
+    const combined: Trip[] = [];
+    for (const chunkDoc of validDocs) {
+      if (Array.isArray(chunkDoc.trips)) {
+        combined.push(...(chunkDoc.trips as Trip[]));
+      }
+    }
+    return combined;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Fetches the authoritative cloud active schedule from Firestore server on startup
- * for timestamp comparison against local IndexedDB / localStorage copies.
+ * (combining schedule_chunks when available to support thousands of planning rows).
  */
 export async function fetchCloudActiveSchedule(options?: {
   onError?: (err: Error) => void;
@@ -1281,7 +1388,12 @@ export async function fetchCloudActiveSchedule(options?: {
   try {
     const serverSnap = await getDocFromServer(docRef);
     if (!serverSnap.exists()) return null;
-    return mapCloudScheduleSnapshot(serverSnap.data() as Record<string, unknown>, false);
+    const base = mapCloudScheduleSnapshot(serverSnap.data() as Record<string, unknown>, false);
+    const chunkedTrips = await fetchAllScheduleChunks();
+    if (chunkedTrips !== null && chunkedTrips.length >= base.trips.length) {
+      return { ...base, trips: chunkedTrips };
+    }
+    return base;
   } catch (serverErr) {
     const errorObj =
       serverErr instanceof Error ? serverErr : new Error('تعذر جلب البيانات من الخادم');
@@ -1289,10 +1401,15 @@ export async function fetchCloudActiveSchedule(options?: {
     try {
       const fallbackSnap = await getDoc(docRef);
       if (!fallbackSnap.exists()) return null;
-      return mapCloudScheduleSnapshot(
+      const base = mapCloudScheduleSnapshot(
         fallbackSnap.data() as Record<string, unknown>,
         fallbackSnap.metadata.fromCache
       );
+      const chunkedTrips = await fetchAllScheduleChunks();
+      if (chunkedTrips !== null && chunkedTrips.length >= base.trips.length) {
+        return { ...base, trips: chunkedTrips };
+      }
+      return base;
     } catch (err) {
       console.warn('Could not fetch cloud active schedule:', serverErr, err);
       return null;
@@ -1301,28 +1418,39 @@ export async function fetchCloudActiveSchedule(options?: {
 }
 
 /**
- * Subscribes to the live operational schedule in Firestore.
+ * Subscribes to the live operational schedule in Firestore (resolving full schedule_chunks).
  */
 export function subscribeToActiveSchedule(
   onSchedule: (data: CloudActiveSchedule | null) => void,
   onError?: (err: Error) => void
 ): () => void {
   const schedulePath = `active_schedules/${ACTIVE_SCHEDULE_DOC_ID}`;
+  let latestSeq = 0;
+
   return onSnapshot(
     doc(db, 'active_schedules', ACTIVE_SCHEDULE_DOC_ID),
     (snapshot) => {
       if (snapshot.metadata.hasPendingWrites) return;
+      const mySeq = ++latestSeq;
+
       if (!snapshot.exists()) {
         onSchedule(null);
         return;
       }
 
-      onSchedule(
-        mapCloudScheduleSnapshot(
-          snapshot.data() as Record<string, unknown>,
-          snapshot.metadata.fromCache
-        )
+      const base = mapCloudScheduleSnapshot(
+        snapshot.data() as Record<string, unknown>,
+        snapshot.metadata.fromCache
       );
+
+      void fetchAllScheduleChunks().then((chunkedTrips) => {
+        if (mySeq !== latestSeq) return;
+        if (chunkedTrips !== null && chunkedTrips.length >= base.trips.length) {
+          onSchedule({ ...base, trips: chunkedTrips });
+        } else {
+          onSchedule(base);
+        }
+      });
     },
     (error) => {
       try {
@@ -1334,6 +1462,66 @@ export function subscribeToActiveSchedule(
       }
     }
   );
+}
+
+export interface CloudTeamSettings {
+  peakDayThreshold: number;
+  departureConfirmDeadlineMinutes: number;
+  tripTypeColors: Record<string, string>;
+}
+
+const TEAM_SETTINGS_DOC_ID = 'default';
+
+export async function fetchTeamSettingsFromCloud(): Promise<CloudTeamSettings | null> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return null;
+  try {
+    const snap = await getDoc(doc(db, 'team_settings', TEAM_SETTINGS_DOC_ID));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return {
+      peakDayThreshold: typeof d.peakDayThreshold === 'number' ? d.peakDayThreshold : 35,
+      departureConfirmDeadlineMinutes:
+        typeof d.departureConfirmDeadlineMinutes === 'number'
+          ? d.departureConfirmDeadlineMinutes
+          : 5,
+      tripTypeColors:
+        d.tripTypeColors && typeof d.tripTypeColors === 'object'
+          ? (d.tripTypeColors as Record<string, string>)
+          : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveTeamSettingsToCloud(settings: CloudTeamSettings): Promise<void> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+  try {
+    const safeColors: Record<string, string> = {};
+    Object.entries(settings.tripTypeColors || {})
+      .slice(0, 100)
+      .forEach(([k, v]) => {
+        if (typeof k === 'string' && typeof v === 'string' && k.trim()) {
+          safeColors[k.trim().slice(0, 80)] = v.trim().slice(0, 24);
+        }
+      });
+
+    await setDoc(doc(db, 'team_settings', TEAM_SETTINGS_DOC_ID), {
+      settingId: TEAM_SETTINGS_DOC_ID,
+      peakDayThreshold: Math.max(1, Math.min(5000, Math.round(settings.peakDayThreshold || 35))),
+      departureConfirmDeadlineMinutes: Math.max(
+        1,
+        Math.min(120, Math.round(settings.departureConfirmDeadlineMinutes || 5))
+      ),
+      tripTypeColors: safeColors,
+      updatedBy: uid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn('Could not sync team settings to cloud:', err);
+  }
 }
 
 /**
@@ -1370,3 +1558,233 @@ export async function fetchTodayAutoArchivedTrips(scheduleDate: string): Promise
 
   return mergeArchivedTripLists([], localMatches);
 }
+
+const ROUTE_META_DOC_ID = 'import_state';
+const ROUTE_BATCH_CHUNK_SIZE = 350;
+
+function sanitizeRouteStatus(raw: unknown): SegmentStatus {
+  if (raw === 'مغلق' || raw === 'ملغي') return raw;
+  return 'جديد';
+}
+
+function serializeRouteSegmentForCloud(seg: RouteSegment, uid: string): Record<string, unknown> {
+  const routeCode = String(seg.routeCode || '').trim().slice(0, 128);
+  const segmentId =
+    seg.segmentId && /^[a-zA-Z0-9_-]{1,128}$/.test(seg.segmentId)
+      ? seg.segmentId
+      : normalizeRouteSegmentId(routeCode);
+
+  return {
+    segmentId,
+    routeCode,
+    rawTitle: String(seg.rawTitle || '').slice(0, 300),
+    cleanedTitle: String(seg.cleanedTitle || '').slice(0, 300),
+    category: (String(seg.category || '').trim() || STATISTICS_CONFIG.OTHER_CATEGORY).slice(0, 80),
+    tripName: String(seg.tripName || '').slice(0, 128),
+    clientName: String(seg.clientName || '').slice(0, 160),
+    nationality: String(seg.nationality || '').slice(0, 80),
+    clientCode: String(seg.clientCode || '').slice(0, 80),
+    fromLocation: String(seg.fromLocation || '').slice(0, 160),
+    toLocation: String(seg.toLocation || '').slice(0, 160),
+    routeStartRaw: String(seg.routeStartRaw || '').slice(0, 64),
+    routeStartDate: String(seg.routeStartDate || '').slice(0, 16),
+    routeStartTime: String(seg.routeStartTime || '').slice(0, 16),
+    busNumber: String(seg.busNumber || '').slice(0, 64),
+    status: sanitizeRouteStatus(seg.status),
+    updatedBy: uid.slice(0, 128),
+    updatedAt: serverTimestamp(),
+  };
+}
+
+/**
+ * Batch-upserts only newly added or changed RouteSegment records into Firestore /route_segments/{segmentId}.
+ */
+export async function upsertRouteSegmentsToCloud(segmentsToWrite: RouteSegment[]): Promise<void> {
+  const uid = auth.currentUser?.uid;
+  if (!uid || segmentsToWrite.length === 0) return;
+
+  try {
+    for (let i = 0; i < segmentsToWrite.length; i += ROUTE_BATCH_CHUNK_SIZE) {
+      const chunk = segmentsToWrite.slice(i, i + ROUTE_BATCH_CHUNK_SIZE);
+      const batch = writeBatch(db);
+      for (const seg of chunk) {
+        const serialized = serializeRouteSegmentForCloud(seg, uid);
+        const docId = String(serialized.segmentId);
+        batch.set(doc(db, 'route_segments', docId), serialized, { merge: false });
+      }
+      await batch.commit();
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, 'route_segments');
+  }
+}
+
+export async function fetchRouteSegmentsFromCloud(): Promise<RouteSegment[]> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return [];
+
+  try {
+    const q = query(collection(db, 'route_segments'), limit(8000));
+    const snap = await getDocs(q);
+    return snap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      const updatedMs = parseFirestoreTimestampMs(d.updatedAt);
+      return {
+        segmentId: String(d.segmentId || docSnap.id),
+        routeCode: String(d.routeCode || docSnap.id),
+        rawTitle: String(d.rawTitle || ''),
+        cleanedTitle: String(d.cleanedTitle || ''),
+        category: String(d.category || STATISTICS_CONFIG.OTHER_CATEGORY),
+        tripName: String(d.tripName || ''),
+        clientName: String(d.clientName || ''),
+        nationality: String(d.nationality || ''),
+        clientCode: String(d.clientCode || ''),
+        fromLocation: String(d.fromLocation || ''),
+        toLocation: String(d.toLocation || ''),
+        routeStartRaw: String(d.routeStartRaw || ''),
+        routeStartDate: String(d.routeStartDate || ''),
+        routeStartTime: String(d.routeStartTime || ''),
+        busNumber: String(d.busNumber || ''),
+        status: sanitizeRouteStatus(d.status),
+        updatedAt: updatedMs || Date.now(),
+        updatedBy: String(d.updatedBy || ''),
+      };
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'route_segments');
+  }
+}
+
+function mapCloudRouteMetaWithStatus(d: Record<string, unknown>): {
+  meta: RouteMetaState;
+  migrated: boolean;
+} {
+  const categories: CategoryConfig[] = Array.isArray(d.categories)
+    ? (d.categories as CategoryConfig[]).filter((c) => c && typeof c.name === 'string' && typeof c.color === 'string')
+    : [];
+  const rules: ClassificationRule[] = Array.isArray(d.classificationRules)
+    ? (d.classificationRules as ClassificationRule[]).filter((r) => r && typeof r.keyword === 'string' && typeof r.category === 'string')
+    : [];
+  const importLogs: ImportLogEntry[] = Array.isArray(d.importLogs)
+    ? (d.importLogs as ImportLogEntry[])
+    : [];
+
+  const rawMeta: RouteMetaState = {
+    lastImportAt: String(d.lastImportAt || ''),
+    lastImportBy: String(d.lastImportBy || ''),
+    lastImportFileName: String(d.lastImportFileName || ''),
+    planningDaysCount:
+      typeof d.planningDaysCount === 'number' && d.planningDaysCount >= 1
+        ? Math.min(60, Math.round(d.planningDaysCount))
+        : STATISTICS_CONFIG.DEFAULT_PLANNING_DAYS,
+    peakSegmentThreshold:
+      typeof d.peakSegmentThreshold === 'number' && d.peakSegmentThreshold >= 1
+        ? Math.min(5000, Math.round(d.peakSegmentThreshold))
+        : STATISTICS_CONFIG.DEFAULT_PEAK_SEGMENT_THRESHOLD,
+    categories: categories.length > 0 ? categories : DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+    classificationRules:
+      rules.length > 0 ? rules : DEFAULT_CLASSIFICATION_RULES.map((r) => ({ ...r })),
+    importLogs,
+  };
+
+  return migrateRouteMetaToSplitUmrah(rawMeta);
+}
+
+function mapCloudRouteMeta(d: Record<string, unknown>): RouteMetaState {
+  return mapCloudRouteMetaWithStatus(d).meta;
+}
+
+export async function fetchRouteMetaFromCloud(): Promise<RouteMetaState | null> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return null;
+  try {
+    const snap = await getDoc(doc(db, 'route_meta', ROUTE_META_DOC_ID));
+    if (!snap.exists()) return null;
+    const { meta, migrated } = mapCloudRouteMetaWithStatus(snap.data() as Record<string, unknown>);
+    if (migrated) {
+      void saveRouteMetaToCloud(meta);
+    }
+    return meta;
+  } catch (err) {
+    console.warn('Could not fetch route_meta from cloud:', err);
+    return null;
+  }
+}
+
+export async function saveRouteMetaToCloud(meta: RouteMetaState): Promise<void> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+
+  const safeCategories = (meta.categories || DEFAULT_CATEGORIES).slice(0, 80).map((c) => ({
+    name: String(c.name || '').trim().slice(0, 80),
+    color: String(c.color || '#31037F').trim().slice(0, 24),
+  }));
+
+  const safeRules = (meta.classificationRules || DEFAULT_CLASSIFICATION_RULES).slice(0, 300).map((r) => ({
+    id: String(r.id || '').slice(0, 80),
+    keyword: String(r.keyword || '').trim().slice(0, 120),
+    matchPosition: r.matchPosition === 'startsWith' || r.matchPosition === 'endsWith' ? r.matchPosition : 'contains',
+    category: String(r.category || STATISTICS_CONFIG.OTHER_CATEGORY).trim().slice(0, 80),
+    priority: Number.isFinite(r.priority) ? Math.round(r.priority) : 100,
+  }));
+
+  const safeLogs = (meta.importLogs || []).slice(0, 30).map((log) => ({
+    id: String(log.id || '').slice(0, 80),
+    timestamp: String(log.timestamp || '').slice(0, 64),
+    fileName: String(log.fileName || '').slice(0, 200),
+    addedCount: Math.max(0, Math.round(log.addedCount || 0)),
+    updatedCount: Math.max(0, Math.round(log.updatedCount || 0)),
+    unchangedCount: Math.max(0, Math.round(log.unchangedCount || 0)),
+    errorCount: Math.max(0, Math.round(log.errorCount || 0)),
+    noDateCount: Math.max(0, Math.round(log.noDateCount || 0)),
+    importedBy: String(log.importedBy || '').slice(0, 128),
+  }));
+
+  try {
+    await setDoc(doc(db, 'route_meta', ROUTE_META_DOC_ID), {
+      metaId: ROUTE_META_DOC_ID,
+      lastImportAt: String(meta.lastImportAt || '').slice(0, 64),
+      lastImportBy: String(meta.lastImportBy || '').slice(0, 128),
+      lastImportFileName: String(meta.lastImportFileName || '').slice(0, 200),
+      planningDaysCount: Math.max(
+        1,
+        Math.min(60, Math.round(meta.planningDaysCount || STATISTICS_CONFIG.DEFAULT_PLANNING_DAYS))
+      ),
+      peakSegmentThreshold: Math.max(
+        1,
+        Math.min(
+          5000,
+          Math.round(meta.peakSegmentThreshold || STATISTICS_CONFIG.DEFAULT_PEAK_SEGMENT_THRESHOLD)
+        )
+      ),
+      categories: safeCategories,
+      classificationRules: safeRules,
+      importLogs: safeLogs,
+      updatedBy: uid.slice(0, 128),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `route_meta/${ROUTE_META_DOC_ID}`);
+  }
+}
+
+export function subscribeToRouteMeta(
+  onMeta: (meta: RouteMetaState) => void,
+  onError?: (err: Error) => void
+): () => void {
+  return onSnapshot(
+    doc(db, 'route_meta', ROUTE_META_DOC_ID),
+    (snapshot) => {
+      if (snapshot.metadata.hasPendingWrites || !snapshot.exists()) return;
+      onMeta(mapCloudRouteMeta(snapshot.data() as Record<string, unknown>));
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.GET, `route_meta/${ROUTE_META_DOC_ID}`);
+      } catch (wrappedErr) {
+        onError?.(wrappedErr instanceof Error ? wrappedErr : new Error(String(wrappedErr)));
+      }
+    }
+  );
+}
+

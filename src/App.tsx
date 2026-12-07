@@ -6,6 +6,9 @@ import {
   DataSourceType,
   OperationalAlert,
   ColumnMapping,
+  RouteSegment,
+  RouteMetaState,
+  ImportLogEntry,
 } from './types';
 import {
   saveTripsToStorage,
@@ -25,7 +28,13 @@ import {
   getExplicitClearMsFromStorage,
   setPendingCloudSyncFlag,
   hasPendingCloudSyncFlag,
+  saveRouteSegmentsToLocal,
+  loadRouteSegmentsFromLocal,
+  saveRouteMetaToStorage,
+  loadRouteMetaFromStorage,
 } from './services/storageService';
+import { reclassifySegments } from './services/routeClassifier';
+import { UpsertPreviewResult } from './services/routeExcelParser';
 import {
   analyzeAndMergePerTrip,
   buildFullTripsSignature,
@@ -37,6 +46,7 @@ import {
 import {
   computeAllTripsRuntime,
   calculateFleetKPIs,
+  hasTripDeparted,
 } from './services/scheduleEngine';
 import { detectConflictsAndGenerateAlerts } from './services/conflictDetector';
 import { mergeTrips, MergeTripsMode, MergeTripsResult } from './services/excelParser';
@@ -58,7 +68,8 @@ import { DailyTripTimeline } from './components/DailyTripTimeline';
 import { OperationalAnalytics } from './components/OperationalAnalytics';
 import { AlertCenter } from './components/AlertCenter';
 import { ExcelImportModal } from './components/ExcelImportModal';
-import { SettingsModal } from './components/SettingsModal';
+import { RouteExcelImportModal } from './components/RouteExcelImportModal';
+import { SettingsModal, SettingsTabId } from './components/SettingsModal';
 import { TripDetailDrawer } from './components/TripDetailDrawer';
 import { generateDemoTrips } from './services/demoData';
 import { LoginPage } from './components/LoginPage';
@@ -66,6 +77,8 @@ import { UserManagementPanel } from './components/UserManagementPanel';
 import { DelayedTripsDrawer } from './components/DelayedTripsDrawer';
 import { LiveTripStartBanner } from './components/LiveTripStartBanner';
 import { DashboardAlertsStrip } from './components/DashboardAlertsStrip';
+import { DepartureDueBanner } from './components/DepartureDueBanner';
+import { StatisticsDashboard } from './components/StatisticsDashboard';
 import { SyncConflictModal, SyncConflictData } from './components/SyncConflictModal';
 import { DepartureToast, DepartureToastItem } from './components/DepartureToast';
 import { DEPARTURE_LIFECYCLE_CONFIG } from './config/departuresConfig';
@@ -88,6 +101,13 @@ import {
   fetchTodayAutoArchivedTrips,
   savePreReplaceBackupToCloud,
   fetchLatestBackupSnapshotFromCloud,
+  fetchTeamSettingsFromCloud,
+  saveTeamSettingsToCloud,
+  upsertRouteSegmentsToCloud,
+  fetchRouteSegmentsFromCloud,
+  fetchRouteMetaFromCloud,
+  saveRouteMetaToCloud,
+  subscribeToRouteMeta,
   auth,
   db,
 } from './services/firebase';
@@ -146,8 +166,16 @@ export default function App() {
     return settings.timeZone || 'Asia/Riyadh';
   }
 
-  // 3. Live Clock (ticks every second)
+  // 3. Live Clock (ticks every second + immediate refresh on focus/visibility)
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
+
+  // 3b. Route Segments & Meta State for Statistics & Planning Dashboard
+  const [routeSegments, setRouteSegments] = useState<RouteSegment[]>([]);
+  const routeSegmentsRef = useRef<RouteSegment[]>(routeSegments);
+  routeSegmentsRef.current = routeSegments;
+  const [routeMeta, setRouteMeta] = useState<RouteMetaState>(() => loadRouteMetaFromStorage());
+  const routeMetaRef = useRef<RouteMetaState>(routeMeta);
+  routeMetaRef.current = routeMeta;
 
   // 0. User Authentication via Firebase Auth & Firestore
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
@@ -235,7 +263,7 @@ export default function App() {
           setAutoArchiveNotice(null);
           setAckAlertIds([]);
           setCurrentUser(null);
-          setActiveTab('dashboard');
+          setActiveTab('statistics');
           setAuthError('تم تعطيل حسابك أو حذفه، أو تغيّرت صلاحياتك. يرجى تسجيل الدخول مجددًا.');
           return;
         }
@@ -264,7 +292,7 @@ export default function App() {
           setAutoArchiveNotice(null);
           setAckAlertIds([]);
           setCurrentUser(null);
-          setActiveTab('dashboard');
+          setActiveTab('statistics');
           setAuthError('تم تعطيل حسابك أو تغيير صلاحياتك. يرجى تسجيل الدخول مجددًا.');
         }
       },
@@ -276,9 +304,11 @@ export default function App() {
   }, [currentUser?.uid, currentUser?.email, currentUser?.role]);
 
   // 4. Navigation & Modals
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [activeTab, setActiveTab] = useState<string>('statistics');
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
+  const [isRouteImportModalOpen, setIsRouteImportModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>('general');
   const [isDelayedDrawerOpen, setIsDelayedDrawerOpen] = useState<boolean>(false);
   const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
   const [showMoreDashboard, setShowMoreDashboard] = useState<boolean>(false);
@@ -287,12 +317,36 @@ export default function App() {
   const [dataSyncError, setDataSyncError] = useState<string | null>(null);
   const [isRetryingSync, setIsRetryingSync] = useState<boolean>(false);
 
-  // Live Clock loop
+  // Live Clock loop + immediate sync on window focus / tab visibility
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
+    const tick = () => setCurrentTime(new Date());
+    const timer = setInterval(tick, 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', tick);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  // Hydrate RouteSegments from IndexedDB / localStorage on mount and reclassify with latest rules
+  useEffect(() => {
+    void loadRouteSegmentsFromLocal().then((localList) => {
+      if (localList.length > 0 && routeSegmentsRef.current.length === 0) {
+        const { nextSegments, changedSegments } = reclassifySegments(
+          localList,
+          routeMetaRef.current.classificationRules
+        );
+        setRouteSegments(nextSegments);
+        if (changedSegments.length > 0) {
+          void saveRouteSegmentsToLocal(nextSegments);
+        }
+      }
+    });
   }, []);
 
   // Active (non soft-deleted) trips displayed in the UI
@@ -303,9 +357,15 @@ export default function App() {
     return detectConflictsAndGenerateAlerts(
       activeRawTrips,
       currentTime,
-      settings.departureWarningMinutes
+      settings.departureWarningMinutes,
+      settings.departureConfirmDeadlineMinutes ?? 5
     );
-  }, [activeRawTrips, currentTime, settings.departureWarningMinutes]);
+  }, [
+    activeRawTrips,
+    currentTime,
+    settings.departureWarningMinutes,
+    settings.departureConfirmDeadlineMinutes,
+  ]);
 
   const alerts: OperationalAlert[] = useMemo(() => {
     return rawAlerts.map((a) => ({
@@ -327,7 +387,7 @@ export default function App() {
       options?: { syncCloud?: boolean; mutationMs?: number }
     ) => {
       const nowMs = options?.mutationMs ?? Date.now();
-      const capped = capTripsForCloudStorage(nextTrips, 500);
+      const capped = capTripsForCloudStorage(nextTrips, 10000);
       lastLocalMutationMsRef.current = nowMs;
       saveTripsToStorage(capped, source, { mutationMs: nowMs });
       if (options?.syncCloud === false || !currentUser?.uid) return;
@@ -471,6 +531,98 @@ export default function App() {
 
     let isCancelled = false;
     startupReconcileDoneRef.current = false;
+
+    void fetchTeamSettingsFromCloud().then((cloudSettings) => {
+      if (isCancelled || !cloudSettings) return;
+      setSettings((prev) => {
+        const next: AppSettings = {
+          ...prev,
+          peakDayThreshold: cloudSettings.peakDayThreshold,
+          departureConfirmDeadlineMinutes: cloudSettings.departureConfirmDeadlineMinutes,
+          tripTypeColors: {
+            ...(prev.tripTypeColors || {}),
+            ...(cloudSettings.tripTypeColors || {}),
+          },
+        };
+        saveSettingsToStorage(next);
+        return next;
+      });
+    });
+
+    // Hydrate RouteMeta + RouteSegments from Firestore and automatically reclassify stored segments
+    void Promise.all([fetchRouteMetaFromCloud(), fetchRouteSegmentsFromCloud()])
+      .then(([cloudMeta, cloudSegments]) => {
+        if (isCancelled) return;
+        const effectiveMeta = cloudMeta || routeMetaRef.current;
+        if (cloudMeta) {
+          setRouteMeta(cloudMeta);
+          saveRouteMetaToStorage(cloudMeta);
+        }
+
+        if (cloudSegments.length > 0) {
+          const { nextSegments, changedSegments } = reclassifySegments(
+            cloudSegments,
+            effectiveMeta.classificationRules
+          );
+          setRouteSegments(nextSegments);
+          void saveRouteSegmentsToLocal(nextSegments);
+          if (changedSegments.length > 0) {
+            void upsertRouteSegmentsToCloud(changedSegments).catch((err) => {
+              console.warn('Auto-reclassify cloud sync warning:', err);
+            });
+          }
+        } else if (routeSegmentsRef.current.length > 0) {
+          const { nextSegments, changedSegments } = reclassifySegments(
+            routeSegmentsRef.current,
+            effectiveMeta.classificationRules
+          );
+          if (changedSegments.length > 0) {
+            setRouteSegments(nextSegments);
+            void saveRouteSegmentsToLocal(nextSegments);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Route segments cloud fetch warning:', err);
+      });
+
+    const unsubscribeRouteMeta = subscribeToRouteMeta(
+      (cloudMeta) => {
+        if (isCancelled) return;
+        const prevImportAt = routeMetaRef.current.lastImportAt;
+        setRouteMeta(cloudMeta);
+        saveRouteMetaToStorage(cloudMeta);
+        if (cloudMeta.lastImportAt && cloudMeta.lastImportAt !== prevImportAt) {
+          void fetchRouteSegmentsFromCloud()
+            .then((latest) => {
+              if (!isCancelled && latest.length > 0) {
+                const { nextSegments, changedSegments } = reclassifySegments(
+                  latest,
+                  cloudMeta.classificationRules
+                );
+                setRouteSegments(nextSegments);
+                void saveRouteSegmentsToLocal(nextSegments);
+                if (changedSegments.length > 0) {
+                  void upsertRouteSegmentsToCloud(changedSegments).catch(() => {});
+                }
+              }
+            })
+            .catch(() => {});
+        } else if (routeSegmentsRef.current.length > 0) {
+          const { nextSegments, changedSegments } = reclassifySegments(
+            routeSegmentsRef.current,
+            cloudMeta.classificationRules
+          );
+          if (changedSegments.length > 0) {
+            setRouteSegments(nextSegments);
+            void saveRouteSegmentsToLocal(nextSegments);
+          }
+        }
+      },
+      (err) => {
+        console.warn('Route meta listener warning:', err);
+      }
+    );
 
     void fetchTodayAutoArchivedTrips(currentOperationalDate).then((cloudArchived) => {
       if (isCancelled || cloudArchived.length === 0) return;
@@ -770,6 +922,7 @@ export default function App() {
     return () => {
       isCancelled = true;
       unsubscribe();
+      unsubscribeRouteMeta();
     };
   }, [currentUser?.uid, currentUser?.displayName]);
 
@@ -906,12 +1059,63 @@ export default function App() {
     });
   }, [computedTrips, currentTime, settings.departureSoundEnabled]);
 
-  // Automatically move finished trips to the Archive
+  // Auto-escalate overdue unconfirmed departures to delayed after editable confirmation deadline
+  useEffect(() => {
+    const deadlineMs = Math.max(1, settings.departureConfirmDeadlineMinutes ?? 5) * 60000;
+    const nowMs = currentTime.getTime();
+    const overdueIds = new Set<string>();
+    for (const t of computedTrips) {
+      if (
+        t.deleted === true ||
+        t.actualStatus === 'cancelled' ||
+        t.status === 'cancelled' ||
+        t.status === 'completed_actual' ||
+        t.status === 'completed_scheduled' ||
+        t.isElapsedAtImport ||
+        t.actualStatus === 'delayed' ||
+        hasTripDeparted(t)
+      ) {
+        continue;
+      }
+      const depMs = new Date(t.departureDateTime).getTime();
+      if (Number.isNaN(depMs)) continue;
+      const elapsedMs = nowMs - depMs;
+      if (elapsedMs >= deadlineMs && elapsedMs <= 12 * 3600000) {
+        overdueIds.add(t.id);
+      }
+    }
+
+    if (overdueIds.size > 0) {
+      const mutationMs = Date.now();
+      const editor = currentUser?.uid || 'system';
+      const updatedTrips = rawTripsRef.current.map((t) =>
+        overdueIds.has(t.id)
+          ? {
+              ...t,
+              actualStatus: 'delayed' as const,
+              updatedAt: mutationMs,
+              updatedBy: editor,
+            }
+          : t
+      );
+      setRawTrips(updatedTrips);
+      persistActiveTrips(updatedTrips, dataSourceRef.current, { mutationMs });
+    }
+  }, [
+    computedTrips,
+    currentTime,
+    settings.departureConfirmDeadlineMinutes,
+    currentUser?.uid,
+    persistActiveTrips,
+  ]);
+
+  // Automatically move today's finished trips to the Archive (preserve past/future planning days)
   useEffect(() => {
     if (isAutoArchivingRef.current || syncConflict !== null || computedTrips.length === 0) return;
 
     const finishedTrips = computedTrips.filter(
       (t) =>
+        (!t.tripDate || t.tripDate === currentOperationalDate) &&
         (t.status === 'completed_actual' ||
           (t.status === 'completed_scheduled' && Boolean(t.isElapsedAtImport))) &&
         !restoredTripIdsRef.current.has(t.id)
@@ -984,6 +1188,14 @@ export default function App() {
       });
   }, [computedTrips, currentOperationalDate, currentUser?.displayName, dataSource, syncConflict, persistActiveTrips]);
 
+  // Combine active trips with today's auto-archived completed trips so multi-day statistics stay 100% accurate
+  const statisticsTrips = useMemo(() => {
+    if (archivedTodayTrips.length === 0) return computedTrips;
+    const seenIds = new Set(computedTrips.map((t) => t.id));
+    const extras = archivedTodayTrips.filter((t) => t.deleted !== true && !seenIds.has(t.id));
+    return extras.length > 0 ? [...computedTrips, ...extras] : computedTrips;
+  }, [computedTrips, archivedTodayTrips]);
+
   // Calculate fleet KPIs strictly for today's operational date (active today trips + today's auto-archived completed trips)
   const kpis = useMemo(() => {
     return calculateFleetKPIs(
@@ -1007,6 +1219,89 @@ export default function App() {
       });
     },
     [currentUser?.displayName]
+  );
+
+  const handleConfirmRouteUpsert = useCallback(
+    async ({ fileName, result }: { fileName: string; result: UpsertPreviewResult }) => {
+      const uid = currentUser?.uid || 'local';
+      const userName = currentUser?.displayName || 'مستخدم النظام';
+      const nowIso = new Date().toISOString();
+
+      const mergedByCode = new Map<string, RouteSegment>();
+      for (const existing of routeSegmentsRef.current) {
+        mergedByCode.set(existing.routeCode, existing);
+      }
+
+      const toWriteCloud: RouteSegment[] = [];
+      for (const item of result.updatedItems) {
+        mergedByCode.set(item.segment.routeCode, item.segment);
+        toWriteCloud.push(item.segment);
+      }
+      for (const added of result.newSegments) {
+        mergedByCode.set(added.routeCode, added);
+        toWriteCloud.push(added);
+      }
+
+      const nextAll = Array.from(mergedByCode.values());
+      const newLog: ImportLogEntry = {
+        id: `imp_${Date.now()}`,
+        timestamp: nowIso,
+        fileName,
+        addedCount: result.newSegments.length,
+        updatedCount: result.updatedItems.length,
+        unchangedCount: result.unchangedSegments.length,
+        errorCount: result.errorRows.length,
+        noDateCount: result.noDateCount,
+        importedBy: userName,
+      };
+
+      const nextMeta: RouteMetaState = {
+        ...routeMetaRef.current,
+        lastImportAt: nowIso,
+        lastImportBy: userName,
+        lastImportFileName: fileName,
+        importLogs: [newLog, ...(routeMetaRef.current.importLogs || [])].slice(0, 30),
+      };
+
+      setRouteSegments(nextAll);
+      setRouteMeta(nextMeta);
+      await saveRouteSegmentsToLocal(nextAll);
+      saveRouteMetaToStorage(nextMeta);
+
+      if (uid !== 'local') {
+        await upsertRouteSegmentsToCloud(toWriteCloud);
+        await saveRouteMetaToCloud(nextMeta);
+      }
+    },
+    [currentUser?.uid, currentUser?.displayName]
+  );
+
+  const handleSaveRouteMeta = useCallback(
+    async (nextMeta: RouteMetaState, options?: { reclassifyAll?: boolean }) => {
+      setRouteMeta(nextMeta);
+      saveRouteMetaToStorage(nextMeta);
+
+      let changedForCloud: RouteSegment[] = [];
+      if (options?.reclassifyAll && routeSegmentsRef.current.length > 0) {
+        const { nextSegments, changedSegments } = reclassifySegments(
+          routeSegmentsRef.current,
+          nextMeta.classificationRules
+        );
+        if (changedSegments.length > 0) {
+          changedForCloud = changedSegments;
+          setRouteSegments(nextSegments);
+          await saveRouteSegmentsToLocal(nextSegments);
+        }
+      }
+
+      if (currentUser?.uid) {
+        if (changedForCloud.length > 0) {
+          await upsertRouteSegmentsToCloud(changedForCloud);
+        }
+        await saveRouteMetaToCloud(nextMeta);
+      }
+    },
+    [currentUser?.uid]
   );
 
   // Action Handlers
@@ -1038,7 +1333,7 @@ export default function App() {
       );
       const nextAllTrips = capTripsForCloudStorage(
         [...summaryResult.merged, ...preservedTombstones],
-        500
+        10000
       );
 
       setRawTrips(nextAllTrips);
@@ -1066,7 +1361,7 @@ export default function App() {
       rawTripsRef.current.filter((t) => !demoIds.has(t.id)),
       { nowMs, updatedBy: editor }
     );
-    const nextAllTrips = capTripsForCloudStorage([...demo, ...softDeletedOld], 500);
+    const nextAllTrips = capTripsForCloudStorage([...demo, ...softDeletedOld], 10000);
 
     setRawTrips(nextAllTrips);
     setDataSource('demo');
@@ -1128,7 +1423,7 @@ export default function App() {
     );
     const nextAllTrips = capTripsForCloudStorage(
       [...restoredStamped, ...softDeletedCurrent],
-      500
+      10000
     );
 
     setRawTrips(nextAllTrips);
@@ -1158,7 +1453,9 @@ export default function App() {
   const handleConfirmActualDeparture = useCallback(
     (tripId: string) => {
       const nowMs = Date.now();
+      const confirmedIso = new Date().toISOString();
       const editor = currentUser?.uid || 'local';
+      const confirmerName = currentUser?.displayName || 'مستخدم النظام';
       const nowStr = formatUnifiedTime(currentTime, settings.timeZone);
       const nextTrips = rawTripsRef.current.map((t) => {
         if (t.id === tripId) {
@@ -1166,6 +1463,8 @@ export default function App() {
             ...t,
             actualDepartureTime: nowStr,
             actualStatus: 'started' as const,
+            confirmedDepartureAt: confirmedIso,
+            confirmedDepartureBy: confirmerName,
             updatedAt: nowMs,
             updatedBy: editor,
             deleted: false,
@@ -1176,7 +1475,7 @@ export default function App() {
       setRawTrips(nextTrips);
       persistActiveTrips(nextTrips, dataSourceRef.current, { mutationMs: nowMs });
     },
-    [currentTime, settings.timeZone, persistActiveTrips, currentUser?.uid]
+    [currentTime, settings.timeZone, persistActiveTrips, currentUser?.uid, currentUser?.displayName]
   );
 
   const handleConfirmActualArrival = useCallback((tripId: string) => {
@@ -1384,14 +1683,17 @@ export default function App() {
         currentUser={currentUser}
         isDark={isDark}
         onToggleDark={() => setIsDark((prev) => !prev)}
-        onOpenSettings={() => setIsSettingsModalOpen(true)}
+        onOpenSettings={() => {
+          setSettingsInitialTab(activeTab === 'statistics' ? 'classification' : 'general');
+          setIsSettingsModalOpen(true);
+        }}
         trips={computedTrips}
         kpis={kpis}
         companyName={settings.companyName}
         onLogout={async () => {
           await logoutUser();
           setCurrentUser(null);
-          setActiveTab('dashboard');
+          setActiveTab('statistics');
           setDashboardMovementView('list');
           setIsMapExpanded(false);
         }}
@@ -1404,7 +1706,13 @@ export default function App() {
           <Sidebar
             activeTab={activeTab}
             onSelectTab={(tabId) => setActiveTab(tabId)}
-            onOpenImport={() => setIsImportModalOpen(true)}
+            onOpenImport={() => {
+              if (activeTab === 'statistics') {
+                setIsRouteImportModalOpen(true);
+              } else {
+                setIsImportModalOpen(true);
+              }
+            }}
             alertCount={activeAlertsCount}
             isGeneralManager={isGeneralManager}
           />
@@ -1444,23 +1752,50 @@ export default function App() {
             </div>
           )}
 
-          {/* Single Alert Banner under Header (only shown when conflicts/delays exist) */}
+          {/* Due Departure Alert Bar directly below Header inside التشغيل اليومي */}
           {activeTab === 'dashboard' && (
-            <DashboardAlertsStrip
-              alerts={alerts}
-              onAcknowledgeAlert={handleAcknowledgeAlert}
-              onOpenAllAlerts={() => setActiveTab('alerts')}
+            <>
+              <DepartureDueBanner
+                trips={computedTrips}
+                currentTime={currentTime}
+                confirmDeadlineMinutes={settings.departureConfirmDeadlineMinutes ?? 5}
+                onConfirmDeparture={handleConfirmActualDeparture}
+                onViewTripDetails={(t) => setSelectedTrip(t)}
+              />
+              <DashboardAlertsStrip
+                alerts={alerts}
+                onAcknowledgeAlert={handleAcknowledgeAlert}
+                onOpenAllAlerts={() => setActiveTab('alerts')}
+              />
+            </>
+          )}
+
+          {/* Operational KPI Cards (hidden on Statistics & Users views) */}
+          {activeTab !== 'statistics' && activeTab !== 'users' && (
+            <KPICards
+              kpis={kpis}
+              operationalDate={currentOperationalDate}
+              onOpenDelayedDrawer={() => setIsDelayedDrawerOpen(true)}
             />
           )}
 
-          {/* Top 5 KPI Summary Cards */}
-          <KPICards
-            kpis={kpis}
-            operationalDate={currentOperationalDate}
-            onOpenDelayedDrawer={() => setIsDelayedDrawerOpen(true)}
-          />
+          {/* Main Tab: الإحصائيات والتخطيط */}
+          {activeTab === 'statistics' && (
+            <StatisticsDashboard
+              segments={routeSegments}
+              routeMeta={routeMeta}
+              currentTime={currentTime}
+              settings={settings}
+              exportedBy={currentUser.displayName}
+              onOpenImport={() => setIsRouteImportModalOpen(true)}
+              onOpenClassificationSettings={() => {
+                setSettingsInitialTab('classification');
+                setIsSettingsModalOpen(true);
+              }}
+            />
+          )}
 
-          {/* Tab Views */}
+          {/* Operational Tabs */}
           {activeTab === 'dashboard' && (
             <div className="flex-1 flex flex-col gap-4 sm:gap-5 min-w-0">
               {isMapExpanded ? (
@@ -1613,7 +1948,7 @@ export default function App() {
                   );
                   const nextAllTrips = capTripsForCloudStorage(
                     [...normalized, ...softDeletedOld],
-                    500
+                    10000
                   );
 
                   saveRestoredTripIdsToStorage(Array.from(restoredTripIdsRef.current));
@@ -1657,22 +1992,46 @@ export default function App() {
         defaultOperationDate={currentOperationalDate}
       />
 
+      <RouteExcelImportModal
+        isOpen={isRouteImportModalOpen}
+        onClose={() => setIsRouteImportModalOpen(false)}
+        existingSegments={routeSegments}
+        rules={routeMeta.classificationRules}
+        currentUserUid={currentUser.uid}
+        onConfirmUpsert={handleConfirmRouteUpsert}
+      />
+
       <SettingsModal
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
+        initialTab={settingsInitialTab}
         settings={settings}
         onSaveSettings={(newSettings) => {
           setSettings(newSettings);
           saveSettingsToStorage(newSettings);
+          void saveTeamSettingsToCloud({
+            peakDayThreshold: newSettings.peakDayThreshold ?? 35,
+            departureConfirmDeadlineMinutes: newSettings.departureConfirmDeadlineMinutes ?? 5,
+            tripTypeColors: newSettings.tripTypeColors ?? {},
+          });
         }}
         onResetToDefaults={() => {
           setSettings(DEFAULT_SETTINGS);
           saveSettingsToStorage(DEFAULT_SETTINGS);
+          void saveTeamSettingsToCloud({
+            peakDayThreshold: DEFAULT_SETTINGS.peakDayThreshold ?? 35,
+            departureConfirmDeadlineMinutes:
+              DEFAULT_SETTINGS.departureConfirmDeadlineMinutes ?? 5,
+            tripTypeColors: DEFAULT_SETTINGS.tripTypeColors ?? {},
+          });
         }}
         onLoadDemoData={handleLoadDemoData}
         onClearAllData={handleClearAllData}
         onRestoreLatestBackup={handleRestoreLatestBackup}
-        trips={computedTrips}
+        trips={statisticsTrips}
+        routeMeta={routeMeta}
+        routeSegments={routeSegments}
+        onSaveRouteMeta={handleSaveRouteMeta}
       />
 
       <TripDetailDrawer
