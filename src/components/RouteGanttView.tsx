@@ -249,20 +249,20 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
   return (
     <div className="mt-4 space-y-3">
       {/* Route Summary & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 text-xs">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 font-bold text-[#483878] dark:text-slate-100">
-            <Navigation className="w-4 h-4 text-[#E8742A]" />
+          <div className="flex items-center gap-1.5 font-bold text-[#2D0184] dark:text-slate-100">
+            <Navigation className="w-4 h-4 text-[#FC6801]" />
             <span>عدد المسارات: {routeGroups.length}</span>
           </div>
 
           {overlappingRoutesCount > 0 ? (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E5A100]/15 dark:bg-amber-950/50 border border-[#E5A100]/40 text-[#9A6B00] dark:text-amber-300 font-bold">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E5A100]/15 dark:bg-amber-950/50 border border-[#E5A100]/40 text-[#855C00] dark:text-amber-300 font-bold">
               <AlertTriangle className="w-3.5 h-3.5 text-[#E5A100]" />
               <span>{overlappingRoutesCount} مسار به رحلات متداخلة زمنياً</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22A06B]/10 dark:bg-emerald-950/50 border border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-400 font-bold">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1E9E63]/10 dark:bg-emerald-950/50 border border-[#1E9E63]/30 text-[#1E9E63] dark:text-emerald-400 font-bold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>لا توجد تداخلات بين الرحلات على نفس المسار</span>
             </div>
@@ -270,22 +270,22 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer select-none px-2.5 py-1 rounded-xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700">
+          <label className="flex items-center gap-1.5 font-semibold text-[#1F1840] dark:text-slate-200 cursor-pointer select-none px-2.5 py-1 rounded-xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700">
             <input
               type="checkbox"
               checked={onlyOverlapping}
               onChange={(e) => setOnlyOverlapping(e.target.checked)}
-              className="rounded accent-[#E8742A] cursor-pointer"
+              className="rounded accent-[#2D0184] cursor-pointer"
             />
             <span>المتداخلة فقط</span>
           </label>
 
-          <div className="flex items-center gap-1.5 bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 rounded-xl px-2.5 py-1">
-            <ArrowUpDown className="w-3.5 h-3.5 text-[#4A9FD8]" />
+          <div className="flex items-center gap-1.5 bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 rounded-xl px-2.5 py-1">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#2E76C1]" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'overlaps' | 'trips' | 'name')}
-              className="bg-transparent text-xs font-bold text-[#483878] dark:text-slate-100 outline-none cursor-pointer"
+              className="bg-transparent text-xs font-bold text-[#2D0184] dark:text-slate-100 outline-none cursor-pointer"
             >
               <option value="overlaps">الأكثر تداخلاً أولاً</option>
               <option value="trips">الأكثر رحلات أولاً</option>
@@ -299,8 +299,8 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
       <div className="overflow-x-auto">
         <div className="min-w-[980px] relative">
           {/* Time Axis Header */}
-          <div className="flex border-b border-[#A9DDF5] dark:border-slate-700 pb-2 text-xs font-mono font-bold text-[#444444] dark:text-slate-300">
-            <div className="w-56 shrink-0 pr-2 font-sans font-bold text-[#483878] dark:text-slate-100 text-xs">
+          <div className="flex border-b border-[#DDD6EE] dark:border-slate-700 pb-2 text-xs font-mono font-bold text-[#5B5670] dark:text-slate-300">
+            <div className="w-56 shrink-0 pr-2 font-sans font-bold text-[#2D0184] dark:text-slate-100 text-xs">
               المسار وتداخلاته
             </div>
             <div dir="ltr" className="flex-1 relative flex justify-between">
@@ -317,7 +317,7 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
           {/* Route Swimlanes */}
           <div className="relative py-2 space-y-3">
             {displayedGroups.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#444444] dark:text-slate-300 font-medium">
+              <div className="py-10 text-center text-xs text-[#5B5670] dark:text-slate-300 font-medium">
                 {onlyOverlapping
                   ? 'لا توجد مسارات تحتوي على رحلات متداخلة حالياً'
                   : 'لا توجد رحلات مطابقة للمعايير'}
@@ -334,7 +334,7 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                     className={`flex items-stretch rounded-2xl border p-2 transition-colors ${
                       hasOverlap
                         ? 'bg-[#E5A100]/[0.04] dark:bg-amber-950/15 border-[#E5A100]/45 dark:border-amber-700/50'
-                        : 'bg-[#F7FBFE]/60 dark:bg-slate-800/40 border-[#A9DDF5] dark:border-slate-700'
+                        : 'bg-[#F6F3FB]/70 dark:bg-slate-800/40 border-[#DDD6EE] dark:border-slate-700'
                     }`}
                   >
                     {/* Route Metadata Column */}
@@ -342,11 +342,11 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                       <div className="flex items-start gap-1.5">
                         <Navigation
                           className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            hasOverlap ? 'text-[#E8742A]' : 'text-[#4A9FD8]'
+                            hasOverlap ? 'text-[#E5A100]' : 'text-[#2E76C1]'
                           }`}
                         />
                         <span
-                          className="text-xs font-black text-[#483878] dark:text-slate-100 leading-snug line-clamp-2"
+                          className="text-xs font-black text-[#2D0184] dark:text-slate-100 leading-snug line-clamp-2"
                           title={group.routeName}
                         >
                           {group.routeName}
@@ -354,15 +354,15 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 font-mono font-bold text-[#483878] dark:text-slate-200">
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 font-mono font-bold text-[#2D0184] dark:text-slate-200">
                           {group.trips.length} رحلة
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 font-mono font-semibold text-[#444444] dark:text-slate-300 flex items-center gap-1">
-                          <Bus className="w-3 h-3 text-[#4A9FD8]" />
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 font-mono font-semibold text-[#5B5670] dark:text-slate-300 flex items-center gap-1">
+                          <Bus className="w-3 h-3 text-[#2E76C1]" />
                           {group.uniqueBusesCount}
                         </span>
                         {hasOverlap && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#E5A100]/15 dark:bg-amber-950/60 border border-[#E5A100]/50 text-[#9A6B00] dark:text-amber-300 font-bold flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-md bg-[#E5A100]/15 dark:bg-amber-950/60 border border-[#E5A100]/50 text-[#855C00] dark:text-amber-300 font-bold flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3 text-[#E5A100]" />
                             تداخل ×{group.maxConcurrent}
                           </span>
@@ -373,7 +373,7 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                     {/* Route Multi-Lane Timeline Track (LTR for exact 00:00 -> 24:00 alignment) */}
                     <div
                       dir="ltr"
-                      className="flex-1 bg-white dark:bg-[#131C31] rounded-xl relative overflow-hidden border border-[#A9DDF5] dark:border-slate-700"
+                      className="flex-1 bg-white dark:bg-[#131C31] rounded-xl relative overflow-hidden border border-[#DDD6EE] dark:border-slate-700"
                       style={{ minHeight: `${trackHeightPx}px` }}
                     >
                       {/* Vertical 2-hour grid lines */}
@@ -381,7 +381,7 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                         {hours
                           .filter((h) => h % 2 === 0)
                           .map((hour) => (
-                            <div key={hour} className="w-px h-full bg-[#4A9FD8]" />
+                            <div key={hour} className="w-px h-full bg-[#9B84D6]" />
                           ))}
                       </div>
 
@@ -410,17 +410,17 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                       {group.positionedTrips.map(({ trip, laneIndex, leftPercent, widthPercent, isOverlappingOnRoute }) => {
                         const hasConflict = trip.conflicts && trip.conflicts.length > 0;
 
-                        let barBg = 'bg-[#4A9FD8] text-white';
+                        let barBg = 'bg-[#5B33B8] text-white';
                         if (hasConflict) barBg = 'bg-[#D92D20] text-white';
                         else if (trip.status === 'in_progress_scheduled' || trip.status === 'started_actual')
-                          barBg = 'bg-[#2E7CF6] text-white';
+                          barBg = 'bg-[#2E76C1] text-white';
                         else if (trip.status === 'completed_scheduled' || trip.status === 'completed_actual')
-                          barBg = 'bg-[#22A06B] text-white';
+                          barBg = 'bg-[#1E9E63] text-white';
                         else if (trip.status === 'needs_confirmation') barBg = 'bg-[#E5A100] text-white';
                         else if (trip.status === 'delayed_confirmed') barBg = 'bg-[#D92D20] text-white';
 
                         const overlapRing = isOverlappingOnRoute
-                          ? 'ring-2 ring-[#F5B13D] dark:ring-amber-300'
+                          ? 'ring-2 ring-[#E5A100] dark:ring-amber-300'
                           : '';
 
                         return (
@@ -451,7 +451,7 @@ export const RouteGanttView: React.FC<RouteGanttViewProps> = ({
                               height: `${laneHeightPx - 6}px`,
                             }}
                             aria-label={`${trip.tripNumber} - حافلة ${trip.busId} - ${trip.driverName}`}
-                            className={`absolute rounded-lg px-2 flex items-center justify-between gap-1.5 text-xs font-bold cursor-pointer shadow-sm transition-transform hover:scale-[1.02] hover:z-30 outline-none focus-visible:ring-2 focus-visible:ring-[#483878] ${barBg} ${overlapRing}`}
+                            className={`absolute rounded-lg px-2 flex items-center justify-between gap-1.5 text-xs font-bold cursor-pointer shadow-sm transition-transform hover:scale-[1.02] hover:z-30 outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184] ${barBg} ${overlapRing}`}
                           >
                             <span className="truncate font-mono">
                               {trip.tripNumber} · {trip.busId}

@@ -33,7 +33,7 @@ import {
   saveRouteMetaToStorage,
   loadRouteMetaFromStorage,
 } from './services/storageService';
-import { reclassifySegments } from './services/routeClassifier';
+import { reclassifySegments, normalizeRouteSegmentId } from './services/routeClassifier';
 import { UpsertPreviewResult } from './services/routeExcelParser';
 import {
   analyzeAndMergePerTrip,
@@ -1227,22 +1227,30 @@ export default function App() {
       const userName = currentUser?.displayName || 'مستخدم النظام';
       const nowIso = new Date().toISOString();
 
-      const mergedByCode = new Map<string, RouteSegment>();
+      const mergedById = new Map<string, RouteSegment>();
       for (const existing of routeSegmentsRef.current) {
-        mergedByCode.set(existing.routeCode, existing);
+        const id = existing.segmentId || normalizeRouteSegmentId(existing.routeCode);
+        mergedById.set(id, existing);
       }
 
       const toWriteCloud: RouteSegment[] = [];
       for (const item of result.updatedItems) {
-        mergedByCode.set(item.segment.routeCode, item.segment);
+        const id = item.segment.segmentId || normalizeRouteSegmentId(item.segment.routeCode);
+        mergedById.set(id, item.segment);
         toWriteCloud.push(item.segment);
       }
       for (const added of result.newSegments) {
-        mergedByCode.set(added.routeCode, added);
+        const id = added.segmentId || normalizeRouteSegmentId(added.routeCode);
+        mergedById.set(id, added);
         toWriteCloud.push(added);
       }
+      for (const missingSeg of result.missingFutureToSoftDelete) {
+        const id = missingSeg.segmentId || normalizeRouteSegmentId(missingSeg.routeCode);
+        mergedById.set(id, missingSeg);
+        toWriteCloud.push(missingSeg);
+      }
 
-      const nextAll = Array.from(mergedByCode.values());
+      const nextAll = Array.from(mergedById.values());
       const newLog: ImportLogEntry = {
         id: `imp_${Date.now()}`,
         timestamp: nowIso,
@@ -1250,6 +1258,7 @@ export default function App() {
         addedCount: result.newSegments.length,
         updatedCount: result.updatedItems.length,
         unchangedCount: result.unchangedSegments.length,
+        missingSoftDeletedCount: result.missingFutureToSoftDelete.length,
         errorCount: result.errorRows.length,
         noDateCount: result.noDateCount,
         importedBy: userName,
@@ -1274,6 +1283,42 @@ export default function App() {
       }
     },
     [currentUser?.uid, currentUser?.displayName]
+  );
+
+  const handleRestoreRouteSegments = useCallback(
+    async (segmentIds: string[]) => {
+      if (segmentIds.length === 0) return;
+      const targetSet = new Set(segmentIds);
+      const nowMs = Date.now();
+      const uid = currentUser?.uid || 'local';
+      const restoredForCloud: RouteSegment[] = [];
+
+      const nextAll = routeSegmentsRef.current.map((seg) => {
+        const id = seg.segmentId || normalizeRouteSegmentId(seg.routeCode);
+        if (!targetSet.has(id) && !targetSet.has(seg.routeCode)) return seg;
+        const restored: RouteSegment = {
+          ...seg,
+          segmentId: id,
+          deleted: false,
+          missingFromLatestImport: false,
+          deletionReason: undefined,
+          deletedAt: undefined,
+          updatedAt: nowMs,
+          updatedBy: uid,
+        };
+        restoredForCloud.push(restored);
+        return restored;
+      });
+
+      if (restoredForCloud.length === 0) return;
+
+      setRouteSegments(nextAll);
+      await saveRouteSegmentsToLocal(nextAll);
+      if (uid !== 'local') {
+        await upsertRouteSegmentsToCloud(restoredForCloud);
+      }
+    },
+    [currentUser?.uid]
   );
 
   const handleSaveRouteMeta = useCallback(
@@ -1589,28 +1634,28 @@ export default function App() {
   // Loading skeleton while checking Firebase Auth session
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] px-6 py-4 flex flex-col gap-3.5 font-sans select-none">
+      <div className="min-h-screen w-full bg-[#F6F3FB] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] dark:bg-gradient-to-br px-6 py-4 flex flex-col gap-3.5 font-sans select-none">
         {/* Header Skeleton */}
-        <div className="w-full h-20 rounded-2xl bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 shadow-sm p-4 flex items-center justify-between animate-pulse">
+        <div className="w-full h-20 rounded-2xl bg-white/95 dark:bg-[#131C31]/90 border border-[#DDD6EE] dark:border-slate-700 shadow-sm p-4 flex items-center justify-between animate-pulse">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#A9DDF5]/40 dark:bg-slate-700" />
+            <div className="w-12 h-12 rounded-2xl bg-[#E4DCF5] dark:bg-slate-700" />
             <div className="space-y-2">
-              <div className="w-36 h-4 rounded-lg bg-[#A9DDF5]/50 dark:bg-slate-700" />
-              <div className="w-24 h-3 rounded-lg bg-[#A9DDF5]/35 dark:bg-slate-800" />
+              <div className="w-36 h-4 rounded-lg bg-[#E4DCF5] dark:bg-slate-700" />
+              <div className="w-24 h-3 rounded-lg bg-[#F4F0FB] dark:bg-slate-800" />
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="hidden sm:block w-36 h-11 rounded-xl bg-[#A9DDF5]/35 dark:bg-slate-800" />
-            <div className="w-40 h-11 rounded-xl bg-[#A9DDF5]/40 dark:bg-slate-700" />
+            <div className="hidden sm:block w-36 h-11 rounded-xl bg-[#F4F0FB] dark:bg-slate-800" />
+            <div className="w-40 h-11 rounded-xl bg-[#E4DCF5] dark:bg-slate-700" />
           </div>
         </div>
 
         {/* Main Shell Skeleton */}
         <div className="flex-1 flex gap-3.5">
           {/* Sidebar Skeleton */}
-          <div className="hidden md:flex w-28 flex-col gap-2.5 bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 rounded-2xl p-2.5 shadow-sm animate-pulse">
+          <div className="hidden md:flex w-28 flex-col gap-2.5 bg-white/95 dark:bg-[#131C31]/90 border border-[#DDD6EE] dark:border-slate-700 rounded-2xl p-2.5 shadow-sm animate-pulse">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="w-full h-16 rounded-xl bg-[#A9DDF5]/30 dark:bg-slate-800" />
+              <div key={i} className="w-full h-16 rounded-xl bg-[#F4F0FB] dark:bg-slate-800" />
             ))}
           </div>
 
@@ -1620,27 +1665,27 @@ export default function App() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-32 rounded-2xl bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 shadow-sm p-4 flex flex-col justify-between"
+                  className="h-32 rounded-2xl bg-white/95 dark:bg-[#131C31]/90 border border-[#DDD6EE] dark:border-slate-700 shadow-sm p-4 flex flex-col justify-between"
                 >
                   <div className="flex justify-between items-start">
-                    <div className="w-24 h-3.5 rounded bg-[#A9DDF5]/45 dark:bg-slate-700" />
-                    <div className="w-8 h-8 rounded-xl bg-[#483878]/15 dark:bg-slate-700" />
+                    <div className="w-24 h-3.5 rounded bg-[#E4DCF5] dark:bg-slate-700" />
+                    <div className="w-8 h-8 rounded-xl bg-[#2D0184]/10 dark:bg-slate-700" />
                   </div>
-                  <div className="w-16 h-8 rounded-lg bg-[#A9DDF5]/40 dark:bg-slate-800" />
+                  <div className="w-16 h-8 rounded-lg bg-[#E4DCF5] dark:bg-slate-800" />
                 </div>
               ))}
             </div>
 
             {/* Content Cards Skeleton */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 animate-pulse">
-              <div className="lg:col-span-8 min-h-[300px] rounded-2xl bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 shadow-sm p-5 space-y-4">
-                <div className="w-48 h-5 rounded-lg bg-[#A9DDF5]/45 dark:bg-slate-700" />
-                <div className="w-full h-36 rounded-2xl bg-[#A9DDF5]/25 dark:bg-slate-800" />
+              <div className="lg:col-span-8 min-h-[300px] rounded-2xl bg-white/95 dark:bg-[#131C31]/90 border border-[#DDD6EE] dark:border-slate-700 shadow-sm p-5 space-y-4">
+                <div className="w-48 h-5 rounded-lg bg-[#E4DCF5] dark:bg-slate-700" />
+                <div className="w-full h-36 rounded-2xl bg-[#F4F0FB] dark:bg-slate-800" />
               </div>
-              <div className="lg:col-span-4 min-h-[300px] rounded-2xl bg-white/90 dark:bg-[#131C31]/90 border border-[#A9DDF5] dark:border-slate-700 shadow-sm p-5 space-y-3">
-                <div className="w-36 h-5 rounded-lg bg-[#A9DDF5]/45 dark:bg-slate-700" />
+              <div className="lg:col-span-4 min-h-[300px] rounded-2xl bg-white/95 dark:bg-[#131C31]/90 border border-[#DDD6EE] dark:border-slate-700 shadow-sm p-5 space-y-3">
+                <div className="w-36 h-5 rounded-lg bg-[#E4DCF5] dark:bg-slate-700" />
                 {[1, 2, 3, 4].map((r) => (
-                  <div key={r} className="w-full h-10 rounded-xl bg-[#A9DDF5]/25 dark:bg-slate-800" />
+                  <div key={r} className="w-full h-10 rounded-xl bg-[#F4F0FB] dark:bg-slate-800" />
                 ))}
               </div>
             </div>
@@ -1666,7 +1711,7 @@ export default function App() {
   const isGeneralManager = currentUser.role === 'general_manager';
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#F7FBFE] via-[#EEF7FC] to-[#F7FBFE] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] text-[#444444] dark:text-slate-200 px-6 py-4 pb-5 flex flex-col font-sans select-none antialiased transition-colors box-border">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F6F3FB] dark:from-[#0B1120] dark:via-[#0F172A] dark:to-[#0B1120] dark:bg-gradient-to-br text-[#1F1840] dark:text-slate-200 px-6 py-4 pb-5 flex flex-col font-sans select-none antialiased transition-colors box-border">
       {/* Top Visual Departure Toast (Works smoothly inside Fullscreen mode) */}
       <DepartureToast
         toasts={departureToasts}
@@ -1735,7 +1780,7 @@ export default function App() {
                   type="button"
                   disabled={isRetryingSync}
                   onClick={() => void handleRetryDataSync()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#483878] hover:bg-[#3a2d63] disabled:opacity-60 text-white text-[12px] font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#2D0184] hover:bg-[#5B33B8] disabled:opacity-60 text-white text-[12px] font-bold transition-colors cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isRetryingSync ? 'animate-spin' : ''}`} />
                   <span>{isRetryingSync ? 'جارٍ المحاولة...' : 'إعادة المحاولة'}</span>
@@ -1744,7 +1789,7 @@ export default function App() {
                   type="button"
                   onClick={() => setDataSyncError(null)}
                   aria-label="إغلاق رسالة الخطأ"
-                  className="p-1 rounded-lg text-slate-400 hover:text-[#483878] dark:hover:text-white transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-[#5B5670] hover:text-[#2D0184] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1792,6 +1837,7 @@ export default function App() {
                 setSettingsInitialTab('classification');
                 setIsSettingsModalOpen(true);
               }}
+              onRestoreSegments={handleRestoreRouteSegments}
             />
           )}
 
@@ -1853,13 +1899,13 @@ export default function App() {
                         type="button"
                         onClick={() => setShowMoreDashboard((prev) => !prev)}
                         aria-expanded={showMoreDashboard}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl card-white hover:border-[#4A9FD8] text-[13px] font-bold text-[#483878] dark:text-slate-100 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl card-white hover:border-[#9B84D6] text-[13px] font-bold text-[#2D0184] dark:text-slate-100 transition-colors cursor-pointer"
                       >
                         <span>المزيد</span>
                         {showMoreDashboard ? (
-                          <ChevronUp className="w-4 h-4 text-[#4A9FD8]" />
+                          <ChevronUp className="w-4 h-4 text-[#2E76C1]" />
                         ) : (
-                          <ChevronDown className="w-4 h-4 text-[#4A9FD8]" />
+                          <ChevronDown className="w-4 h-4 text-[#2E76C1]" />
                         )}
                       </button>
                     </div>

@@ -26,7 +26,7 @@ export const PWAInstallButton: React.FC = () => {
       onClick={() => void handleInstall()}
       disabled={isPrompting}
       title="تثبيت لوحة العمليات كتطبيق على الحاسوب"
-      className="h-10 inline-flex items-center gap-2 px-3.5 rounded-xl bg-[#483878] hover:bg-[#3a2d63] disabled:opacity-60 text-white text-[13px] font-bold shadow-xs transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] whitespace-nowrap"
+      className="h-10 inline-flex items-center gap-2 px-3.5 rounded-xl bg-[#2D0184] hover:bg-[#5B33B8] disabled:opacity-60 text-white text-[13px] font-bold shadow-xs transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1] whitespace-nowrap"
     >
       <MonitorDown className="w-4 h-4 shrink-0" />
       <span>تثبيت التطبيق</span>

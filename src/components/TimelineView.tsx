@@ -117,9 +117,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   return (
     <div className="mt-4 space-y-3.5">
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
         {/* Segmented Status Filter */}
-        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#131C31] p-1 rounded-xl border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#131C31] p-1 rounded-xl border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold">
           {(
             [
               { id: 'all', label: 'الكل', count: counts.all },
@@ -133,10 +133,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               key={item.id}
               type="button"
               onClick={() => setStatusFilter(item.id)}
-              className={`min-h-8 px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] ${
+              className={`min-h-8 px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1] ${
                 statusFilter === item.id
-                  ? 'bg-[#483878] text-white shadow-sm font-black'
-                  : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                  ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                  : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
               }`}
             >
               <span>{item.label}</span>
@@ -149,21 +149,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         <button
           type="button"
           onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-          className="min-h-9 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold text-[#483878] dark:text-slate-100 hover:border-[#4A9FD8] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+          className="min-h-9 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold text-[#2D0184] dark:text-slate-100 hover:border-[#9B84D6] flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
         >
-          <ArrowUpDown className="w-3.5 h-3.5 text-[#4A9FD8]" />
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#2E76C1]" />
           <span>{sortOrder === 'asc' ? 'الأبكر أولاً' : 'الأحدث أولاً'}</span>
         </button>
       </div>
 
       {/* Vertical Chronological Timeline Stream */}
       {sortedFilteredTrips.length === 0 ? (
-        <div className="py-12 px-4 text-center bg-[#F7FBFE] dark:bg-slate-800/50 rounded-2xl border border-[#A9DDF5] dark:border-slate-700">
-          <Clock className="w-9 h-9 text-[#4A9FD8] mx-auto mb-2" />
-          <p className="text-sm font-black text-[#483878] dark:text-slate-100">
+        <div className="py-12 px-4 text-center bg-[#F6F3FB] dark:bg-slate-800/50 rounded-2xl border border-[#DDD6EE] dark:border-slate-700">
+          <Clock className="w-9 h-9 text-[#2E76C1] mx-auto mb-2" />
+          <p className="text-sm font-black text-[#2D0184] dark:text-slate-100">
             لا توجد رحلات في هذا التصنيف حالياً
           </p>
-          <p className="text-xs text-[#444444] dark:text-slate-300 mt-1">
+          <p className="text-xs text-[#5B5670] dark:text-slate-300 mt-1">
             انقر على أي رحلة بعد استيراد الجدول لعرض تفاصيل الحافلة والركاب في اللوحة الجانبية
           </p>
         </div>
@@ -191,7 +191,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         className={`font-mono tabular-nums text-sm font-black leading-none ${
                           isCancelled
                             ? 'line-through text-slate-400 dark:text-slate-500'
-                            : 'text-[#483878] dark:text-slate-100'
+                            : 'text-[#2D0184] dark:text-slate-100'
                         }`}
                       >
                         {trip.departureTime}
@@ -200,7 +200,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         className={`font-mono tabular-nums text-xs mt-1 ${
                           isCancelled
                             ? 'line-through text-slate-400 dark:text-slate-500'
-                            : 'text-[#444444] dark:text-slate-400'
+                            : 'text-[#5B5670] dark:text-slate-400'
                         }`}
                       >
                         ← {trip.arrivalTime}
@@ -214,7 +214,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         style={{ backgroundColor: meta.colorHex }}
                       />
                       {idx < sortedFilteredTrips.length - 1 && (
-                        <div className="w-0.5 flex-1 bg-[#A9DDF5] dark:bg-slate-700 mt-1" />
+                        <div className="w-0.5 flex-1 bg-[#DDD6EE] dark:bg-slate-700 mt-1" />
                       )}
                     </div>
 
@@ -222,26 +222,26 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectTrip(trip)}
-                      className={`flex-1 text-right p-3.5 rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] ${
+                      className={`flex-1 text-right p-3.5 rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1] ${
                         isSelected
-                          ? 'bg-[#EEF7FC] dark:bg-slate-800 border-[#4A9FD8] shadow-sm'
-                          : 'bg-white dark:bg-[#131C31] border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8] hover:bg-[#F7FBFE] dark:hover:bg-slate-800/70'
+                          ? 'bg-[#F4F0FB] dark:bg-slate-800 border-[#2D0184] shadow-sm'
+                          : 'bg-white dark:bg-[#131C31] border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6] hover:bg-[#F6F3FB] dark:hover:bg-slate-800/70'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-mono font-black text-sm text-[#483878] dark:text-white">
+                            <span className="font-mono font-black text-sm text-[#2D0184] dark:text-white">
                               رحلة {trip.tripNumber}
                             </span>
-                            <span aria-hidden="true" className="text-[#A9DDF5] dark:text-slate-600">
+                            <span aria-hidden="true" className="text-[#DDD6EE] dark:text-slate-600">
                               ·
                             </span>
                             <span className="font-bold" style={{ color: meta.colorHex }}>
                               {meta.label}
                             </span>
                             {isAwaitingArrivalConfirmation(trip, currentTime) && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E5A100]/12 text-[#92400E] dark:text-amber-300 border border-[#E5A100]/35">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E5A100]/12 text-[#855C00] dark:text-amber-300 border border-[#E5A100]/35">
                                 بانتظار تأكيد الوصول
                               </span>
                             )}
@@ -249,7 +249,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                               (trip.status === 'completed_scheduled' || trip.status === 'completed_actual') && (
                                 <span
                                   title="حُسبت من الجدول المستورد"
-                                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#22A06B]/10 text-[#22A06B] dark:text-emerald-300 border border-[#22A06B]/30 cursor-help"
+                                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1E9E63]/10 text-[#1E9E63] dark:text-emerald-300 border border-[#1E9E63]/30 cursor-help"
                                 >
                                   منجزة تلقائياً
                                 </span>
@@ -262,28 +262,28 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                             )}
                           </div>
 
-                          <p className="text-xs sm:text-sm font-extrabold text-[#483878] dark:text-slate-100 mt-1 truncate">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#1F1840] dark:text-slate-100 mt-1 truncate">
                             {trip.origin} ← {trip.destination}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#4A9FD8] shrink-0">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#2E76C1] shrink-0">
                           <span>تفاصيل الحافلة والركاب</span>
                           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                         </div>
                       </div>
 
                       {/* Quiet Unboxed Metadata Row */}
-                      <div className="mt-2 pt-2 border-t border-[#A9DDF5]/40 dark:border-slate-700/70 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#444444] dark:text-slate-300">
-                        <span className="inline-flex items-center gap-1 font-mono font-bold text-[#483878] dark:text-[#A9DDF5]">
-                          <Bus className="w-3.5 h-3.5 text-[#4A9FD8]" />
+                      <div className="mt-2 pt-2 border-t border-[#E8E3F3] dark:border-slate-700/70 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B5670] dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1 font-mono font-bold text-[#2D0184] dark:text-[#9B84D6]">
+                          <Bus className="w-3.5 h-3.5 text-[#2E76C1]" />
                           <span>{trip.busId}</span>
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>السائق: {formatShortDriverName(trip.driverName)}</span>
                         <span aria-hidden="true">·</span>
                         <span className="inline-flex items-center gap-1 font-mono tabular-nums font-bold">
-                          <Users className="w-3.5 h-3.5 text-[#4A9FD8]" />
+                          <Users className="w-3.5 h-3.5 text-[#2E76C1]" />
                           <span>
                             {trip.passengerCount !== undefined
                               ? `${trip.passengerCount} راكب`
@@ -294,7 +294,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                         <span className="font-mono tabular-nums">
                           المدة {formatDuration(trip.durationMinutes, 'ar')}
                         </span>
-                        <span className="mr-auto font-medium text-[#4A9FD8]">{relText}</span>
+                        <span className="mr-auto font-medium text-[#2E76C1]">{relText}</span>
                       </div>
                     </button>
                   </div>

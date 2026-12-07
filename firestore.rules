@@ -197,7 +197,9 @@ service cloud.firestore {
                'segmentId', 'routeCode', 'rawTitle', 'cleanedTitle', 'category',
                'tripName', 'clientName', 'nationality', 'clientCode',
                'fromLocation', 'toLocation', 'routeStartRaw', 'routeStartDate',
-               'routeStartTime', 'busNumber', 'status', 'updatedBy', 'updatedAt'
+               'routeStartTime', 'busNumber', 'status',
+               'extra', 'deleted', 'deletedAt', 'missingFromLatestImport', 'deletionReason',
+               'updatedBy', 'updatedAt'
              ]) &&
              isValidId(data.segmentId) &&
              data.routeCode is string && data.routeCode.size() >= 1 && data.routeCode.size() <= 128 &&
@@ -215,6 +217,11 @@ service cloud.firestore {
              data.routeStartTime is string && data.routeStartTime.size() <= 16 &&
              data.busNumber is string && data.busNumber.size() <= 64 &&
              data.status in ['جديد', 'مغلق', 'ملغي'] &&
+             (!('extra' in data) || (data.extra is map && data.extra.size() <= 40)) &&
+             (!('deleted' in data) || data.deleted is bool) &&
+             (!('deletedAt' in data) || (data.deletedAt is int && data.deletedAt >= 0)) &&
+             (!('missingFromLatestImport' in data) || data.missingFromLatestImport is bool) &&
+             (!('deletionReason' in data) || (data.deletionReason is string && data.deletionReason.size() <= 64)) &&
              data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
              data.updatedAt is timestamp;
     }

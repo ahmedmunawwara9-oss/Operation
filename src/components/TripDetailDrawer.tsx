@@ -159,36 +159,36 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#483878]/40 dark:bg-slate-950/75 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#2D0184]/40 dark:bg-slate-950/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Side Drawer Panel */}
-      <aside className="relative z-10 w-full max-w-xl bg-[#F7FBFE] dark:bg-[#0F172A] border-r border-[#A9DDF5] dark:border-slate-700 shadow-2xl h-full flex flex-col overflow-hidden text-[#444444] dark:text-slate-200">
+      <aside className="relative z-10 w-full max-w-xl bg-[#F6F3FB] dark:bg-[#0F172A] border-r border-[#DDD6EE] dark:border-slate-700 shadow-2xl h-full flex flex-col overflow-hidden text-[#1F1840] dark:text-slate-200">
         {/* Header */}
-        <div className="p-5 bg-white dark:bg-[#131C31] border-b border-[#A9DDF5] dark:border-slate-700 flex items-center justify-between gap-3 shrink-0">
+        <div className="p-5 bg-white dark:bg-[#131C31] border-b border-[#DDD6EE] dark:border-slate-700 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#483878] flex items-center justify-center text-white shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#2D0184] flex items-center justify-center text-white shadow-sm shrink-0">
               <Bus className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="trip-drawer-title"
-                  className="text-base font-black text-[#483878] dark:text-white"
+                  className="text-base font-black text-[#2D0184] dark:text-white"
                 >
                   تفاصيل الرحلة {trip.tripNumber}
                 </h2>
-                <span className="font-mono tabular-nums text-xs font-bold text-[#4A9FD8]">
+                <span className="font-mono tabular-nums text-xs font-bold text-[#2E76C1]">
                   · {trip.busId}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#444444] dark:text-slate-300 mt-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#5B5670] dark:text-slate-300 mt-0.5">
                 <span className="font-mono tabular-nums">{trip.tripDate}</span>
                 {trip.tripType && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#31037F]/10 dark:bg-[#31037F]/35 text-[#31037F] dark:text-[#A9DDF5]">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#2D0184]/10 dark:bg-[#2D0184]/35 text-[#2D0184] dark:text-[#E4DCF5]">
                       {trip.tripType}
                     </span>
                   </>
@@ -196,7 +196,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                 <span aria-hidden="true">·</span>
                 <span className={`font-bold ${statusMeta.badgeText}`}>{statusMeta.label}</span>
                 {isAwaitingArrivalConfirmation(trip) && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E5A100]/12 text-[#92400E] dark:text-amber-300 border border-[#E5A100]/35">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E5A100]/12 text-[#855C00] dark:text-amber-300 border border-[#E5A100]/35">
                     بانتظار تأكيد الوصول
                   </span>
                 )}
@@ -204,13 +204,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                   (trip.status === 'completed_scheduled' || trip.status === 'completed_actual') && (
                     <span
                       title="حُسبت من الجدول المستورد"
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#22A06B]/10 text-[#22A06B] dark:text-emerald-300 border border-[#22A06B]/30 cursor-help"
+                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1E9E63]/10 text-[#1E9E63] dark:text-emerald-300 border border-[#1E9E63]/30 cursor-help"
                     >
                       منجزة تلقائياً
                     </span>
                   )}
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums font-bold text-[#483878] dark:text-[#A9DDF5]">
+                <span className="font-mono tabular-nums font-bold text-[#2D0184] dark:text-[#E4DCF5]">
                   {progressPercent}%
                 </span>
               </div>
@@ -220,7 +220,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-10 min-h-10 p-2 rounded-xl text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white hover:bg-[#EEF7FC] dark:hover:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+            className="min-w-10 min-h-10 p-2 rounded-xl text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white hover:bg-[#F4F0FB] dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
             aria-label="إغلاق اللوحة الجانبية"
           >
             <X className="w-5 h-5" />
@@ -231,10 +231,10 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
           {/* Quick Management Bar (Edit Time / Cancel or Restore Trip) */}
           {(onUpdateTripTimes || onCancelTrip || onRestoreTrip) && (
-            <div className="p-3 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 space-y-2.5">
+            <div className="p-3 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-black text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#4A9FD8]" />
+                <span className="font-black text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#2E76C1]" />
                   <span>إدارة حالة ووقت الرحلة</span>
                 </span>
 
@@ -245,10 +245,10 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                       onClick={() =>
                         isEditingTime ? setIsEditingTime(false) : handleOpenTimeEditor()
                       }
-                      className={`min-h-10 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] ${
+                      className={`min-h-10 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1] ${
                         isEditingTime
-                          ? 'bg-[#483878] text-white border-[#483878]'
-                          : 'bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-slate-100 border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8]'
+                          ? 'bg-[#2D0184] text-white border-[#2D0184]'
+                          : 'bg-[#F6F3FB] dark:bg-slate-800 text-[#2D0184] dark:text-slate-100 border-[#DDD6EE] dark:border-slate-700 hover:border-[#2E76C1]'
                       }`}
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -282,7 +282,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                         onRestoreTrip(trip.id);
                         setActionFeedback('تمت استعادة الرحلة إلى الجدول النشط.');
                       }}
-                      className="min-h-10 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 bg-[#22A06B] hover:bg-[#1b8759] text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22A06B]"
+                      className="min-h-10 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 bg-[#1E9E63] hover:bg-[#178250] text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E9E63]"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>استعادة الرحلة للجدول</span>
@@ -301,7 +301,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsConfirmingCancel(false)}
-                      className="min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-[#444444] dark:text-slate-200 border border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+                      className="min-h-10 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-[#5B5670] dark:text-slate-200 border border-[#DDD6EE] dark:border-slate-700 hover:border-[#2E76C1] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
                     >
                       تراجع
                     </button>
@@ -322,15 +322,15 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
 
               {/* Action Feedback */}
               {actionFeedback && (
-                <div className="p-2.5 rounded-xl bg-[#22A06B]/10 border border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-300 font-bold flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-[#1E9E63]/10 border border-[#1E9E63]/30 text-[#1E9E63] dark:text-emerald-300 font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{actionFeedback}</span>
                 </div>
               )}
 
               {trip.confirmedDepartureBy && (
-                <div className="p-2.5 rounded-xl bg-[#EAF2FF] dark:bg-[#102240] border border-[#C7DCFF] dark:border-blue-800/70 text-[#1E3A8A] dark:text-blue-200 font-bold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E7CF6]" />
+                <div className="p-2.5 rounded-xl bg-[#2E76C1]/10 dark:bg-[#102240] border border-[#2E76C1]/30 dark:border-blue-800/70 text-[#2D0184] dark:text-blue-200 font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E76C1]" />
                   <span>
                     تم تأكيد الانطلاق بواسطة {trip.confirmedDepartureBy}
                     {trip.actualDepartureTime ? ` الساعة ${trip.actualDepartureTime}` : ''}
@@ -342,7 +342,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
 
           {/* Cancelled Banner */}
           {isCancelled && (
-            <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600 flex items-center gap-2.5 text-[#444444] dark:text-slate-200 font-bold">
+            <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-600 flex items-center gap-2.5 text-[#5B5670] dark:text-slate-200 font-bold">
               <Ban className="w-4 h-4 text-[#D92D20] shrink-0" />
               <span>هذه الرحلة ملغاة ولا تدخل في حسابات التعارض أو طاقة التشغيل النشطة.</span>
             </div>
@@ -364,14 +364,14 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
           )}
 
           {/* Section 1: Route & Timing Progress */}
-          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 space-y-3">
+          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-black text-[#483878] dark:text-slate-100 text-xs flex items-center gap-1.5">
-                <Navigation className="w-4 h-4 text-[#E8742A]" />
+              <h3 className="font-black text-[#2D0184] dark:text-slate-100 text-xs flex items-center gap-1.5">
+                <Navigation className="w-4 h-4 text-[#FC6801]" />
                 <span>مسار الرحلة والتوقيت</span>
               </h3>
               {trip.route && (
-                <span className="text-xs font-semibold text-[#4A9FD8] truncate max-w-[220px]">
+                <span className="text-xs font-semibold text-[#2E76C1] truncate max-w-[220px]">
                   {trip.route}
                 </span>
               )}
@@ -380,13 +380,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
             {isEditingTime && onUpdateTripTimes ? (
               <form
                 onSubmit={handleSaveTimeEdit}
-                className="p-3.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/80 border border-[#4A9FD8] space-y-3"
+                className="p-3.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/80 border border-[#2E76C1] space-y-3"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label
                       htmlFor="edit-trip-departure"
-                      className="block text-xs font-bold text-[#483878] dark:text-slate-200 mb-1"
+                      className="block text-xs font-bold text-[#1F1840] dark:text-slate-200 mb-1"
                     >
                       وقت الانطلاق الجديد
                     </label>
@@ -399,14 +399,14 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                         setEditDepartureTime(e.target.value);
                         setTimeEditError(null);
                       }}
-                      className="w-full min-h-10 bg-white dark:bg-slate-900 font-mono tabular-nums text-xs font-bold text-[#483878] dark:text-white px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                      className="w-full min-h-10 bg-white dark:bg-slate-900 font-mono tabular-nums text-xs font-bold text-[#1F1840] dark:text-white px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="edit-trip-arrival"
-                      className="block text-xs font-bold text-[#483878] dark:text-slate-200 mb-1"
+                      className="block text-xs font-bold text-[#1F1840] dark:text-slate-200 mb-1"
                     >
                       وقت الوصول الجديد
                     </label>
@@ -419,13 +419,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                         setEditArrivalTime(e.target.value);
                         setTimeEditError(null);
                       }}
-                      className="w-full min-h-10 bg-white dark:bg-slate-900 font-mono tabular-nums text-xs font-bold text-[#483878] dark:text-white px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                      className="w-full min-h-10 bg-white dark:bg-slate-900 font-mono tabular-nums text-xs font-bold text-[#1F1840] dark:text-white px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none"
                     />
                   </div>
                 </div>
 
                 {previewTiming && (
-                  <p className="text-xs font-semibold text-[#444444] dark:text-slate-300 font-mono tabular-nums">
+                  <p className="text-xs font-semibold text-[#5B5670] dark:text-slate-300 font-mono tabular-nums">
                     المدة بعد التعديل: {formatDuration(previewTiming.durationMinutes, 'ar')}
                     {previewTiming.isOvernight ? ' · تمتد لليوم التالي' : ''}
                   </p>
@@ -442,13 +442,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                       setIsEditingTime(false);
                       setTimeEditError(null);
                     }}
-                    className="min-h-10 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-[#444444] dark:text-slate-200 border border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+                    className="min-h-10 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-[#5B5670] dark:text-slate-200 border border-[#DDD6EE] dark:border-slate-700 hover:border-[#2E76C1] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
-                    className="min-h-10 px-4 py-2 rounded-xl text-xs font-black bg-[#483878] hover:bg-[#3a2c63] text-white flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+                    className="min-h-10 px-4 py-2 rounded-xl text-xs font-black bg-[#2D0184] hover:bg-[#5B33B8] text-white flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>حفظ الوقت الجديد</span>
@@ -457,27 +457,27 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
               </form>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/70 dark:border-slate-700">
-                  <span className="text-xs text-[#444444] dark:text-slate-400 block mb-1 font-semibold">
+                <div className="p-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
+                  <span className="text-xs text-[#5B5670] dark:text-slate-400 block mb-1 font-semibold">
                     نقطة الانطلاق
                   </span>
-                  <p className="font-extrabold text-[#483878] dark:text-white text-xs leading-snug">
+                  <p className="font-extrabold text-[#1F1840] dark:text-white text-xs leading-snug">
                     {trip.origin}
                   </p>
-                  <p className="font-mono tabular-nums text-[#4A9FD8] mt-1 font-bold">
+                  <p className="font-mono tabular-nums text-[#2E76C1] mt-1 font-bold">
                     {trip.departureTime}
                     {trip.actualDepartureTime ? ` · فعلي ${trip.actualDepartureTime}` : ''}
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/70 dark:border-slate-700">
-                  <span className="text-xs text-[#444444] dark:text-slate-400 block mb-1 font-semibold">
+                <div className="p-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
+                  <span className="text-xs text-[#5B5670] dark:text-slate-400 block mb-1 font-semibold">
                     نقطة الوصول
                   </span>
-                  <p className="font-extrabold text-[#483878] dark:text-white text-xs leading-snug">
+                  <p className="font-extrabold text-[#1F1840] dark:text-white text-xs leading-snug">
                     {trip.destination}
                   </p>
-                  <p className="font-mono tabular-nums text-[#22A06B] dark:text-emerald-400 mt-1 font-bold">
+                  <p className="font-mono tabular-nums text-[#1E9E63] dark:text-emerald-400 mt-1 font-bold">
                     {trip.arrivalTime} {trip.isOvernight ? '(اليوم التالي)' : ''}
                     {trip.actualArrivalTime ? ` · فعلي ${trip.actualArrivalTime}` : ''}
                   </p>
@@ -486,7 +486,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
             )}
 
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#444444] dark:text-slate-300 mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#5B5670] dark:text-slate-300 mb-1.5">
                 <span className="font-mono tabular-nums">
                   المدة: {formatDuration(trip.durationMinutes, 'ar')}
                 </span>
@@ -494,9 +494,9 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                   المنقضي {trip.elapsedMinutes} د · المتبقي {trip.remainingMinutes} د
                 </span>
               </div>
-              <div className="h-2.5 bg-[#A9DDF5]/35 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2.5 bg-[#E4DCF5] dark:bg-slate-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-l from-[#483878] to-[#4A9FD8] rounded-full transition-all"
+                  className="h-full bg-gradient-to-l from-[#2D0184] to-[#2E76C1] rounded-full transition-all"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -504,61 +504,61 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
           </section>
 
           {/* Section 2: Associated Passengers Details */}
-          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 space-y-3">
+          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-black text-[#483878] dark:text-slate-100 text-xs flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#4A9FD8]" />
+              <h3 className="font-black text-[#2D0184] dark:text-slate-100 text-xs flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-[#2E76C1]" />
                 <span>الركاب المرتبطون بالرحلة</span>
               </h3>
-              <span className="font-mono tabular-nums text-sm font-black text-[#483878] dark:text-white">
+              <span className="font-mono tabular-nums text-sm font-black text-[#1F1840] dark:text-white">
                 {passengers !== null ? `${passengers} راكب` : 'غير مسجل'}
               </span>
             </div>
 
             {passengers !== null ? (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs text-[#444444] dark:text-slate-300">
+                <div className="flex items-center justify-between text-xs text-[#5B5670] dark:text-slate-300">
                   <span>نسبة الإشغال التقديرية (سعة قياسية {STANDARD_BUS_CAPACITY} مقعداً)</span>
-                  <span className="font-mono tabular-nums font-bold text-[#483878] dark:text-[#A9DDF5]">
+                  <span className="font-mono tabular-nums font-bold text-[#2D0184] dark:text-[#E4DCF5]">
                     {occupancyPercent}%
                   </span>
                 </div>
-                <div className="h-2 bg-[#A9DDF5]/30 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div className="h-2 bg-[#E4DCF5] dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      passengers > STANDARD_BUS_CAPACITY ? 'bg-[#E5A100]' : 'bg-[#22A06B]'
+                      passengers > STANDARD_BUS_CAPACITY ? 'bg-[#E5A100]' : 'bg-[#1E9E63]'
                     }`}
                     style={{ width: `${occupancyPercent}%` }}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/60 dark:border-slate-700">
-                    <span className="text-[#444444] dark:text-slate-400 block">ركاب هذه الرحلة</span>
-                    <strong className="font-mono tabular-nums text-sm text-[#483878] dark:text-white">
+                  <div className="p-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
+                    <span className="text-[#5B5670] dark:text-slate-400 block">ركاب هذه الرحلة</span>
+                    <strong className="font-mono tabular-nums text-sm text-[#1F1840] dark:text-white">
                       {passengers}
                     </strong>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/60 dark:border-slate-700">
-                    <span className="text-[#444444] dark:text-slate-400 block">
+                  <div className="p-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
+                    <span className="text-[#5B5670] dark:text-slate-400 block">
                       إجمالي ركاب الحافلة اليوم
                     </span>
-                    <strong className="font-mono tabular-nums text-sm text-[#483878] dark:text-white">
+                    <strong className="font-mono tabular-nums text-sm text-[#1F1840] dark:text-white">
                       {totalBusPassengers}
                     </strong>
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#444444] dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#5B5670] dark:text-slate-400 leading-relaxed">
                 لم يتم تضمين عمود عدد الركاب لهذه الرحلة في ملف الجدول المستورد.
               </p>
             )}
 
             {trip.notes && (
-              <div className="pt-2.5 border-t border-[#A9DDF5]/50 dark:border-slate-700 flex items-start gap-2 text-xs text-[#444444] dark:text-slate-300">
-                <FileText className="w-4 h-4 text-[#4A9FD8] shrink-0 mt-0.5" />
+              <div className="pt-2.5 border-t border-[#E8E3F3] dark:border-slate-700 flex items-start gap-2 text-xs text-[#5B5670] dark:text-slate-300">
+                <FileText className="w-4 h-4 text-[#2E76C1] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-[#483878] dark:text-slate-100 block">
+                  <span className="font-bold text-[#1F1840] dark:text-slate-100 block">
                     بيانات وملاحظات المجموعة / الركاب:
                   </span>
                   <p className="mt-0.5 leading-relaxed">{trip.notes}</p>
@@ -568,35 +568,35 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
           </section>
 
           {/* Section 3: Associated Bus & Driver Details */}
-          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 space-y-3">
-            <h3 className="font-black text-[#483878] dark:text-slate-100 text-xs flex items-center gap-1.5">
-              <Bus className="w-4 h-4 text-[#483878] dark:text-[#A9DDF5]" />
+          <section className="p-4 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 space-y-3">
+            <h3 className="font-black text-[#2D0184] dark:text-slate-100 text-xs flex items-center gap-1.5">
+              <Bus className="w-4 h-4 text-[#2D0184] dark:text-[#9B84D6]" />
               <span>تفاصيل الحافلة والكابتن المرتبطة</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/70 dark:border-slate-700 space-y-1.5">
+              <div className="p-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#444444] dark:text-slate-400">رقم الحافلة</span>
-                  <strong className="font-mono text-[#483878] dark:text-white">{trip.busId}</strong>
+                  <span className="text-[#5B5670] dark:text-slate-400">رقم الحافلة</span>
+                  <strong className="font-mono text-[#1F1840] dark:text-white">{trip.busId}</strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#444444] dark:text-slate-400">رقم اللوحة</span>
-                  <strong className="font-mono text-[#483878] dark:text-white">
+                  <span className="text-[#5B5670] dark:text-slate-400">رقم اللوحة</span>
+                  <strong className="font-mono text-[#1F1840] dark:text-white">
                     {trip.plateNumber || 'غير مسجل'}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#444444] dark:text-slate-400">الوردية</span>
-                  <strong className="text-[#483878] dark:text-white">
+                  <span className="text-[#5B5670] dark:text-slate-400">الوردية</span>
+                  <strong className="text-[#1F1840] dark:text-white">
                     {trip.shift || 'تشغيل يومي'}
                   </strong>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/70 dark:border-slate-700 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[#483878] dark:text-white font-bold">
-                  <User className="w-3.5 h-3.5 text-[#E8742A] shrink-0" />
+              <div className="p-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[#1F1840] dark:text-white font-bold">
+                  <User className="w-3.5 h-3.5 text-[#FC6801] shrink-0" />
                   <span className="truncate" title={trip.driverName}>
                     {trip.driverName}
                   </span>
@@ -604,13 +604,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                 {trip.driverPhone ? (
                   <a
                     href={`tel:${trip.driverPhone}`}
-                    className="inline-flex items-center gap-1.5 font-mono font-bold text-[#4A9FD8] hover:underline"
+                    className="inline-flex items-center gap-1.5 font-mono font-bold text-[#2E76C1] hover:underline"
                   >
                     <Phone className="w-3.5 h-3.5 shrink-0" />
                     <span>{trip.driverPhone}</span>
                   </a>
                 ) : (
-                  <p className="text-[#444444] dark:text-slate-400">رقم الهاتف غير مسجل</p>
+                  <p className="text-[#5B5670] dark:text-slate-400">رقم الهاتف غير مسجل</p>
                 )}
                 {trip.delayMinutes && trip.delayMinutes > 0 ? (
                   <p className="text-[#D92D20] font-bold font-mono tabular-nums">
@@ -622,13 +622,13 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
 
             {/* Other trips for the same bus on the operational schedule */}
             {busRelatedTrips.length > 0 && (
-              <div className="pt-2.5 border-t border-[#A9DDF5]/50 dark:border-slate-700 space-y-2">
+              <div className="pt-2.5 border-t border-[#E8E3F3] dark:border-slate-700 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#4A9FD8]" />
+                  <span className="font-bold text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#2E76C1]" />
                     <span>الجدول الزمني للحافلة {trip.busId}</span>
                   </span>
-                  <span className="font-mono tabular-nums text-[#444444] dark:text-slate-400">
+                  <span className="font-mono tabular-nums text-[#5B5670] dark:text-slate-400">
                     {busRelatedTrips.length} رحلة
                   </span>
                 </div>
@@ -642,22 +642,22 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                         type="button"
                         key={busTrip.id}
                         onClick={() => onSelectTrip(busTrip)}
-                        className={`w-full text-right p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8] ${
+                        className={`w-full text-right p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1] ${
                           isCurrent
-                            ? 'bg-[#EEF7FC] dark:bg-slate-800 border-[#4A9FD8]'
-                            : 'bg-[#F7FBFE]/70 dark:bg-slate-900/60 border-[#A9DDF5]/60 dark:border-slate-700 hover:border-[#4A9FD8]'
+                            ? 'bg-[#F4F0FB] dark:bg-slate-800 border-[#2D0184]'
+                            : 'bg-[#F6F3FB]/70 dark:bg-slate-900/60 border-[#DDD6EE] dark:border-slate-700 hover:border-[#2E76C1]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-black text-[#483878] dark:text-white">
+                            <span className="font-mono font-black text-[#1F1840] dark:text-white">
                               {busTrip.tripNumber}
                             </span>
-                            <span className="font-mono tabular-nums text-[#4A9FD8] font-bold">
+                            <span className="font-mono tabular-nums text-[#2E76C1] font-bold">
                               {busTrip.departureTime} ← {busTrip.arrivalTime}
                             </span>
                           </div>
-                          <p className="text-xs text-[#444444] dark:text-slate-300 truncate mt-0.5">
+                          <p className="text-xs text-[#5B5670] dark:text-slate-300 truncate mt-0.5">
                             {busTrip.origin} ← {busTrip.destination} · {formatShortDriverName(busTrip.driverName)}
                             {busTrip.passengerCount !== undefined ? ` · ${busTrip.passengerCount} راكب` : ''}
                           </p>
@@ -667,7 +667,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                           <span className={`text-xs font-bold ${busTripMeta.badgeText}`}>
                             {busTripMeta.label}
                           </span>
-                          {!isCurrent && <ArrowLeft className="w-3.5 h-3.5 text-[#4A9FD8]" />}
+                          {!isCurrent && <ArrowLeft className="w-3.5 h-3.5 text-[#2E76C1]" />}
                         </div>
                       </button>
                     );
@@ -679,7 +679,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-white dark:bg-[#131C31] border-t border-[#A9DDF5] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div className="p-4 bg-white dark:bg-[#131C31] border-t border-[#DDD6EE] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           {onConfirmActualDeparture &&
             !hasTripDeparted(trip) &&
             trip.status !== 'completed_actual' &&
@@ -691,7 +691,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                   onConfirmActualDeparture(trip.id);
                   setActionFeedback('تم تأكيد انطلاق الرحلة وتحديث حركة الأسطول.');
                 }}
-                className="min-h-10 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#2E7CF6] hover:bg-[#2367d6] text-white transition-colors shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7CF6]"
+                className="min-h-10 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#2E76C1] hover:bg-[#2461a1] text-white transition-colors shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
               >
                 <Navigation className="w-4 h-4" />
                 <span>تأكيد انطلاق الرحلة ميدانياً</span>
@@ -708,7 +708,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
                   onConfirmActualArrival(trip.id);
                   onClose();
                 }}
-                className="min-h-10 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#22A06B] hover:bg-[#1b8759] text-white transition-colors shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22A06B]"
+                className="min-h-10 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-[#1E9E63] hover:bg-[#178250] text-white transition-colors shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E9E63]"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>تأكيد وصول الحافلة ميدانياً</span>
@@ -718,7 +718,7 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-10 px-5 py-2 rounded-xl text-xs font-bold bg-[#F7FBFE] dark:bg-slate-800 hover:bg-[#EEF7FC] dark:hover:bg-slate-700 text-[#483878] dark:text-slate-100 border border-[#A9DDF5] dark:border-slate-700 transition-colors mr-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+            className="min-h-10 px-5 py-2 rounded-xl text-xs font-bold bg-[#F6F3FB] dark:bg-slate-800 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 text-[#2D0184] dark:text-slate-100 border border-[#DDD6EE] dark:border-slate-700 transition-colors mr-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E76C1]"
           >
             إغلاق
           </button>

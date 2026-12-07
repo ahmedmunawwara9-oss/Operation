@@ -37,15 +37,15 @@ export const DashboardAlertsStrip: React.FC<DashboardAlertsStripProps> = ({
     <section
       aria-label="تنبيه تشغيلي"
       role="status"
-      className="w-full rounded-2xl bg-[#FEF3C7] dark:bg-[#E5A100]/15 border border-[#E5A100]/60 dark:border-[#E5A100]/45 px-4 py-3 flex items-center justify-between gap-3 select-none"
+      className="w-full rounded-2xl bg-[#E5A100]/12 dark:bg-[#E5A100]/15 border border-[#E5A100]/50 dark:border-[#E5A100]/45 px-4 py-3 flex items-center justify-between gap-3 select-none"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <AlertTriangle
-          className="w-5 h-5 text-[#B45309] dark:text-[#F5B13D] shrink-0"
+          className="w-5 h-5 text-[#E5A100] shrink-0"
           aria-hidden="true"
         />
         <p
-          className="text-[13px] sm:text-[14px] font-bold text-[#78350F] dark:text-[#FDE68A] truncate"
+          className="text-[13px] sm:text-[14px] font-bold text-[#1F1840] dark:text-amber-200 truncate"
           title={summarySentence}
         >
           {summarySentence}
@@ -55,7 +55,7 @@ export const DashboardAlertsStrip: React.FC<DashboardAlertsStripProps> = ({
       <button
         type="button"
         onClick={onOpenAllAlerts}
-        className="shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 border border-[#D97706]/40 dark:border-[#E5A100]/50 text-[#92400E] dark:text-[#FDE68A] text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+        className="shrink-0 px-3.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-900 border border-[#E5A100]/50 text-[#2D0184] dark:text-amber-200 text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap"
       >
         عرض التفاصيل
       </button>

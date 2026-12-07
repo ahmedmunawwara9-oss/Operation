@@ -157,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="card-white rounded-2xl px-6 py-3.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-4 relative">
         {/* Right Section: 56x56 Logo + Brand Name + Operations Lines */}
         <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#F8FAFD] p-1 border border-[#A9DDF5] dark:border-[#4A9FD8]/50 flex items-center justify-center shrink-0 shadow-2xs dark:shadow-[0_2px_14px_rgba(74,159,216,0.22)] transition-colors">
+          <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#F4F0FB] p-1 border border-[#DDD6EE] dark:border-[#9B84D6]/50 flex items-center justify-center shrink-0 shadow-2xs dark:shadow-[0_2px_14px_rgba(91,51,184,0.22)] transition-colors">
             <img
               src={`${import.meta.env.BASE_URL}assets/aistudio/du__2__931024fd.png`}
               alt="شعار درة المنورة لنقل الحجاج والمعتمرين - DMTC"
@@ -167,14 +167,14 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex flex-col min-w-0">
-            <h1 className="text-[20px] font-bold text-[#483878] dark:text-slate-100 leading-tight truncate">
+            <h1 className="text-[20px] font-bold text-[#2D0184] dark:text-slate-100 leading-tight truncate">
               درة المنورة
             </h1>
-            <p className="text-[13px] font-semibold text-[#444444] dark:text-slate-300 leading-snug truncate">
+            <p className="text-[13px] font-semibold text-[#5B5670] dark:text-slate-300 leading-snug truncate">
               مكتب التشغيل والعمليات
             </p>
-            <p className="text-[13px] font-medium text-[#444444] dark:text-slate-300 leading-snug truncate">
-              مدير التشغيل: <span className="font-bold text-[#483878] dark:text-[#A9DDF5]">الأستاذ عبد الحميد سالمة</span>
+            <p className="text-[13px] font-medium text-[#5B5670] dark:text-slate-300 leading-snug truncate">
+              مدير التشغيل: <span className="font-bold text-[#2D0184] dark:text-[#9B84D6]">الأستاذ عبد الحميد سالمة</span>
             </p>
           </div>
         </div>
@@ -182,10 +182,10 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left Section: Combined Clock/Date Card + Export + More Menu + User Chip */}
         <div className="flex flex-wrap items-center gap-3 justify-end mr-auto">
           {/* Combined Live Status + Clock + Date Card */}
-          <div className="flex items-center gap-3 bg-[#F7FBFE] dark:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700">
+          <div className="flex items-center gap-3 bg-[#F6F3FB] dark:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700">
             {isConnected ? (
-              <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#22A06B] dark:text-emerald-400 shrink-0">
-                <span className="w-2 h-2 rounded-full bg-[#22A06B] dot-pulse-live shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#1E9E63] dark:text-emerald-400 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-[#1E9E63] dot-pulse-live shrink-0" aria-hidden="true" />
                 <span>مباشر</span>
               </div>
             ) : (
@@ -200,17 +200,17 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
 
-            <div className="h-6 w-px bg-[#A9DDF5] dark:bg-slate-700 shrink-0" aria-hidden="true" />
+            <div className="h-6 w-px bg-[#E8E3F3] dark:bg-slate-700 shrink-0" aria-hidden="true" />
 
             <div className="flex items-baseline gap-2.5">
               <div
                 dir="ltr"
-                className="font-mono tabular-nums text-[20px] font-bold text-[#483878] dark:text-slate-100 leading-none"
+                className="font-mono tabular-nums text-[20px] font-bold text-[#2D0184] dark:text-slate-100 leading-none"
               >
                 <span>{timeStr}</span>
-                <span className="text-[14px] text-[#4A9FD8] font-bold">:{secondsStr}</span>
+                <span className="text-[14px] text-[#2E76C1] font-bold">:{secondsStr}</span>
               </div>
-              <span className="hidden sm:inline text-[13px] font-medium text-[#444444] dark:text-slate-300 whitespace-nowrap">
+              <span className="hidden sm:inline text-[13px] font-medium text-[#5B5670] dark:text-slate-300 whitespace-nowrap">
                 {arabicDateStr}
               </span>
             </div>
@@ -219,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Conditional PWA Install Button (only visible when beforeinstallprompt is available) */}
           <PWAInstallButton />
 
-          {/* Smaller Outline Export Button (#31037F border & purple text) with PDF & Excel Dropdown */}
+          {/* Smaller Outline Export Button (#2D0184 border & purple text) with PDF & Excel Dropdown */}
           <div className="relative" ref={exportMenuRef}>
             <button
               type="button"
@@ -228,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={isExportMenuOpen}
               aria-haspopup="menu"
               title={trips.length === 0 ? 'استورد جدول رحلات أولاً لتفعيل التصدير' : 'تصدير التقارير'}
-              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-transparent hover:bg-[#31037F]/6 dark:hover:bg-[#A9DDF5]/10 disabled:opacity-45 disabled:cursor-not-allowed border border-[#31037F] dark:border-[#A9DDF5]/60 text-[#31037F] dark:text-[#A9DDF5] text-[12px] font-bold transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/35 whitespace-nowrap"
+              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-transparent hover:bg-[#F4F0FB] dark:hover:bg-[#9B84D6]/10 disabled:opacity-45 disabled:cursor-not-allowed border border-[#2D0184] dark:border-[#9B84D6]/60 text-[#2D0184] dark:text-[#9B84D6] text-[12px] font-bold transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/35 whitespace-nowrap"
             >
               {exportingType ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -246,32 +246,32 @@ export const Header: React.FC<HeaderProps> = ({
             {isExportMenuOpen && (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-44 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 shadow-lg p-1.5 z-50"
+                className="absolute left-0 mt-2 w-44 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 shadow-lg p-1.5 z-50"
               >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={handleExportPDF}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#1F1840] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#4A9FD8] shrink-0" />
+                    <FileText className="w-4 h-4 text-[#2E76C1] shrink-0" />
                     <span>PDF</span>
                   </span>
-                  <span className="text-[12px] font-mono text-slate-400">.pdf</span>
+                  <span className="text-[12px] font-mono text-[#5B5670]">.pdf</span>
                 </button>
 
                 <button
                   type="button"
                   role="menuitem"
                   onClick={handleExportExcel}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#1F1840] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4 text-[#22A06B] shrink-0" />
+                    <FileSpreadsheet className="w-4 h-4 text-[#1E9E63] shrink-0" />
                     <span>Excel</span>
                   </span>
-                  <span className="text-[12px] font-mono text-slate-400">.xlsx</span>
+                  <span className="text-[12px] font-mono text-[#5B5670]">.xlsx</span>
                 </button>
               </div>
             )}
@@ -286,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-haspopup="menu"
               aria-label="المزيد من الخيارات"
               title="المزيد من الخيارات"
-              className="w-10 h-10 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/80 hover:bg-[#A9DDF5]/30 dark:hover:bg-slate-700 border border-[#A9DDF5] dark:border-slate-700 text-[#483878] dark:text-[#A9DDF5] flex items-center justify-center transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+              className="w-10 h-10 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/80 hover:bg-[#E4DCF5] dark:hover:bg-slate-700 border border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-[#9B84D6] flex items-center justify-center transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#5B33B8]"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
@@ -294,7 +294,7 @@ export const Header: React.FC<HeaderProps> = ({
             {isMoreMenuOpen && (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 shadow-lg p-1.5 z-50 space-y-1"
+                className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 shadow-lg p-1.5 z-50 space-y-1"
               >
                 {onToggleDark && (
                   <button
@@ -304,10 +304,10 @@ export const Header: React.FC<HeaderProps> = ({
                       onToggleDark();
                       setIsMoreMenuOpen(false);
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#1F1840] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     <span>{isDark ? 'الوضع الفاتح' : 'الوضع الليلي'}</span>
-                    {isDark ? <Sun className="w-4 h-4 text-[#F5B13D]" /> : <Moon className="w-4 h-4 text-[#483878] dark:text-[#A9DDF5]" />}
+                    {isDark ? <Sun className="w-4 h-4 text-[#FC6801]" /> : <Moon className="w-4 h-4 text-[#2D0184] dark:text-[#9B84D6]" />}
                   </button>
                 )}
 
@@ -318,20 +318,20 @@ export const Header: React.FC<HeaderProps> = ({
                     void toggleFullscreen();
                     setIsMoreMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#1F1840] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <span>{isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}</span>
-                  {isFullscreen ? <Minimize className="w-4 h-4 text-[#E8742A]" /> : <Maximize className="w-4 h-4 text-[#4A9FD8]" />}
+                  {isFullscreen ? <Minimize className="w-4 h-4 text-[#2D0184]" /> : <Maximize className="w-4 h-4 text-[#2E76C1]" />}
                 </button>
 
                 {/* TODO: Wire live weather API if dynamic weather details are added */}
                 <div
                   role="menuitem"
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#444444] dark:text-slate-300 bg-[#F7FBFE] dark:bg-slate-800/60"
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold text-[#5B5670] dark:text-slate-300 bg-[#F6F3FB] dark:bg-slate-800/60"
                 >
                   <span>الطقس</span>
-                  <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#483878] dark:text-slate-100" dir="ltr">
-                    <Sun className="w-4 h-4 text-[#F5B13D]" />
+                  <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#2D0184] dark:text-slate-100" dir="ltr">
+                    <Sun className="w-4 h-4 text-[#FC6801]" />
                     26°C
                   </span>
                 </div>
@@ -344,10 +344,10 @@ export const Header: React.FC<HeaderProps> = ({
                       setIsMoreMenuOpen(false);
                       onOpenSettings();
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-bold text-[#1F1840] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     <span>الإعدادات</span>
-                    <Settings className="w-4 h-4 text-[#4A9FD8]" />
+                    <Settings className="w-4 h-4 text-[#2E76C1]" />
                   </button>
                 )}
               </div>
@@ -362,13 +362,13 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setIsUserMenuOpen((prev) => !prev)}
                 aria-expanded={isUserMenuOpen}
                 aria-haspopup="menu"
-                className="h-10 flex items-center gap-2 px-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/80 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4A9FD8]"
+                className="h-10 flex items-center gap-2 px-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/80 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#5B33B8]"
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0 ${
                     currentUser.role === 'general_manager'
-                      ? 'bg-gradient-to-br from-[#483878] to-[#E8742A]'
-                      : 'bg-gradient-to-br from-[#483878] to-[#4A9FD8]'
+                      ? 'bg-gradient-to-br from-[#2D0184] to-[#FC6801]'
+                      : 'bg-gradient-to-br from-[#2D0184] to-[#5B33B8]'
                   }`}
                 >
                   <span className="font-bold text-[12px]">
@@ -377,11 +377,11 @@ export const Header: React.FC<HeaderProps> = ({
                       : currentUser.displayName.slice(0, 2)}
                   </span>
                 </div>
-                <span className="text-[13px] font-bold text-[#483878] dark:text-slate-100 max-w-[130px] truncate" title={currentUser.displayName}>
+                <span className="text-[13px] font-bold text-[#2D0184] dark:text-slate-100 max-w-[130px] truncate" title={currentUser.displayName}>
                   {currentUser.displayName}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#483878] dark:text-slate-300 transition-transform duration-150 ${
+                  className={`w-4 h-4 text-[#2D0184] dark:text-slate-300 transition-transform duration-150 ${
                     isUserMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -390,15 +390,15 @@ export const Header: React.FC<HeaderProps> = ({
               {isUserMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 shadow-lg p-2 z-50"
+                  className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 shadow-lg p-2 z-50"
                 >
-                  <div className="px-3 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5]/70 dark:border-slate-700 mb-1.5">
-                    <span className="block text-[12px] font-semibold text-[#444444] dark:text-slate-400">
+                  <div className="px-3 py-2 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 mb-1.5">
+                    <span className="block text-[12px] font-semibold text-[#5B5670] dark:text-slate-400">
                       الدور الوظيفي
                     </span>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <Shield className="w-3.5 h-3.5 text-[#483878] dark:text-[#A9DDF5] shrink-0" />
-                      <span className="text-[13px] font-bold text-[#483878] dark:text-slate-100">
+                      <Shield className="w-3.5 h-3.5 text-[#2D0184] dark:text-[#9B84D6] shrink-0" />
+                      <span className="text-[13px] font-bold text-[#1F1840] dark:text-slate-100">
                         {currentUser.roleTitle}
                       </span>
                     </div>

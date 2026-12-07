@@ -175,6 +175,11 @@ export interface RouteSegment {
   routeStartTime: string;   // HH:mm بتوقيت السعودية أو ""
   busNumber: string;        // رقم الحافلة
   status: SegmentStatus;    // جديد | مغلق | ملغي
+  extra?: Record<string, string>; // قيم الأعمدة الإضافية غير المعروفة باسم العمود كما هو
+  deleted?: boolean;
+  deletedAt?: number;
+  missingFromLatestImport?: boolean;
+  deletionReason?: string;  // مثل: "غير موجود في آخر ملف"
   updatedAt: number;
   updatedBy: string;
 }
@@ -203,6 +208,7 @@ export interface ImportLogEntry {
   unchangedCount: number;
   errorCount: number;
   noDateCount: number;
+  missingSoftDeletedCount?: number;
   importedBy: string;
 }
 

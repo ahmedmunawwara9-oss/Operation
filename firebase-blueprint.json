@@ -511,6 +511,27 @@
           "enum": ["جديد", "مغلق", "ملغي"],
           "maxLength": 32
         },
+        "extra": {
+          "type": "object",
+          "description": "Key-value map of additional unknown Excel column values preserved by exact header name"
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete flag when segment is missing from a full future snapshot import"
+        },
+        "deletedAt": {
+          "type": "integer",
+          "description": "Epoch milliseconds timestamp when segment was soft-deleted"
+        },
+        "missingFromLatestImport": {
+          "type": "boolean",
+          "description": "True when a future segment was absent from the latest full snapshot import"
+        },
+        "deletionReason": {
+          "type": "string",
+          "description": "Reason label for soft-deletion (e.g. غير موجود في آخر ملف)",
+          "maxLength": 64
+        },
         "updatedBy": {
           "type": "string",
           "description": "UID of user who imported or updated this segment",

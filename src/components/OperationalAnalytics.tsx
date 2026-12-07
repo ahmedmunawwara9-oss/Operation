@@ -59,13 +59,13 @@ class AnalyticsErrorBoundary extends React.Component<
           className="w-full bg-white/95 dark:bg-[#131C31]/95 rounded-2xl border border-[#D92D20]/35 p-6 shadow-sm flex flex-col items-center justify-center text-center gap-3"
         >
           <AlertTriangle className="w-7 h-7 text-[#D92D20]" aria-hidden="true" />
-          <p className="text-sm sm:text-base font-bold text-[#483878] dark:text-slate-100">
+          <p className="text-sm sm:text-base font-bold text-[#2D0184] dark:text-slate-100">
             تعذّر عرض التحليلات حاليًا
           </p>
           <button
             type="button"
             onClick={this.handleRetry}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#483878] hover:bg-[#3a2c63] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2D0184] hover:bg-[#5B33B8] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>إعادة المحاولة</span>
@@ -127,9 +127,9 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
     .map(([name, value]) => ({ name, value }));
 
   const STATUS_COLORS: Record<string, string> = {
-    'جاري التنفيذ': '#2E7CF6', // Blue (Info/Active)
-    'مجدولة قادمة': '#4A9FD8', // Light Blue
-    'مكتملة': '#22A06B',       // Green (On Time)
+    'جاري التنفيذ': '#2E76C1', // Blue (Info/Active)
+    'مجدولة قادمة': '#5B33B8', // Primary-600
+    'مكتملة': '#1E9E63',       // Green (On Time)
     'تجاوز الموعد': '#E5A100', // Yellow (Warning)
     'تأخير مؤكد': '#D92D20',   // Red (Critical - NO orange)
     'تعارض': '#D92D20',        // Red (Critical)
@@ -170,21 +170,21 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
     .map(([bus, count]) => ({ bus, رحلات: count }));
 
   return (
-    <div className="w-full bg-white/95 dark:bg-[#131C31]/95 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 p-5 lg:p-6 shadow-sm">
+    <div className="w-full bg-white/95 dark:bg-[#131C31]/95 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 p-5 lg:p-6 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-[#A9DDF5]/60 dark:border-slate-700 mb-4">
+      <div className="flex items-center justify-between pb-4 border-b border-[#E8E3F3] dark:border-slate-700 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#483878] flex items-center justify-center text-white shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-[#2D0184] flex items-center justify-center text-white shadow-sm">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base lg:text-lg font-black text-[#483878] dark:text-slate-100 tracking-tight flex items-center gap-2">
+            <h2 className="text-base lg:text-lg font-black text-[#2D0184] dark:text-slate-100 tracking-tight flex items-center gap-2">
               <span>التحليلات والمؤشرات التشغيلية</span>
-              <span className="text-xs font-mono font-bold bg-[#22A06B]/10 text-[#22A06B] px-2.5 py-0.5 rounded-full border border-[#22A06B]/30">
+              <span className="text-xs font-mono font-bold bg-[#1E9E63]/10 text-[#1E9E63] px-2.5 py-0.5 rounded-full border border-[#1E9E63]/30">
                 مباشر
               </span>
             </h2>
-            <p className="text-xs text-[#444444] dark:text-slate-300 mt-0.5">
+            <p className="text-xs text-[#5B5670] dark:text-slate-300 mt-0.5">
               كثافة الرحلات وتوزيع الحالات التشغيلية والمسارات الأكثر طلباً
             </p>
           </div>
@@ -193,7 +193,7 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
 
       {safeTrips.length === 0 ? (
         <div className="py-10 text-center">
-          <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+          <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
             لا توجد بيانات كافية للتحليل حاليًا
           </p>
         </div>
@@ -205,17 +205,17 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
           </div>
 
           {/* Chart 1 */}
-          <div className="bg-[#F7FBFE] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 min-w-0">
+          <div className="bg-[#F6F3FB] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#4A9FD8]" />
+              <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-[#2E76C1]" />
                 كثافة الرحلات عبر ساعات اليوم
               </span>
-              <span className="text-xs text-[#444444] dark:text-slate-300 font-mono">ساعات الذروة</span>
+              <span className="text-xs text-[#5B5670] dark:text-slate-300 font-mono">ساعات الذروة</span>
             </div>
             {totalValidHourlyTrips === 0 ? (
               <div className="h-64 min-h-[16rem] w-full flex items-center justify-center">
-                <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+                <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
                   لا توجد بيانات كافية للتحليل حاليًا
                 </p>
               </div>
@@ -223,19 +223,19 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
               <div className="h-64 min-h-[16rem] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={hourlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <XAxis dataKey="hour" stroke="#64748B" fontSize={12} tickLine={false} />
-                    <YAxis stroke="#64748B" fontSize={12} tickLine={false} allowDecimals={false} />
+                    <XAxis dataKey="hour" stroke="#5B5670" fontSize={12} tickLine={false} />
+                    <YAxis stroke="#5B5670" fontSize={12} tickLine={false} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#131C31',
-                        borderColor: '#4A9FD8',
+                        backgroundColor: '#1F1840',
+                        borderColor: '#9B84D6',
                         borderRadius: '12px',
                         fontSize: '12px',
                         color: '#F8FAFC',
                         boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
                       }}
                     />
-                    <Bar dataKey="رحلات" fill="#4A9FD8" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="رحلات" fill="#2E76C1" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -243,19 +243,19 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
           </div>
 
           {/* Chart 2 */}
-          <div className="bg-[#F7FBFE] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 min-w-0">
+          <div className="bg-[#F6F3FB] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                <PieIcon className="w-4 h-4 text-[#E8742A]" />
+              <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                <PieIcon className="w-4 h-4 text-[#FC6801]" />
                 توزيع الحالات التشغيلية للأسطول
               </span>
-              <span className="text-xs text-[#444444] dark:text-slate-300 font-medium">
+              <span className="text-xs text-[#5B5670] dark:text-slate-300 font-medium">
                 إجمالي {safeTrips.length} رحلة
               </span>
             </div>
             {pieData.length === 0 ? (
               <div className="h-64 min-h-[16rem] w-full flex items-center justify-center">
-                <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+                <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
                   لا توجد بيانات كافية للتحليل حاليًا
                 </p>
               </div>
@@ -276,14 +276,14 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
                       {pieData.map((entry) => (
                         <Cell
                           key={entry.name}
-                          fill={STATUS_COLORS[entry.name] || '#4A9FD8'}
+                          fill={STATUS_COLORS[entry.name] || '#2E76C1'}
                         />
                       ))}
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#131C31',
-                        borderColor: '#4A9FD8',
+                        backgroundColor: '#1F1840',
+                        borderColor: '#9B84D6',
                         borderRadius: '12px',
                         fontSize: '12px',
                         color: '#F8FAFC',
@@ -297,10 +297,10 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
                     <div key={entry.name} className="flex items-center gap-2 text-xs">
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: STATUS_COLORS[entry.name] || '#4A9FD8' }}
+                        style={{ backgroundColor: STATUS_COLORS[entry.name] || '#2E76C1' }}
                       />
-                      <span className="text-[#444444] dark:text-slate-200">{entry.name}:</span>
-                      <span className="font-mono font-bold text-[#483878] dark:text-slate-100">
+                      <span className="text-[#5B5670] dark:text-slate-200">{entry.name}:</span>
+                      <span className="font-mono font-bold text-[#2D0184] dark:text-slate-100">
                         {entry.value}
                       </span>
                     </div>
@@ -311,16 +311,16 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
           </div>
 
           {/* Chart 3: Top Routes */}
-          <div className="bg-[#F7FBFE] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 min-w-0">
+          <div className="bg-[#F6F3FB] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#4A9FD8]" />
+              <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-[#2E76C1]" />
                 المسارات وخطوط السير الأكثر تشغيلاً
               </span>
             </div>
             {topRoutesData.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+                <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
                   لا توجد بيانات كافية للتحليل حاليًا
                 </p>
               </div>
@@ -333,16 +333,16 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
                   return (
                     <div key={route.fullName} className="space-y-1">
                       <div className="flex justify-between text-xs gap-2">
-                        <span className="font-bold text-[#444444] dark:text-slate-200 truncate">
+                        <span className="font-bold text-[#1F1840] dark:text-slate-200 truncate">
                           {route.fullName}
                         </span>
-                        <span className="font-mono text-[#483878] dark:text-[#A9DDF5] font-extrabold shrink-0">
+                        <span className="font-mono text-[#2D0184] dark:text-[#9B84D6] font-extrabold shrink-0">
                           {route.رحلات} رحلات
                         </span>
                       </div>
-                      <div className="h-2.5 bg-[#A9DDF5]/40 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-2.5 bg-[#E4DCF5] dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-l from-[#483878] to-[#4A9FD8] rounded-full"
+                          className="h-full bg-gradient-to-l from-[#2D0184] to-[#2E76C1] rounded-full"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -354,16 +354,16 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
           </div>
 
           {/* Chart 4: Top Buses */}
-          <div className="bg-[#F7FBFE] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 min-w-0">
+          <div className="bg-[#F6F3FB] dark:bg-slate-800/70 p-4 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-[#483878] dark:text-slate-100 flex items-center gap-1.5">
-                <Bus className="w-4 h-4 text-[#E8742A]" />
+              <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100 flex items-center gap-1.5">
+                <Bus className="w-4 h-4 text-[#FC6801]" />
                 معدل استغلال الحافلات (عدد الرحلات)
               </span>
             </div>
             {topBuses.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+                <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
                   لا توجد بيانات كافية للتحليل حاليًا
                 </p>
               </div>
@@ -372,15 +372,15 @@ const OperationalAnalyticsContent: React.FC<OperationalAnalyticsProps> = ({ trip
                 {topBuses.map((b) => (
                   <div
                     key={b.bus}
-                    className="p-3 rounded-xl bg-white dark:bg-slate-900/70 border border-[#A9DDF5] dark:border-slate-700 flex items-center justify-between shadow-sm"
+                    className="p-3 rounded-xl bg-white dark:bg-slate-900/70 border border-[#DDD6EE] dark:border-slate-700 flex items-center justify-between shadow-sm"
                   >
                     <div>
-                      <p className="font-mono font-bold text-[#483878] dark:text-slate-100 text-xs">
+                      <p className="font-mono font-bold text-[#2D0184] dark:text-slate-100 text-xs">
                         {b.bus}
                       </p>
-                      <p className="text-xs text-[#444444] dark:text-slate-300">حافلة أسطول</p>
+                      <p className="text-xs text-[#5B5670] dark:text-slate-300">حافلة أسطول</p>
                     </div>
-                    <div className="w-8 h-8 rounded-lg bg-[#F5B13D]/15 text-[#483878] dark:text-[#F5B13D] border border-[#F5B13D]/40 flex items-center justify-center font-mono font-black text-sm">
+                    <div className="w-8 h-8 rounded-lg bg-[#F4F0FB] text-[#2D0184] dark:bg-[#2D0184]/40 dark:text-[#9B84D6] border border-[#DDD6EE] flex items-center justify-center font-mono font-black text-sm">
                       {b.رحلات}
                     </div>
                   </div>

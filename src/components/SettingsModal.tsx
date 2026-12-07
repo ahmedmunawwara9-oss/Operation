@@ -31,6 +31,7 @@ import { exportTripsToCSV, createDefaultRouteMeta } from '../services/storageSer
 import { fullAppReset } from '../services/pwaCleanup';
 import { buildTripTypeColorMap, normalizeTripType } from '../services/tripTypeColors';
 import { STATISTICS_CONFIG } from '../config/statisticsConfig';
+import { isRouteSegmentSoftDeleted } from '../services/routeExcelParser';
 import { ReportExportButtons } from './ReportExportButtons';
 
 export type SettingsTabId = 'general' | 'classification' | 'import_logs';
@@ -84,7 +85,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // New Category form state
   const [newCategoryName, setNewCategoryName] = useState('');
-  const [newCategoryColor, setNewCategoryColor] = useState('#4F46E5');
+  const [newCategoryColor, setNewCategoryColor] = useState('#5B33B8');
 
   // New Rule form state
   const [newRuleKeyword, setNewRuleKeyword] = useState('');
@@ -135,7 +136,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const uncategorizedTitles = useMemo(() => {
     const counts = new Map<string, number>();
     for (const seg of routeSegments) {
-      if (seg.status === 'ملغي') continue;
+      if (isRouteSegmentSoftDeleted(seg) || seg.status === 'ملغي') continue;
       if (seg.category === STATISTICS_CONFIG.OTHER_CATEGORY) {
         const key = (seg.cleanedTitle || seg.rawTitle || '').trim();
         if (!key) continue;
@@ -224,16 +225,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#31037F]/45 dark:bg-slate-950/75 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-4xl bg-white dark:bg-[#131C31] border border-[#D9D3E8] dark:border-slate-700 rounded-2xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden text-[#444444] dark:text-slate-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D0184]/45 dark:bg-slate-950/75 backdrop-blur-xs animate-fadeIn">
+      <div className="w-full max-w-4xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 rounded-2xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden text-[#1F1840] dark:text-slate-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#D9D3E8] dark:border-slate-700 bg-[#FAF9FD] dark:bg-slate-900/60">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#DDD6EE] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#31037F] flex items-center justify-center text-white shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[#2D0184] flex items-center justify-center text-white shadow-sm">
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-[#31037F] dark:text-white">
+              <h2 className="text-base font-black text-[#2D0184] dark:text-white">
                 إعدادات النظام وتصنيف المقاطع
               </h2>
               <p className="text-xs text-[#5B5670] dark:text-slate-300 font-medium">
@@ -244,21 +245,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-[#5B5670] dark:text-slate-300 hover:text-[#31037F] dark:hover:text-white hover:bg-[#31037F]/10 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white hover:bg-[#2D0184]/10 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Sub-Tabs */}
-        <div className="px-6 pt-2 border-b border-[#D9D3E8] dark:border-slate-700 bg-[#FAF9FD] dark:bg-slate-900/40 flex items-center gap-2">
+        <div className="px-6 pt-2 border-b border-[#DDD6EE] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/40 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveSubTab('classification')}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
               activeSubTab === 'classification'
-                ? 'border-[#31037F] text-[#31037F] dark:text-white'
-                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#31037F]'
+                ? 'border-[#2D0184] text-[#2D0184] dark:text-white'
+                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#2D0184]'
             }`}
           >
             <Tags className="w-3.5 h-3.5" />
@@ -275,8 +276,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={() => setActiveSubTab('import_logs')}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
               activeSubTab === 'import_logs'
-                ? 'border-[#31037F] text-[#31037F] dark:text-white'
-                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#31037F]'
+                ? 'border-[#2D0184] text-[#2D0184] dark:text-white'
+                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#2D0184]'
             }`}
           >
             <FileClock className="w-3.5 h-3.5" />
@@ -291,8 +292,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             onClick={() => setActiveSubTab('general')}
             className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
               activeSubTab === 'general'
-                ? 'border-[#31037F] text-[#31037F] dark:text-white'
-                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#31037F]'
+                ? 'border-[#2D0184] text-[#2D0184] dark:text-white'
+                : 'border-transparent text-[#5B5670] dark:text-slate-400 hover:text-[#2D0184]'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -305,7 +306,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {activeSubTab === 'classification' && (
             <div className="space-y-6">
               {rulesSavedMessage && (
-                <div className="p-3 rounded-xl bg-[#22A06B]/10 border border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-300 font-bold flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-[#1E9E63]/10 border border-[#1E9E63]/30 text-[#1E9E63] dark:text-emerald-300 font-bold flex items-center justify-between">
                   <span>{rulesSavedMessage}</span>
                   <button
                     type="button"
@@ -318,9 +319,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
 
               {/* Planning Window & Peak Alert Settings */}
-              <div className="grid grid-cols-2 gap-4 bg-[#FAF9FD] dark:bg-slate-800/50 border border-[#D9D3E8] dark:border-slate-700 rounded-xl p-4">
+              <div className="grid grid-cols-2 gap-4 bg-[#F6F3FB] dark:bg-slate-800/50 border border-[#DDD6EE] dark:border-slate-700 rounded-xl p-4">
                 <div>
-                  <label className="block text-[#31037F] dark:text-slate-200 mb-1 font-bold">
+                  <label className="block text-[#2D0184] dark:text-slate-200 mb-1 font-bold">
                     عدد أيام نافذة التخطيط التلقائية
                   </label>
                   <input
@@ -334,12 +335,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         planningDaysCount: Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 10)),
                       })
                     }
-                    className="w-full bg-white dark:bg-slate-900 text-[#31037F] dark:text-white font-mono font-bold px-3 py-2 rounded-lg border border-[#D9D3E8] dark:border-slate-600 outline-none"
+                    className="w-full bg-white dark:bg-slate-900 text-[#1F1840] dark:text-white font-mono font-bold px-3 py-2 rounded-lg border border-[#DDD6EE] dark:border-slate-600 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#31037F] dark:text-slate-200 mb-1 font-bold">
+                  <label className="block text-[#2D0184] dark:text-slate-200 mb-1 font-bold">
                     حد تنبيه أيام الذروة (مقطع / يوم)
                   </label>
                   <input
@@ -356,7 +357,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         ),
                       })
                     }
-                    className="w-full bg-white dark:bg-slate-900 text-[#31037F] dark:text-white font-mono font-bold px-3 py-2 rounded-lg border border-[#D9D3E8] dark:border-slate-600 outline-none"
+                    className="w-full bg-white dark:bg-slate-900 text-[#1F1840] dark:text-white font-mono font-bold px-3 py-2 rounded-lg border border-[#DDD6EE] dark:border-slate-600 outline-none"
                   />
                 </div>
               </div>
@@ -364,7 +365,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* 1-Click Uncategorized Titles Resolver */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[#31037F] dark:text-white text-sm">
+                  <h3 className="font-black text-[#2D0184] dark:text-white text-sm">
                     عناوين غير مصنّفة («أخرى») — تصنيف بنقرة واحدة
                   </h3>
                   <span className="text-[11px] font-bold text-[#5B5670] dark:text-slate-400">
@@ -372,23 +373,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </span>
                 </div>
 
-                <div className="px-3 py-2 rounded-lg bg-[#F3EFFA] dark:bg-slate-800/60 border border-[#D9D3E8] dark:border-slate-700 text-[#31037F] dark:text-slate-200 font-semibold text-xs">
+                <div className="px-3 py-2 rounded-lg bg-[#F4F0FB] dark:bg-slate-800/60 border border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-slate-200 font-semibold text-xs">
                   ملاحظة: «حزرة» و«الميقات» تظهران في «أخرى» حتى تُحدَّد فئتهما.
                 </div>
 
                 {uncategorizedTitles.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#22A06B]/10 border border-[#22A06B]/30 text-[#22A06B] dark:text-emerald-300 font-bold">
+                  <div className="p-4 rounded-xl bg-[#1E9E63]/10 border border-[#1E9E63]/30 text-[#1E9E63] dark:text-emerald-300 font-bold">
                     جميع العناوين الحالية مصنّفة ولا توجد عناوين تحت «أخرى».
                   </div>
                 ) : (
-                  <div className="border border-[#D9D3E8] dark:border-slate-700 rounded-xl divide-y divide-[#E7E2F2] dark:divide-slate-700 max-h-60 overflow-y-auto">
+                  <div className="border border-[#DDD6EE] dark:border-slate-700 rounded-xl divide-y divide-[#E8E3F3] dark:divide-slate-700 max-h-60 overflow-y-auto">
                     {uncategorizedTitles.map((item) => (
                       <div
                         key={item.title}
                         className="p-3 flex items-center justify-between gap-3 bg-white dark:bg-slate-900/40"
                       >
                         <div className="min-w-0">
-                          <div className="font-bold text-[#1E293B] dark:text-slate-100 truncate">
+                          <div className="font-bold text-[#1F1840] dark:text-slate-100 truncate">
                             {item.title}
                           </div>
                           <div className="text-[11px] text-[#5B5670] dark:text-slate-400 font-mono">
@@ -406,7 +407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 e.target.value = '';
                               }
                             }}
-                            className="bg-[#FAF9FD] dark:bg-slate-800 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#31037F] dark:text-white outline-none cursor-pointer"
+                            className="bg-[#F6F3FB] dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#2D0184] dark:text-white outline-none cursor-pointer"
                           >
                             <option value="" disabled>
                               اختر الفئة للتصنيف الفوري...
@@ -426,8 +427,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Categories & Colors */}
               <div className="space-y-2.5">
-                <h3 className="font-black text-[#31037F] dark:text-white text-sm flex items-center gap-2">
-                  <Palette className="w-4 h-4" />
+                <h3 className="font-black text-[#2D0184] dark:text-white text-sm flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-[#FC6801]" />
                   <span>الفئات والألوان المعتمدة</span>
                 </h3>
 
@@ -435,7 +436,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {metaForm.categories.map((cat, idx) => (
                     <div
                       key={cat.name}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF9FD] dark:bg-slate-800/70 border border-[#D9D3E8] dark:border-slate-700"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <input
@@ -446,9 +447,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             updated[idx] = { ...cat, color: e.target.value };
                             setMetaForm({ ...metaForm, categories: updated });
                           }}
-                          className="w-6 h-6 rounded border border-slate-300 bg-transparent cursor-pointer shrink-0"
+                          className="w-6 h-6 rounded border border-[#DDD6EE] bg-transparent cursor-pointer shrink-0"
                         />
-                        <span className="font-bold text-[#1E293B] dark:text-slate-100 truncate">
+                        <span className="font-bold text-[#1F1840] dark:text-slate-100 truncate">
                           {cat.name}
                         </span>
                       </div>
@@ -463,18 +464,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder="إضافة فئة جديدة..."
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
-                    className="flex-1 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-3 py-2 text-xs font-bold outline-none"
+                    className="flex-1 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-3 py-2 text-xs font-bold outline-none"
                   />
                   <input
                     type="color"
                     value={newCategoryColor}
                     onChange={(e) => setNewCategoryColor(e.target.value)}
-                    className="w-9 h-9 rounded-lg border border-[#D9D3E8] dark:border-slate-600 cursor-pointer"
+                    className="w-9 h-9 rounded-lg border border-[#DDD6EE] dark:border-slate-600 cursor-pointer"
                   />
                   <button
                     type="button"
                     onClick={handleAddCategory}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-[#31037F] hover:bg-[#250261] text-white font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-[#2D0184] hover:bg-[#5B33B8] text-white font-bold cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>إضافة فئة</span>
@@ -485,7 +486,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* Keyword Classification Rules Table */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-[#31037F] dark:text-white text-sm">
+                  <h3 className="font-black text-[#2D0184] dark:text-white text-sm">
                     قواعد التصنيف بالكلمات المفتاحية (مرتبة حسب الأولوية)
                   </h3>
                   {onSaveRouteMeta && (
@@ -501,7 +502,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           setIsApplyingRules(false);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#31037F]/10 text-[#31037F] dark:text-[#A9DDF5] font-bold hover:bg-[#31037F]/15 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2D0184]/10 text-[#2D0184] dark:text-[#E4DCF5] font-bold hover:bg-[#2D0184]/15 cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isApplyingRules ? 'animate-spin' : ''}`} />
                       <span>تطبيق وإعادة تصنيف الكل الآن</span>
@@ -510,18 +511,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 {/* Add Rule Row */}
-                <div className="grid grid-cols-12 gap-2 p-2.5 rounded-xl bg-[#FAF9FD] dark:bg-slate-800/60 border border-[#D9D3E8] dark:border-slate-700">
+                <div className="grid grid-cols-12 gap-2 p-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/60 border border-[#DDD6EE] dark:border-slate-700">
                   <input
                     type="text"
                     placeholder="الكلمة المفتاحية..."
                     value={newRuleKeyword}
                     onChange={(e) => setNewRuleKeyword(e.target.value)}
-                    className="col-span-4 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-2.5 py-1.5 font-bold outline-none"
+                    className="col-span-4 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-2.5 py-1.5 font-bold outline-none"
                   />
                   <select
                     value={newRulePosition}
                     onChange={(e) => setNewRulePosition(e.target.value as RuleMatchPosition)}
-                    className="col-span-3 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-2 py-1.5 font-bold outline-none"
+                    className="col-span-3 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-2 py-1.5 font-bold outline-none"
                   >
                     <option value="startsWith">يبدأ بـ</option>
                     <option value="contains">يحتوي</option>
@@ -530,7 +531,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <select
                     value={newRuleCategory}
                     onChange={(e) => setNewRuleCategory(e.target.value)}
-                    className="col-span-3 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-2 py-1.5 font-bold outline-none"
+                    className="col-span-3 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-2 py-1.5 font-bold outline-none"
                   >
                     {metaForm.categories.map((c) => (
                       <option key={c.name} value={c.name}>
@@ -545,13 +546,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       max={999}
                       value={newRulePriority}
                       onChange={(e) => setNewRulePriority(parseInt(e.target.value, 10) || 50)}
-                      className="w-14 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded-lg px-2 py-1.5 font-mono font-bold outline-none text-center"
+                      className="w-14 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded-lg px-2 py-1.5 font-mono font-bold outline-none text-center"
                       title="الأولوية (الأصغر أولاً)"
                     />
                     <button
                       type="button"
                       onClick={handleAddRule}
-                      className="flex-1 py-1.5 rounded-lg bg-[#31037F] text-white font-bold cursor-pointer"
+                      className="flex-1 py-1.5 rounded-lg bg-[#2D0184] hover:bg-[#5B33B8] text-white font-bold cursor-pointer"
                     >
                       إضافة
                     </button>
@@ -559,9 +560,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 {/* Rules List */}
-                <div className="border border-[#D9D3E8] dark:border-slate-700 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
+                <div className="border border-[#DDD6EE] dark:border-slate-700 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
                   <table className="w-full text-right border-collapse">
-                    <thead className="sticky top-0 bg-[#FAF9FD] dark:bg-slate-800 border-b border-[#D9D3E8] dark:border-slate-700 text-[#31037F] dark:text-slate-200">
+                    <thead className="sticky top-0 bg-[#F6F3FB] dark:bg-slate-800 border-b border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-slate-200">
                       <tr>
                         <th className="py-2 px-3 font-bold">الأولوية</th>
                         <th className="py-2 px-3 font-bold">الكلمة المفتاحية</th>
@@ -570,9 +571,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <th className="py-2 px-3 font-bold text-center">حذف</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E7E2F2] dark:divide-slate-700/70">
+                    <tbody className="divide-y divide-[#E8E3F3] dark:divide-slate-700/70">
                       {sortedRules.map((rule) => (
-                        <tr key={rule.id} className="hover:bg-[#FAF9FD]/70 dark:hover:bg-slate-800/40">
+                        <tr key={rule.id} className="hover:bg-[#F6F3FB]/70 dark:hover:bg-slate-800/40">
                           <td className="py-2 px-3 w-20">
                             <input
                               type="number"
@@ -588,7 +589,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   ),
                                 });
                               }}
-                              className="w-16 bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded px-2 py-1 font-mono font-bold text-center"
+                              className="w-16 bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded px-2 py-1 font-mono font-bold text-center"
                             />
                           </td>
                           <td className="py-2 px-3">
@@ -603,7 +604,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   ),
                                 });
                               }}
-                              className="w-full bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded px-2 py-1 font-bold"
+                              className="w-full bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded px-2 py-1 font-bold"
                             />
                           </td>
                           <td className="py-2 px-3">
@@ -619,7 +620,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   ),
                                 });
                               }}
-                              className="bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded px-2 py-1 font-semibold"
+                              className="bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded px-2 py-1 font-semibold"
                             >
                               <option value="startsWith">يبدأ بـ</option>
                               <option value="contains">يحتوي</option>
@@ -637,7 +638,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   ),
                                 });
                               }}
-                              className="bg-white dark:bg-slate-900 border border-[#D9D3E8] dark:border-slate-600 rounded px-2 py-1 font-bold text-[#31037F] dark:text-slate-100"
+                              className="bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-600 rounded px-2 py-1 font-bold text-[#2D0184] dark:text-slate-100"
                             >
                               {metaForm.categories.map((c) => (
                                 <option key={c.name} value={c.name}>
@@ -673,28 +674,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {activeSubTab === 'import_logs' && (
             <div className="space-y-3">
-              <h3 className="font-black text-[#31037F] dark:text-white text-sm">
+              <h3 className="font-black text-[#2D0184] dark:text-white text-sm">
                 سجل عمليات استيراد ملفات Excel
               </h3>
               {metaForm.importLogs.length === 0 ? (
-                <div className="p-8 text-center text-[#5B5670] dark:text-slate-400 border border-[#D9D3E8] dark:border-slate-700 rounded-xl">
+                <div className="p-8 text-center text-[#5B5670] dark:text-slate-400 border border-[#DDD6EE] dark:border-slate-700 rounded-xl">
                   لم تُجرَ أي عملية استيراد ملفات مقاطع بعد.
                 </div>
               ) : (
-                <div className="border border-[#D9D3E8] dark:border-slate-700 rounded-xl overflow-hidden">
+                <div className="border border-[#DDD6EE] dark:border-slate-700 rounded-xl overflow-hidden">
                   <table className="w-full text-right border-collapse">
-                    <thead className="bg-[#FAF9FD] dark:bg-slate-800 border-b border-[#D9D3E8] dark:border-slate-700 text-[#31037F] dark:text-slate-200">
+                    <thead className="bg-[#F6F3FB] dark:bg-slate-800 border-b border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-slate-200">
                       <tr>
                         <th className="py-2.5 px-3 font-bold">التاريخ والوقت</th>
                         <th className="py-2.5 px-3 font-bold">اسم الملف</th>
                         <th className="py-2.5 px-3 font-bold text-center">جديد</th>
                         <th className="py-2.5 px-3 font-bold text-center">محدّث</th>
                         <th className="py-2.5 px-3 font-bold text-center">بلا تغيير</th>
+                        <th className="py-2.5 px-3 font-bold text-center">غير موجود</th>
                         <th className="py-2.5 px-3 font-bold text-center">أخطاء</th>
                         <th className="py-2.5 px-3 font-bold">بواسطة</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E7E2F2] dark:divide-slate-700/70">
+                    <tbody className="divide-y divide-[#E8E3F3] dark:divide-slate-700/70">
                       {metaForm.importLogs.map((log) => (
                         <tr key={log.id}>
                           <td className="py-2.5 px-3 font-mono tabular-nums" dir="ltr">
@@ -709,14 +711,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             })}
                           </td>
                           <td className="py-2.5 px-3 font-bold max-w-[200px] truncate">{log.fileName}</td>
-                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#22A06B]">
+                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#1E9E63]">
                             {log.addedCount}
                           </td>
-                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#2E7CF6]">
+                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#2E76C1]">
                             {log.updatedCount}
                           </td>
                           <td className="py-2.5 px-3 text-center font-mono text-[#5B5670] dark:text-slate-300">
                             {log.unchangedCount}
+                          </td>
+                          <td className="py-2.5 px-3 text-center font-mono font-bold text-[#855C00] dark:text-[#E5A100]">
+                            {log.missingSoftDeletedCount ?? 0}
                           </td>
                           <td className="py-2.5 px-3 text-center font-mono text-[#D92D20]">
                             {log.errorCount}
@@ -735,56 +740,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="space-y-5">
               {/* Section 1: Branding */}
               <div className="space-y-3">
-                <h3 className="font-bold text-[#483878] dark:text-slate-100 text-sm flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#31037F] dark:text-[#A9DDF5]" />
+                <h3 className="font-bold text-[#2D0184] dark:text-slate-100 text-sm flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-[#FC6801]" />
                   <span>هوية الشركة ولوحة العمليات</span>
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       اسم المنشأة / الشركة
                     </label>
                     <input
                       type="text"
                       value={form.companyName}
                       onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       عنوان لوحة المراقبة
                     </label>
                     <input
                       type="text"
                       value={form.dashboardTitle}
                       onChange={(e) => setForm({ ...form, dashboardTitle: e.target.value })}
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#A9DDF5]/50 dark:bg-slate-700/70" />
+              <div className="w-full h-px bg-[#E8E3F3] dark:bg-slate-700/70" />
 
               {/* Section 2: Timezone & Operations */}
               <div className="space-y-3">
-                <h3 className="font-bold text-[#483878] dark:text-slate-100 text-sm flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#4A9FD8]" />
+                <h3 className="font-bold text-[#2D0184] dark:text-slate-100 text-sm flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#2E76C1]" />
                   <span>المنطقة الزمنية والتشغيل</span>
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       المنطقة الزمنية المعتمدة
                     </label>
                     <select
                       value={form.timeZone}
                       onChange={(e) => setForm({ ...form, timeZone: e.target.value })}
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none"
                     >
                       <option value="Asia/Riyadh">توقيت مكة والمدينة المنورة (GMT+3)</option>
                       <option value="Asia/Dubai">توقيت الخليج / دبي (GMT+4)</option>
@@ -794,7 +799,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       فترة التنبيه المسبق قبل المغادرة (دقائق)
                     </label>
                     <input
@@ -808,12 +813,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           departureWarningMinutes: parseInt(e.target.value, 10) || 30,
                         })
                       }
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none font-mono"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       مهلة تأكيد الانطلاق قبل التحول لتأخير (دقائق)
                     </label>
                     <input
@@ -830,12 +835,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           ),
                         })
                       }
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none font-mono"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       حد الذروة اليومي للتشغيل اليومي (رحلة / يوم)
                     </label>
                     <input
@@ -849,7 +854,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           peakDayThreshold: Math.max(1, parseInt(e.target.value, 10) || 35),
                         })
                       }
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#31037F] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 outline-none font-mono"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#2D0184] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -860,22 +865,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     id="overnight"
                     checked={form.overnightInference}
                     onChange={(e) => setForm({ ...form, overnightInference: e.target.checked })}
-                    className="rounded accent-[#483878] cursor-pointer"
+                    className="rounded accent-[#2D0184] cursor-pointer"
                   />
                   <label
                     htmlFor="overnight"
-                    className="text-[#444444] dark:text-slate-300 font-semibold cursor-pointer select-none"
+                    className="text-[#5B5670] dark:text-slate-300 font-semibold cursor-pointer select-none"
                   >
                     معالجة الرحلات الليلية تلقائياً (إضافة يوم لتاريخ الوصول إذا كان وقت الوصول أقل من الانطلاق)
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700">
+                <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
                   <label
                     htmlFor="departure-sound-toggle"
-                    className="flex items-center gap-2 text-[#483878] dark:text-slate-100 font-bold cursor-pointer select-none"
+                    className="flex items-center gap-2 text-[#1F1840] dark:text-slate-100 font-bold cursor-pointer select-none"
                   >
-                    <Volume2 className="w-4 h-4 text-[#2E7CF6] shrink-0" />
+                    <Volume2 className="w-4 h-4 text-[#2E76C1] shrink-0" />
                     <span>تشغيل صوت تنبيه خفيف عند حلول وقت انطلاق الرحلة (مغلق افتراضياً)</span>
                   </label>
                   <input
@@ -883,23 +888,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     id="departure-sound-toggle"
                     checked={Boolean(form.departureSoundEnabled)}
                     onChange={(e) => setForm({ ...form, departureSoundEnabled: e.target.checked })}
-                    className="w-4 h-4 rounded accent-[#2E7CF6] cursor-pointer shrink-0"
+                    className="w-4 h-4 rounded accent-[#2D0184] cursor-pointer shrink-0"
                   />
                 </div>
               </div>
 
-              <div className="w-full h-px bg-[#A9DDF5]/50 dark:bg-slate-700/70" />
+              <div className="w-full h-px bg-[#E8E3F3] dark:bg-slate-700/70" />
 
               {/* Section 3: TV Display */}
               <div className="space-y-3">
-                <h3 className="font-bold text-[#483878] dark:text-slate-100 text-sm flex items-center gap-2">
-                  <Tv className="w-4 h-4 text-[#F5B13D]" />
+                <h3 className="font-bold text-[#2D0184] dark:text-slate-100 text-sm flex items-center gap-2">
+                  <Tv className="w-4 h-4 text-[#FC6801]" />
                   <span>إعدادات وضع شاشات العرض TV</span>
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       فترة التدوير التلقائي للشاشات (ثوانٍ)
                     </label>
                     <input
@@ -913,12 +918,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           tvRotationInterval: parseInt(e.target.value, 10) || 20,
                         })
                       }
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 outline-none font-mono"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[#444444] dark:text-slate-300 mb-1 font-semibold">
+                    <label className="block text-[#5B5670] dark:text-slate-300 mb-1 font-semibold">
                       الحد الأقصى للحافلات المعروضة في الصفحة الواحدة
                     </label>
                     <input
@@ -929,7 +934,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onChange={(e) =>
                         setForm({ ...form, activeBusLimit: parseInt(e.target.value, 10) || 8 })
                       }
-                      className="w-full bg-[#F7FBFE] dark:bg-slate-800 text-[#483878] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 outline-none font-mono"
+                      className="w-full bg-[#F6F3FB] dark:bg-slate-800 text-[#1F1840] dark:text-white font-bold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2E76C1] outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -937,19 +942,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {availableTripTypes.length > 0 && (
                 <>
-                  <div className="w-full h-px bg-[#A9DDF5]/50 dark:bg-slate-700/70" />
+                  <div className="w-full h-px bg-[#E8E3F3] dark:bg-slate-700/70" />
                   <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#483878] dark:text-slate-200">
-                      <Flame className="w-3.5 h-3.5 text-[#31037F] dark:text-[#A9DDF5]" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D0184] dark:text-slate-200">
+                      <Flame className="w-3.5 h-3.5 text-[#FC6801]" />
                       <span>ألوان أنواع رحلات التشغيل اليومي</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       {availableTripTypes.map((typeName) => {
-                        const currentColor = effectiveTypeColors[typeName] || '#31037F';
+                        const currentColor = effectiveTypeColors[typeName] || '#2D0184';
                         return (
                           <div
                             key={typeName}
-                            className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700"
+                            className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <input
@@ -964,9 +969,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     },
                                   })
                                 }
-                                className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent cursor-pointer shrink-0"
+                                className="w-7 h-7 rounded-lg border border-[#DDD6EE] dark:border-slate-600 bg-transparent cursor-pointer shrink-0"
                               />
-                              <span className="font-bold text-[#31037F] dark:text-slate-100 truncate">
+                              <span className="font-bold text-[#2D0184] dark:text-slate-100 truncate">
                                 {typeName}
                               </span>
                             </div>
@@ -978,12 +983,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </>
               )}
 
-              <div className="w-full h-px bg-[#A9DDF5]/50 dark:bg-slate-700/70" />
+              <div className="w-full h-px bg-[#E8E3F3] dark:bg-slate-700/70" />
 
               {/* Section 4: Data Management */}
               <div className="space-y-3">
-                <h3 className="font-bold text-[#483878] dark:text-slate-100 text-sm flex items-center gap-2">
-                  <Download className="w-4 h-4 text-[#4A9FD8]" />
+                <h3 className="font-bold text-[#2D0184] dark:text-slate-100 text-sm flex items-center gap-2">
+                  <Download className="w-4 h-4 text-[#2E76C1]" />
                   <span>إدارة وتصدير بيانات التشغيل اليومي</span>
                 </h3>
 
@@ -994,9 +999,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     type="button"
                     onClick={() => exportTripsToCSV(trips)}
                     disabled={trips.length === 0}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800 hover:bg-[#EEF7FC] dark:hover:bg-slate-700 border border-[#A9DDF5] dark:border-slate-700 disabled:opacity-45 text-[#483878] dark:text-slate-100 font-bold transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F3FB] dark:bg-slate-800 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 border border-[#DDD6EE] dark:border-slate-700 disabled:opacity-45 text-[#2D0184] dark:text-slate-100 font-bold transition-colors cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#4A9FD8]" />
+                    <Download className="w-4 h-4 text-[#2E76C1]" />
                     <span>تصدير CSV</span>
                   </button>
 
@@ -1006,7 +1011,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onLoadDemoData();
                       onClose();
                     }}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#31037F]/10 hover:bg-[#31037F]/15 text-[#31037F] dark:text-[#A9DDF5] border border-[#31037F]/30 font-bold transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D0184]/10 hover:bg-[#2D0184]/15 text-[#2D0184] dark:text-[#9B84D6] border border-[#2D0184]/30 font-bold transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>تحميل بيانات تجريبية للتشغيل</span>
@@ -1074,7 +1079,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           setIsRestoringBackup(false);
                         }
                       }}
-                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#483878]/10 text-[#483878] dark:text-[#A9DDF5] border border-[#483878]/30 font-bold cursor-pointer disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D0184]/10 text-[#2D0184] dark:text-[#9B84D6] border border-[#2D0184]/30 font-bold cursor-pointer disabled:opacity-50"
                     >
                       <History className="w-4 h-4" />
                       <span>
@@ -1088,7 +1093,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div
                     className={`p-2.5 rounded-xl border text-xs font-bold ${
                       backupFeedback.type === 'success'
-                        ? 'bg-[#22A06B]/10 border-[#22A06B]/30 text-[#22A06B]'
+                        ? 'bg-[#1E9E63]/10 border-[#1E9E63]/30 text-[#1E9E63]'
                         : 'bg-[#D92D20]/10 border-[#D92D20]/30 text-[#D92D20]'
                     }`}
                   >
@@ -1098,12 +1103,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {/* App Cache Reset */}
-              <div className="pt-2 border-t border-dashed border-[#A9DDF5]/50 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-2 border-t border-dashed border-[#E8E3F3] dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
                 {!confirmResetApp ? (
                   <button
                     type="button"
                     onClick={() => setConfirmResetApp(true)}
-                    className="text-[11px] font-medium text-slate-400 hover:text-[#D92D20] transition-colors cursor-pointer underline decoration-dotted underline-offset-4"
+                    className="text-[11px] font-medium text-[#5B5670] hover:text-[#D92D20] transition-colors cursor-pointer underline decoration-dotted underline-offset-4"
                   >
                     إعادة ضبط التطبيق (مسح الكاش والذاكرة المؤقتة)
                   </button>
@@ -1127,7 +1132,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="button"
                       disabled={isResettingApp}
                       onClick={() => setConfirmResetApp(false)}
-                      className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border font-semibold cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-[#DDD6EE] font-semibold cursor-pointer"
                     >
                       إلغاء
                     </button>
@@ -1139,11 +1144,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-[#D9D3E8] dark:border-slate-700 bg-[#FAF9FD] dark:bg-slate-900/60">
+        <div className="flex items-center justify-between p-4 border-t border-[#E8E3F3] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60">
           <button
             type="button"
             onClick={onResetToDefaults}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#5B5670] dark:text-slate-300 hover:text-[#31037F] dark:hover:text-white cursor-pointer"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>استعادة الافتراضيات</span>
@@ -1153,14 +1158,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-[#5B5670] dark:text-slate-300 hover:text-[#31037F] dark:hover:text-white cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white cursor-pointer"
             >
               إلغاء
             </button>
             <button
               type="button"
               onClick={(e) => void handleSubmit(e)}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#DB6420] hover:bg-[#c1561a] text-white transition-colors shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-[17px] font-bold bg-[#E85D04] hover:bg-[#D45500] text-white transition-colors shadow-sm cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>حفظ الإعدادات</span>

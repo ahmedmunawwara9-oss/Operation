@@ -69,9 +69,9 @@ export const TodayStatusCard: React.FC<{
   const pct = (value: number) => (denominator > 0 ? `${(value / denominator) * 100}%` : '0%');
 
   const rows = [
-    { label: 'على الطريق', count: inProgress, color: '#4A9FD8' },
-    { label: 'قادمة', count: upcoming, color: '#483878' },
-    { label: 'مكتملة', count: completed, color: '#22A06B' },
+    { label: 'على الطريق', count: inProgress, color: '#2E76C1' },
+    { label: 'قادمة', count: upcoming, color: '#5B33B8' },
+    { label: 'مكتملة', count: completed, color: '#1E9E63' },
     ...(delayed > 0 ? [{ label: 'متأخرة', count: delayed, color: '#D92D20' }] : []),
   ];
 
@@ -80,11 +80,11 @@ export const TodayStatusCard: React.FC<{
   return (
     <section className="w-full card-white rounded-2xl p-4 sm:p-5 select-none flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[16px] font-bold text-[#483878] dark:text-slate-100">
+        <h2 className="text-[16px] font-bold text-[#2D0184] dark:text-slate-100">
           حالة اليوم
         </h2>
         <div className="text-left">
-          <span className="font-mono tabular-nums text-[14px] font-bold text-[#483878] dark:text-slate-100">
+          <span className="font-mono tabular-nums text-[14px] font-bold text-[#2D0184] dark:text-slate-100">
             {totalToday} رحلة
           </span>
           {conflictNote && (
@@ -97,7 +97,7 @@ export const TodayStatusCard: React.FC<{
 
       {/* Thin Segmented Status Bar */}
       <div
-        className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex"
+        className="w-full h-2.5 rounded-full bg-[#E4DCF5] dark:bg-slate-700 overflow-hidden flex"
         role="img"
         aria-label={`حالة اليوم: إجمالي ${totalToday}، على الطريق ${inProgress}، قادمة ${upcoming}، مكتملة ${completed}${delayed > 0 ? `، متأخرة ${delayed}` : ''}${conflictNote ? ` (${conflictNote})` : ''}`}
       >
@@ -126,11 +126,11 @@ export const TodayStatusCard: React.FC<{
                 style={{ backgroundColor: row.color }}
                 aria-hidden="true"
               />
-              <span className="font-semibold text-[#444444] dark:text-slate-200">
+              <span className="font-semibold text-[#5B5670] dark:text-slate-200">
                 {row.label}
               </span>
             </div>
-            <span className="font-mono tabular-nums font-bold text-[#483878] dark:text-slate-100">
+            <span className="font-mono tabular-nums font-bold text-[#2D0184] dark:text-slate-100">
               {row.count}
             </span>
           </div>
@@ -162,13 +162,13 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
   const total = trips.length;
 
   const donutData = [
-    { name: 'مكتملة', value: completed, color: '#22A06B' },
-    { name: 'جارية الآن', value: inProgress, color: '#2E7CF6' },
-    { name: 'قادمة', value: upcoming, color: '#4A9FD8' },
+    { name: 'مكتملة', value: completed, color: '#1E9E63' },
+    { name: 'جارية الآن', value: inProgress, color: '#2E76C1' },
+    { name: 'قادمة', value: upcoming, color: '#5B33B8' },
     { name: 'متأخرة', value: delayed, color: '#D92D20' },
   ];
 
-  const emptyDonutPlaceholder = [{ name: 'فارغ', value: 1, color: '#E2E8F0' }];
+  const emptyDonutPlaceholder = [{ name: 'فارغ', value: 1, color: '#E4DCF5' }];
 
   const targetHours = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
   const barData = targetHours.map((hour) => {
@@ -196,11 +196,11 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
     >
       {/* 1. Left Card: حالة الرحلات اليوم (Donut Chart) */}
       <div className="card-white rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div className="flex items-center gap-2 pb-2.5 border-b border-[#A9DDF5]/60 dark:border-slate-700 mb-3">
-          <div className="w-7 h-7 rounded-lg bg-[#483878]/10 dark:bg-[#483878]/40 border border-[#483878]/15 dark:border-[#A9DDF5]/20 flex items-center justify-center text-[#483878] dark:text-[#A9DDF5]">
+        <div className="flex items-center gap-2 pb-2.5 border-b border-[#E8E3F3] dark:border-slate-700 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-[#F4F0FB] dark:bg-[#2D0184]/40 border border-[#DDD6EE] dark:border-[#9B84D6]/20 flex items-center justify-center text-[#2D0184] dark:text-[#9B84D6]">
             <TrendingUp className="w-4 h-4" />
           </div>
-          <h3 className="text-[14px] font-bold text-[#483878] dark:text-slate-100">حالة الرحلات اليوم</h3>
+          <h3 className="text-[14px] font-bold text-[#2D0184] dark:text-slate-100">حالة الرحلات اليوم</h3>
         </div>
 
         <div className="flex items-center justify-between gap-2 h-44">
@@ -228,44 +228,44 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
             </ResponsiveContainer>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black font-mono text-[#483878] dark:text-slate-100 leading-none">
+              <span className="text-2xl font-black font-mono text-[#2D0184] dark:text-slate-100 leading-none">
                 {total}
               </span>
-              <span className="text-[13px] text-[#444444] dark:text-slate-300 font-bold mt-0.5">رحلة</span>
+              <span className="text-[13px] text-[#5B5670] dark:text-slate-300 font-bold mt-0.5">رحلة</span>
             </div>
           </div>
 
           <div className="w-1/2 space-y-2 pr-2 text-[13px]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#22A06B]" />
-                <span className="text-[#444444] dark:text-slate-200 font-semibold">مكتملة</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#1E9E63]" />
+                <span className="text-[#5B5670] dark:text-slate-200 font-semibold">مكتملة</span>
               </div>
-              <span className="font-mono font-bold text-[#483878] dark:text-slate-100">{completed}</span>
+              <span className="font-mono font-bold text-[#2D0184] dark:text-slate-100">{completed}</span>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2E7CF6]" />
-                <span className="text-[#444444] dark:text-slate-200 font-semibold">جارية الآن</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2E76C1]" />
+                <span className="text-[#5B5670] dark:text-slate-200 font-semibold">جارية الآن</span>
               </div>
-              <span className="font-mono font-bold text-[#483878] dark:text-slate-100">{inProgress}</span>
+              <span className="font-mono font-bold text-[#2D0184] dark:text-slate-100">{inProgress}</span>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#4A9FD8]" />
-                <span className="text-[#444444] dark:text-slate-200 font-semibold">قادمة</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#5B33B8]" />
+                <span className="text-[#5B5670] dark:text-slate-200 font-semibold">قادمة</span>
               </div>
-              <span className="font-mono font-bold text-[#483878] dark:text-slate-100">{upcoming}</span>
+              <span className="font-mono font-bold text-[#2D0184] dark:text-slate-100">{upcoming}</span>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D92D20]" />
-                <span className="text-[#444444] dark:text-slate-200 font-semibold">متأخرة</span>
+                <span className="text-[#5B5670] dark:text-slate-200 font-semibold">متأخرة</span>
               </div>
-              <span className="font-mono font-bold text-[#483878] dark:text-slate-100">{delayed}</span>
+              <span className="font-mono font-bold text-[#2D0184] dark:text-slate-100">{delayed}</span>
             </div>
           </div>
         </div>
@@ -273,19 +273,19 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
 
       {/* 2. Center Card: توزيع الرحلات على مدار اليوم (Bar Chart) */}
       <div className="card-white rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div className="flex items-center gap-2 pb-2.5 border-b border-[#A9DDF5]/60 dark:border-slate-700 mb-3">
-          <div className="w-7 h-7 rounded-lg bg-[#483878]/10 dark:bg-[#483878]/40 border border-[#483878]/15 dark:border-[#A9DDF5]/20 flex items-center justify-center text-[#483878] dark:text-[#A9DDF5]">
+        <div className="flex items-center gap-2 pb-2.5 border-b border-[#E8E3F3] dark:border-slate-700 mb-3">
+          <div className="w-7 h-7 rounded-lg bg-[#F4F0FB] dark:bg-[#2D0184]/40 border border-[#DDD6EE] dark:border-[#9B84D6]/20 flex items-center justify-center text-[#2D0184] dark:text-[#9B84D6]">
             <Tv className="w-4 h-4" />
           </div>
-          <h3 className="text-[14px] font-bold text-[#483878] dark:text-slate-100">توزيع الرحلات على مدار اليوم</h3>
+          <h3 className="text-[14px] font-bold text-[#2D0184] dark:text-slate-100">توزيع الرحلات على مدار اليوم</h3>
         </div>
 
         <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={barData} margin={{ top: 10, right: 0, left: -25, bottom: 0 }}>
-              <XAxis dataKey="hour" stroke="#64748B" fontSize={12} tickLine={false} />
+              <XAxis dataKey="hour" stroke="#5B5670" fontSize={12} tickLine={false} />
               <YAxis
-                stroke="#64748B"
+                stroke="#5B5670"
                 fontSize={12}
                 tickLine={false}
                 allowDecimals={false}
@@ -294,15 +294,15 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#131C31',
-                  borderColor: '#4A9FD8',
+                  backgroundColor: '#1F1840',
+                  borderColor: '#9B84D6',
                   borderRadius: '10px',
                   fontSize: '13px',
                   color: '#F8FAFC',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
                 }}
               />
-              <Bar dataKey="رحلات" fill="#4A9FD8" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="رحلات" fill="#2E76C1" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -311,27 +311,27 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
       {/* 3. Right Card: التنبيهات التشغيلية */}
       {!hideAlertsPanel && (
         <div className="card-white rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center gap-2 pb-2.5 border-b border-[#A9DDF5]/60 dark:border-slate-700 mb-3">
-            <div className="w-7 h-7 rounded-lg bg-[#483878]/10 dark:bg-[#483878]/40 border border-[#483878]/15 dark:border-[#A9DDF5]/20 flex items-center justify-center text-[#483878] dark:text-[#A9DDF5]">
+          <div className="flex items-center gap-2 pb-2.5 border-b border-[#E8E3F3] dark:border-slate-700 mb-3">
+            <div className="w-7 h-7 rounded-lg bg-[#F4F0FB] dark:bg-[#2D0184]/40 border border-[#DDD6EE] dark:border-[#9B84D6]/20 flex items-center justify-center text-[#2D0184] dark:text-[#9B84D6]">
               <Bell className="w-4 h-4" />
             </div>
-            <h3 className="text-[14px] font-bold text-[#483878] dark:text-slate-100">التنبيهات التشغيلية</h3>
+            <h3 className="text-[14px] font-bold text-[#2D0184] dark:text-slate-100">التنبيهات التشغيلية</h3>
           </div>
 
           <div className="h-44 flex flex-col justify-center space-y-2 overflow-y-auto pr-1">
             {displayAlerts.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 py-4 text-[#444444] dark:text-slate-300 text-[13px]">
-                <CheckCircle2 className="w-4 h-4 text-[#22A06B]" />
-                <span className="font-bold text-[#483878] dark:text-slate-100">لا توجد تنبيهات تشغيلية حالياً</span>
+              <div className="flex items-center justify-center gap-2 py-4 text-[#5B5670] dark:text-slate-300 text-[13px]">
+                <CheckCircle2 className="w-4 h-4 text-[#1E9E63]" />
+                <span className="font-bold text-[#2D0184] dark:text-slate-100">لا توجد تنبيهات تشغيلية حالياً</span>
               </div>
             ) : (
               displayAlerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 text-[13px]"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 text-[13px]"
                 >
-                  <span className="font-mono text-[#444444] dark:text-slate-300 shrink-0">{alert.timestamp}</span>
-                  <span className="text-[#444444] dark:text-slate-200 font-medium truncate flex-1 text-right">
+                  <span className="font-mono text-[#5B5670] dark:text-slate-300 shrink-0">{alert.timestamp}</span>
+                  <span className="text-[#1F1840] dark:text-slate-200 font-medium truncate flex-1 text-right">
                     {alert.title}
                   </span>
                   {alert.severity === 'critical' ? (
@@ -339,7 +339,7 @@ export const BottomPanels: React.FC<BottomPanelsProps> = ({
                   ) : alert.severity === 'warning' ? (
                     <AlertTriangle className="w-4 h-4 text-[#E5A100] shrink-0" />
                   ) : (
-                    <Info className="w-4 h-4 text-[#2E7CF6] shrink-0" />
+                    <Info className="w-4 h-4 text-[#2E76C1] shrink-0" />
                   )}
                 </div>
               ))

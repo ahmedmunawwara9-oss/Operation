@@ -83,9 +83,9 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
         description: 'رحلات وصلت وأُنهيت بنجاح',
         count: completed,
         percentage: calcPct(completed),
-        color: '#22A06B',
-        lightBgTint: 'bg-[#22A06B]/10 border-[#22A06B]/30',
-        darkBgTint: 'dark:bg-[#22A06B]/15 dark:border-[#22A06B]/40',
+        color: '#1E9E63',
+        lightBgTint: 'bg-[#1E9E63]/10 border-[#1E9E63]/30',
+        darkBgTint: 'dark:bg-[#1E9E63]/15 dark:border-[#1E9E63]/40',
       },
       {
         key: 'on_road',
@@ -93,9 +93,9 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
         description: 'حافلات في حالة تشغيل وحركة نشطة',
         count: onRoad,
         percentage: calcPct(onRoad),
-        color: '#2E7CF6',
-        lightBgTint: 'bg-[#2E7CF6]/10 border-[#2E7CF6]/30',
-        darkBgTint: 'dark:bg-[#2E7CF6]/15 dark:border-[#2E7CF6]/40',
+        color: '#2E76C1',
+        lightBgTint: 'bg-[#2E76C1]/10 border-[#2E76C1]/30',
+        darkBgTint: 'dark:bg-[#2E76C1]/15 dark:border-[#2E76C1]/40',
       },
       {
         key: 'upcoming',
@@ -103,9 +103,9 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
         description: 'رحلات مجدولة بانتظار موعد الانطلاق',
         count: upcoming,
         percentage: calcPct(upcoming),
-        color: '#4A9FD8',
-        lightBgTint: 'bg-[#4A9FD8]/10 border-[#4A9FD8]/30',
-        darkBgTint: 'dark:bg-[#4A9FD8]/15 dark:border-[#4A9FD8]/40',
+        color: '#5B33B8',
+        lightBgTint: 'bg-[#5B33B8]/10 border-[#5B33B8]/30',
+        darkBgTint: 'dark:bg-[#5B33B8]/15 dark:border-[#9B84D6]/40',
       },
     ];
 
@@ -300,22 +300,22 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
   return (
     <div
       ref={containerRef}
-      className="relative bg-[#F7FBFE] dark:bg-slate-800/70 p-4 lg:p-5 rounded-2xl border border-[#A9DDF5] dark:border-slate-700"
+      className="relative bg-[#F6F3FB] dark:bg-slate-800/70 p-4 lg:p-5 rounded-2xl border border-[#DDD6EE] dark:border-slate-700"
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
-          <PieChartIcon className="w-4 h-4 text-[#483878] dark:text-[#A9DDF5] shrink-0" />
-          <h3 className="text-xs sm:text-sm font-bold text-[#483878] dark:text-slate-100">
+          <PieChartIcon className="w-4 h-4 text-[#2D0184] dark:text-[#9B84D6] shrink-0" />
+          <h3 className="text-xs sm:text-sm font-bold text-[#2D0184] dark:text-slate-100">
             توزيع حالات الحافلات (D3 Donut Chart)
           </h3>
         </div>
-        <div className="text-xs text-[#444444] dark:text-slate-300 font-mono tabular-nums flex items-center gap-2">
+        <div className="text-xs text-[#5B5670] dark:text-slate-300 font-mono tabular-nums flex items-center gap-2">
           <span>المصنّفة: {classifiedTotal}</span>
           {otherCount > 0 && (
             <>
-              <span className="text-slate-400">·</span>
-              <span className="text-slate-500 dark:text-slate-400">حالات أخرى: {otherCount}</span>
+              <span className="text-[#9B84D6]">·</span>
+              <span className="text-[#5B5670] dark:text-slate-400">حالات أخرى: {otherCount}</span>
             </>
           )}
         </div>
@@ -324,7 +324,7 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
       {/* Content Layout */}
       {classifiedTotal === 0 ? (
         <div className="py-6 px-3 flex items-center justify-center text-center">
-          <p className="text-sm font-semibold text-[#444444] dark:text-slate-300">
+          <p className="text-sm font-semibold text-[#5B5670] dark:text-slate-300">
             لا توجد بيانات كافية للتحليل حاليًا
           </p>
         </div>
@@ -362,22 +362,22 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
                   >
                     {activeSegment.label}
                   </span>
-                  <span className="text-2xl font-black font-mono tabular-nums text-[#483878] dark:text-slate-100 leading-tight mt-0.5">
+                  <span className="text-2xl font-black font-mono tabular-nums text-[#2D0184] dark:text-slate-100 leading-tight mt-0.5">
                     {activeSegment.count}
                   </span>
-                  <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 font-semibold">
+                  <span className="text-xs font-mono tabular-nums text-[#5B5670] dark:text-slate-300 font-semibold">
                     {activeSegment.percentage}%
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-semibold text-[#5B5670] dark:text-slate-400">
                     إجمالي الحالات
                   </span>
-                  <span className="text-3xl font-black font-mono tabular-nums text-[#483878] dark:text-slate-100 leading-tight mt-0.5">
+                  <span className="text-3xl font-black font-mono tabular-nums text-[#2D0184] dark:text-slate-100 leading-tight mt-0.5">
                     {classifiedTotal}
                   </span>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-medium text-[#5B5670] dark:text-slate-400">
                     رحلة
                   </span>
                 </>
@@ -405,7 +405,7 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
                   className={`w-full text-right p-3 rounded-xl border transition-all duration-150 cursor-pointer bg-white dark:bg-slate-900/75 ${
                     isHighlighted
                       ? `${segment.lightBgTint} ${segment.darkBgTint} shadow-sm`
-                      : 'border-[#A9DDF5]/80 dark:border-slate-700 hover:border-[#4A9FD8]'
+                      : 'border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6]'
                   } ${isDimmed ? 'opacity-65' : 'opacity-100'}`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -415,17 +415,17 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
                         style={{ backgroundColor: segment.color }}
                       />
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-bold text-[#483878] dark:text-slate-100">
+                        <div className="text-xs sm:text-sm font-bold text-[#2D0184] dark:text-slate-100">
                           {segment.label}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-[11px] text-[#5B5670] dark:text-slate-400 truncate">
                           {segment.description}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-baseline gap-2 shrink-0 font-mono tabular-nums">
-                      <span className="text-base font-black text-[#483878] dark:text-slate-100">
+                      <span className="text-base font-black text-[#2D0184] dark:text-slate-100">
                         {segment.count}
                       </span>
                       <span
@@ -438,7 +438,7 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
                   </div>
 
                   {/* Proportional Bar */}
-                  <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-700/80 overflow-hidden">
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-[#E4DCF5] dark:bg-slate-700/80 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -459,7 +459,7 @@ export const BusStatusDonutChart: React.FC<BusStatusDonutChartProps> = ({ trips 
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full px-3 py-2 rounded-xl bg-[#131C31] text-slate-100 border border-[#4A9FD8]/60 shadow-lg text-xs whitespace-nowrap"
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full px-3 py-2 rounded-xl bg-[#1F1840] text-slate-100 border border-[#9B84D6]/60 shadow-lg text-xs whitespace-nowrap"
           style={{ left: tooltip.x, top: tooltip.y }}
         >
           <div className="flex items-center gap-2 font-bold">

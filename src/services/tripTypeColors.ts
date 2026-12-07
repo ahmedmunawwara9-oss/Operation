@@ -1,25 +1,27 @@
+import { THEME_TOKENS } from '../config/themeTokens';
+
 export const TRIP_TYPE_PALETTE: string[] = [
-  '#31037F', // Brand Purple
-  '#2E7CF6', // Ocean Blue
-  '#22A06B', // Emerald Green
-  '#7C3AED', // Vivid Violet
-  '#0891B2', // Cyan Teal
-  '#0D9488', // Deep Teal
-  '#4F46E5', // Indigo
-  '#D97706', // Amber
-  '#BE185D', // Berry Rose
-  '#475569', // Cool Slate
-  '#15803D', // Forest Green
-  '#1D4ED8', // Royal Blue
+  THEME_TOKENS.categories['مزارات مكة'],
+  THEME_TOKENS.categories['مزارات المدينة'],
+  THEME_TOKENS.categories['مغادرة مطار'],
+  THEME_TOKENS.categories['استقبال مطار'],
+  THEME_TOKENS.categories['تنقل بين المدينتين'],
+  THEME_TOKENS.categories['التنعيم'],
+  THEME_TOKENS.categories['الجعرانة'],
+  THEME_TOKENS.categories['الحديبية'],
+  THEME_TOKENS.categories['بدر'],
+  THEME_TOKENS.categories['سوريا'],
+  THEME_TOKENS.categories['الطائف'],
+  THEME_TOKENS.categories['قطار'],
 ];
 
 const KNOWN_TYPE_DEFAULTS: Record<string, string> = {
-  'مزارات المدينة': '#31037F',
-  'مزارات مكة': '#2E7CF6',
-  'مغادرات سوريا': '#22A06B',
-  'استقبال': '#0891B2',
-  'مغادرة': '#7C3AED',
-  'نقل ترددي': '#4F46E5',
+  'مزارات المدينة': THEME_TOKENS.categories['مزارات المدينة'],
+  'مزارات مكة': THEME_TOKENS.categories['مزارات مكة'],
+  'مغادرات سوريا': THEME_TOKENS.categories['سوريا'],
+  'استقبال': THEME_TOKENS.categories['استقبال مطار'],
+  'مغادرة': THEME_TOKENS.categories['مغادرة مطار'],
+  'نقل ترددي': THEME_TOKENS.categories['تنقل بين المدينتين'],
 };
 
 export const UNSPECIFIED_TRIP_TYPE = 'غير مصنف';

@@ -1567,6 +1567,20 @@ function sanitizeRouteStatus(raw: unknown): SegmentStatus {
   return 'جديد';
 }
 
+function sanitizeRouteExtraMap(raw: unknown): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const result: Record<string, string> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 40) break;
+    const key = String(k || '').trim().slice(0, 80);
+    if (!key) continue;
+    result[key] = v === undefined || v === null ? '' : String(v).slice(0, 500);
+    count++;
+  }
+  return count > 0 ? result : undefined;
+}
+
 function serializeRouteSegmentForCloud(seg: RouteSegment, uid: string): Record<string, unknown> {
   const routeCode = String(seg.routeCode || '').trim().slice(0, 128);
   const segmentId =
@@ -1574,7 +1588,10 @@ function serializeRouteSegmentForCloud(seg: RouteSegment, uid: string): Record<s
       ? seg.segmentId
       : normalizeRouteSegmentId(routeCode);
 
-  return {
+  const safeExtra = sanitizeRouteExtraMap(seg.extra);
+  const isSoftDeleted = seg.deleted === true || seg.missingFromLatestImport === true;
+
+  const payload: Record<string, unknown> = {
     segmentId,
     routeCode,
     rawTitle: String(seg.rawTitle || '').slice(0, 300),
@@ -1591,9 +1608,25 @@ function serializeRouteSegmentForCloud(seg: RouteSegment, uid: string): Record<s
     routeStartTime: String(seg.routeStartTime || '').slice(0, 16),
     busNumber: String(seg.busNumber || '').slice(0, 64),
     status: sanitizeRouteStatus(seg.status),
+    deleted: isSoftDeleted,
+    missingFromLatestImport: seg.missingFromLatestImport === true,
     updatedBy: uid.slice(0, 128),
     updatedAt: serverTimestamp(),
   };
+
+  if (safeExtra) {
+    payload.extra = safeExtra;
+  }
+
+  if (isSoftDeleted) {
+    payload.deletedAt =
+      typeof seg.deletedAt === 'number' && Number.isFinite(seg.deletedAt) && seg.deletedAt >= 0
+        ? Math.round(seg.deletedAt)
+        : Date.now();
+    payload.deletionReason = String(seg.deletionReason || 'غير موجود في آخر ملف').slice(0, 64);
+  }
+
+  return payload;
 }
 
 /**
@@ -1629,6 +1662,9 @@ export async function fetchRouteSegmentsFromCloud(): Promise<RouteSegment[]> {
     return snap.docs.map((docSnap) => {
       const d = docSnap.data();
       const updatedMs = parseFirestoreTimestampMs(d.updatedAt);
+      const extra = sanitizeRouteExtraMap(d.extra);
+      const deleted = d.deleted === true;
+      const missingFromLatestImport = d.missingFromLatestImport === true;
       return {
         segmentId: String(d.segmentId || docSnap.id),
         routeCode: String(d.routeCode || docSnap.id),
@@ -1646,6 +1682,13 @@ export async function fetchRouteSegmentsFromCloud(): Promise<RouteSegment[]> {
         routeStartTime: String(d.routeStartTime || ''),
         busNumber: String(d.busNumber || ''),
         status: sanitizeRouteStatus(d.status),
+        ...(extra ? { extra } : {}),
+        ...(deleted ? { deleted: true } : {}),
+        ...(typeof d.deletedAt === 'number' ? { deletedAt: d.deletedAt } : {}),
+        ...(missingFromLatestImport ? { missingFromLatestImport: true } : {}),
+        ...(typeof d.deletionReason === 'string' && d.deletionReason
+          ? { deletionReason: d.deletionReason }
+          : {}),
         updatedAt: updatedMs || Date.now(),
         updatedBy: String(d.updatedBy || ''),
       };
@@ -1717,7 +1760,7 @@ export async function saveRouteMetaToCloud(meta: RouteMetaState): Promise<void> 
 
   const safeCategories = (meta.categories || DEFAULT_CATEGORIES).slice(0, 80).map((c) => ({
     name: String(c.name || '').trim().slice(0, 80),
-    color: String(c.color || '#31037F').trim().slice(0, 24),
+    color: String(c.color || '#2D0184').trim().slice(0, 24),
   }));
 
   const safeRules = (meta.classificationRules || DEFAULT_CLASSIFICATION_RULES).slice(0, 300).map((r) => ({
@@ -1737,6 +1780,9 @@ export async function saveRouteMetaToCloud(meta: RouteMetaState): Promise<void> 
     unchangedCount: Math.max(0, Math.round(log.unchangedCount || 0)),
     errorCount: Math.max(0, Math.round(log.errorCount || 0)),
     noDateCount: Math.max(0, Math.round(log.noDateCount || 0)),
+    ...(typeof log.missingSoftDeletedCount === 'number'
+      ? { missingSoftDeletedCount: Math.max(0, Math.round(log.missingSoftDeletedCount)) }
+      : {}),
     importedBy: String(log.importedBy || '').slice(0, 128),
   }));
 

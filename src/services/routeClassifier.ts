@@ -1,12 +1,49 @@
 import { CategoryConfig, ClassificationRule, RouteMetaState, RouteSegment } from '../types';
 import { STATISTICS_CONFIG } from '../config/statisticsConfig';
+import { THEME_TOKENS } from '../config/themeTokens';
 
 const LEGACY_UMRAH_CATEGORY = 'مواقيت وعمرة';
 
+const BRAND_CATEGORY_COLORS: Record<string, string> = {
+  'مزارات مكة': THEME_TOKENS.categories['مزارات مكة'],
+  'مزارات المدينة': THEME_TOKENS.categories['مزارات المدينة'],
+  'مغادرة مطار': THEME_TOKENS.categories['مغادرة مطار'],
+  'استقبال مطار': THEME_TOKENS.categories['استقبال مطار'],
+  'تنقل بين المدينتين': THEME_TOKENS.categories['تنقل بين المدينتين'],
+  'التنعيم': THEME_TOKENS.categories['التنعيم'],
+  'الجعرانة': THEME_TOKENS.categories['الجعرانة'],
+  'الحديبية': THEME_TOKENS.categories['الحديبية'],
+  'بدر': THEME_TOKENS.categories['بدر'],
+  'الطائف': THEME_TOKENS.categories['الطائف'],
+  'قطار': THEME_TOKENS.categories['قطار'],
+  'سوريا (مغادرة)': THEME_TOKENS.categories['سوريا (مغادرة)'],
+  'سوريا (قدوم)': THEME_TOKENS.categories['سوريا (قدوم)'],
+  'سوريا': THEME_TOKENS.categories['سوريا'],
+  'أخرى': THEME_TOKENS.categories['أخرى'],
+};
+
+const LEGACY_DEFAULT_HEXES = new Set([
+  '#31037F',
+  '#2E7CF6',
+  '#0891B2',
+  '#0D9488',
+  '#7C3AED',
+  '#4F46E5',
+  '#D97706',
+  '#DC2626',
+  '#65A30D',
+  '#22A06B',
+  '#15803D',
+  '#BE185D',
+  '#0284C7',
+  '#6366F1',
+  '#64748B',
+]);
+
 const SPLIT_UMRAH_CATEGORIES: CategoryConfig[] = [
-  { name: 'التنعيم', color: '#D97706' },
-  { name: 'الجعرانة', color: '#DC2626' },
-  { name: 'الحديبية', color: '#65A30D' },
+  { name: 'التنعيم', color: THEME_TOKENS.categories['التنعيم'] },
+  { name: 'الجعرانة', color: THEME_TOKENS.categories['الجعرانة'] },
+  { name: 'الحديبية', color: THEME_TOKENS.categories['الحديبية'] },
 ];
 
 const SPLIT_UMRAH_RULES: ClassificationRule[] = [
@@ -20,20 +57,20 @@ const SPLIT_UMRAH_RULES: ClassificationRule[] = [
 ];
 
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
-  { name: 'مزارات مكة', color: '#31037F' },
-  { name: 'مزارات المدينة', color: '#2E7CF6' },
-  { name: 'مغادرة مطار', color: '#0891B2' },
-  { name: 'استقبال مطار', color: '#0D9488' },
-  { name: 'تنقل بين المدينتين', color: '#7C3AED' },
-  { name: 'التنعيم', color: '#D97706' },
-  { name: 'الجعرانة', color: '#DC2626' },
-  { name: 'الحديبية', color: '#65A30D' },
-  { name: 'بدر', color: '#22A06B' },
-  { name: 'الطائف', color: '#15803D' },
-  { name: 'قطار', color: '#BE185D' },
-  { name: 'سوريا (مغادرة)', color: '#0284C7' },
-  { name: 'سوريا (قدوم)', color: '#6366F1' },
-  { name: 'أخرى', color: '#64748B' },
+  { name: 'مزارات مكة', color: THEME_TOKENS.categories['مزارات مكة'] },
+  { name: 'مزارات المدينة', color: THEME_TOKENS.categories['مزارات المدينة'] },
+  { name: 'مغادرة مطار', color: THEME_TOKENS.categories['مغادرة مطار'] },
+  { name: 'استقبال مطار', color: THEME_TOKENS.categories['استقبال مطار'] },
+  { name: 'تنقل بين المدينتين', color: THEME_TOKENS.categories['تنقل بين المدينتين'] },
+  { name: 'التنعيم', color: THEME_TOKENS.categories['التنعيم'] },
+  { name: 'الجعرانة', color: THEME_TOKENS.categories['الجعرانة'] },
+  { name: 'الحديبية', color: THEME_TOKENS.categories['الحديبية'] },
+  { name: 'بدر', color: THEME_TOKENS.categories['بدر'] },
+  { name: 'الطائف', color: THEME_TOKENS.categories['الطائف'] },
+  { name: 'قطار', color: THEME_TOKENS.categories['قطار'] },
+  { name: 'سوريا (مغادرة)', color: THEME_TOKENS.categories['سوريا (مغادرة)'] },
+  { name: 'سوريا (قدوم)', color: THEME_TOKENS.categories['سوريا (قدوم)'] },
+  { name: 'أخرى', color: THEME_TOKENS.categories['أخرى'] },
 ];
 
 export const DEFAULT_CLASSIFICATION_RULES: ClassificationRule[] = [
@@ -159,11 +196,17 @@ export function migrateRouteMetaToSplitUmrah(meta: RouteMetaState): {
     meta.categories.some((c) => c.name === sc.name)
   );
 
-  if (!hasLegacyCategory && !hasLegacyRules && hasAnySplitCategory) {
+  const hasAnyLegacyDefaultColor = meta.categories.some((c) => {
+    const targetColor = BRAND_CATEGORY_COLORS[c.name];
+    return Boolean(targetColor && LEGACY_DEFAULT_HEXES.has(c.color.toUpperCase()) && c.color.toUpperCase() !== targetColor.toUpperCase());
+  });
+
+  if (!hasLegacyCategory && !hasLegacyRules && hasAnySplitCategory && !hasAnyLegacyDefaultColor) {
     return { meta, migrated: false };
   }
 
-  // 1. Update categories: remove legacy "مواقيت وعمرة" and ensure the 3 split categories exist
+  // 1. Update categories: remove legacy "مواقيت وعمرة", ensure the 3 split categories exist,
+  //    and upgrade any legacy default palette hexes to the logo-derived palette (preserving user-customized colors).
   const nextCategories: CategoryConfig[] = [];
   let insertedSplit = false;
   for (const cat of meta.categories) {
@@ -178,7 +221,13 @@ export function migrateRouteMetaToSplitUmrah(meta: RouteMetaState): {
       }
       continue;
     }
-    nextCategories.push({ ...cat });
+    const targetColor = BRAND_CATEGORY_COLORS[cat.name];
+    const shouldUpgradeColor =
+      Boolean(targetColor) && LEGACY_DEFAULT_HEXES.has((cat.color || '').toUpperCase());
+    nextCategories.push({
+      ...cat,
+      color: shouldUpgradeColor ? targetColor : cat.color,
+    });
   }
   for (const sc of SPLIT_UMRAH_CATEGORIES) {
     if (!nextCategories.some((c) => c.name === sc.name)) {
@@ -245,24 +294,26 @@ export function buildCategoryColorMap(
     configuredMap.set(c.name, c.color);
   }
   const fallbackColors = [
-    '#31037F',
-    '#2E7CF6',
-    '#22A06B',
-    '#7C3AED',
-    '#0891B2',
-    '#0D9488',
-    '#D97706',
-    '#DC2626',
-    '#65A30D',
-    '#15803D',
-    '#BE185D',
-    '#0284C7',
-    '#6366F1',
-    '#64748B',
+    THEME_TOKENS.categories['مزارات مكة'],
+    THEME_TOKENS.categories['مزارات المدينة'],
+    THEME_TOKENS.categories['مغادرة مطار'],
+    THEME_TOKENS.categories['استقبال مطار'],
+    THEME_TOKENS.categories['تنقل بين المدينتين'],
+    THEME_TOKENS.categories['التنعيم'],
+    THEME_TOKENS.categories['الجعرانة'],
+    THEME_TOKENS.categories['الحديبية'],
+    THEME_TOKENS.categories['بدر'],
+    THEME_TOKENS.categories['سوريا'],
+    THEME_TOKENS.categories['الطائف'],
+    THEME_TOKENS.categories['قطار'],
+    THEME_TOKENS.categories['أخرى'],
   ];
 
   categoryNames.forEach((name, idx) => {
-    map[name] = configuredMap.get(name) || fallbackColors[idx % fallbackColors.length];
+    map[name] =
+      configuredMap.get(name) ||
+      BRAND_CATEGORY_COLORS[name] ||
+      fallbackColors[idx % fallbackColors.length];
   });
   return map;
 }

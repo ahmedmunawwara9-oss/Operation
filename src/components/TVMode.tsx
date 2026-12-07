@@ -114,50 +114,50 @@ export const TVMode: React.FC<TVModeProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F7FBFE] dark:bg-[#0B1120] text-[#444444] dark:text-slate-200 flex flex-col overflow-hidden select-none">
+    <div className="fixed inset-0 z-50 bg-[#F6F3FB] dark:bg-[#0B1120] text-[#5B5670] dark:text-slate-200 flex flex-col overflow-hidden select-none">
       {/* TV Header */}
-      <div className="w-full bg-white dark:bg-[#131C31] border-b border-[#A9DDF5] dark:border-slate-700 px-8 py-3.5 flex items-center justify-between shadow-sm shrink-0 relative">
+      <div className="w-full bg-white dark:bg-[#131C31] border-b border-[#DDD6EE] dark:border-slate-700 px-8 py-3.5 flex items-center justify-between shadow-sm shrink-0 relative">
         <div className="absolute top-0 left-0 right-0 h-1 gradient-brand-ribbon" />
         {/* Brand */}
         <div className="flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-[#483878] p-0.5 shadow-sm flex items-center justify-center shrink-0">
+          <div className="w-13 h-13 rounded-2xl bg-[#2D0184] p-0.5 shadow-sm flex items-center justify-center shrink-0">
             <div className="w-full h-full bg-white dark:bg-[#131C31] rounded-[14px] flex items-center justify-center">
-              <Bus className="w-7 h-7 text-[#483878] dark:text-[#A9DDF5]" />
+              <Bus className="w-7 h-7 text-[#2D0184] dark:text-[#9B84D6]" />
             </div>
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-black text-[#483878] dark:text-white">
+              <h1 className="text-2xl font-black text-[#2D0184] dark:text-white">
                 {settings.companyName || 'درة المنورة للنقليات'}
               </h1>
-              <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-[#A9DDF5]/35 dark:bg-slate-800 text-[#483878] dark:text-[#A9DDF5] border border-[#4A9FD8]/50 dark:border-slate-600">
+              <span className="px-3 py-0.5 rounded-full text-xs font-bold bg-[#F4F0FB] dark:bg-slate-800 text-[#2D0184] dark:text-[#9B84D6] border border-[#DDD6EE] dark:border-slate-600">
                 وضع البث المباشر TV
               </span>
             </div>
-            <p className="text-xs text-[#444444] dark:text-slate-300 mt-0.5 font-semibold">
-              شاشة العرض: <strong className="text-[#E8742A]">{currentScreen.label}</strong>
+            <p className="text-xs text-[#5B5670] dark:text-slate-300 mt-0.5 font-semibold">
+              شاشة العرض: <strong className="text-[#FC6801]">{currentScreen.label}</strong>
             </p>
           </div>
         </div>
 
         {/* Live Clock */}
-        <div className="flex items-center gap-4 bg-[#F7FBFE] dark:bg-slate-800/80 px-6 py-2 rounded-2xl border border-[#A9DDF5] dark:border-slate-700">
-          <div className="flex items-center gap-2 text-sm text-[#444444] dark:text-slate-300">
-            <Calendar className="w-4 h-4 text-[#4A9FD8]" />
-            <span className="font-semibold text-[#483878] dark:text-slate-100">{dateStr}</span>
+        <div className="flex items-center gap-4 bg-[#F6F3FB] dark:bg-slate-800/80 px-6 py-2 rounded-2xl border border-[#DDD6EE] dark:border-slate-700">
+          <div className="flex items-center gap-2 text-sm text-[#5B5670] dark:text-slate-300">
+            <Calendar className="w-4 h-4 text-[#2E76C1]" />
+            <span className="font-semibold text-[#2D0184] dark:text-slate-100">{dateStr}</span>
           </div>
-          <div className="w-px h-6 bg-[#A9DDF5] dark:bg-slate-700" />
-          <div className="flex items-baseline font-mono text-2xl font-black text-[#483878] dark:text-white tracking-tight">
+          <div className="w-px h-6 bg-[#E8E3F3] dark:bg-slate-700" />
+          <div className="flex items-baseline font-mono text-2xl font-black text-[#2D0184] dark:text-white tracking-tight">
             <span>{timeStr}</span>
-            <span className="text-[#E8742A] text-sm font-bold mx-1">:{secondsStr}</span>
-            <span className="text-xs text-[#444444] dark:text-slate-300 font-sans mr-1">{periodStr}</span>
+            <span className="text-[#FC6801] text-sm font-bold mx-1">:{secondsStr}</span>
+            <span className="text-xs text-[#5B5670] dark:text-slate-300 font-sans mr-1">{periodStr}</span>
           </div>
         </div>
 
         {/* Screen Controls */}
         <div className="flex items-center gap-3">
           {/* Screens Tabs */}
-          <div className="flex items-center gap-1 bg-[#EEF7FC] dark:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 p-1 rounded-xl text-xs font-bold">
+          <div className="flex items-center gap-1 bg-[#F4F0FB] dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 p-1 rounded-xl text-xs font-bold">
             {SCREENS.map((s, idx) => {
               const Icon = s.icon;
               const isActive = idx === activeScreenIndex;
@@ -170,8 +170,8 @@ export const TVMode: React.FC<TVModeProps> = ({
                   }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#E8742A] text-white shadow-sm'
-                      : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                      ? 'bg-[#2D0184] text-white shadow-sm'
+                      : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -186,8 +186,8 @@ export const TVMode: React.FC<TVModeProps> = ({
             onClick={() => setIsPaused(!isPaused)}
             className={`p-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
               isPaused
-                ? 'bg-[#E8742A] text-white border-[#E8742A]'
-                : 'bg-white dark:bg-slate-800 text-[#483878] dark:text-slate-100 border-[#A9DDF5] dark:border-slate-700 hover:bg-[#EEF7FC] dark:hover:bg-slate-700 shadow-sm'
+                ? 'bg-[#2D0184] text-white border-[#2D0184]'
+                : 'bg-white dark:bg-slate-800 text-[#2D0184] dark:text-slate-100 border-[#DDD6EE] dark:border-slate-700 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 shadow-sm'
             }`}
             title={isPaused ? 'استئناف التدوير' : 'إيقاف مؤقت'}
           >
@@ -198,13 +198,13 @@ export const TVMode: React.FC<TVModeProps> = ({
           <div className="flex items-center gap-1">
             <button
               onClick={handlePrevScreen}
-              className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-700 shadow-sm cursor-pointer"
+              className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 shadow-sm cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
             <button
               onClick={handleNextScreen}
-              className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 text-[#483878] dark:text-slate-100 hover:bg-[#EEF7FC] dark:hover:bg-slate-700 shadow-sm cursor-pointer"
+              className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 text-[#2D0184] dark:text-slate-100 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 shadow-sm cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -213,7 +213,7 @@ export const TVMode: React.FC<TVModeProps> = ({
           {/* Exit TV Mode */}
           <button
             onClick={onExitTVMode}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#483878] text-white hover:bg-[#3a2c63] transition-colors shadow-sm cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#2D0184] text-white hover:bg-[#5B33B8] transition-colors shadow-sm cursor-pointer"
           >
             <X className="w-4 h-4" />
             <span>خروج من TV</span>
@@ -223,7 +223,7 @@ export const TVMode: React.FC<TVModeProps> = ({
 
       {/* Rotation Progress Bar */}
       {!isPaused && (
-        <div className="w-full h-1 bg-[#EEF7FC] dark:bg-slate-800">
+        <div className="w-full h-1 bg-[#E4DCF5] dark:bg-slate-800">
           <div
             className="h-full gradient-brand-ribbon transition-all duration-200 ease-linear"
             style={{ width: `${timerProgress}%` }}
@@ -320,14 +320,14 @@ export const TVMode: React.FC<TVModeProps> = ({
       </div>
 
       {/* TV Screen Footer */}
-      <div className="bg-white dark:bg-[#131C31] border-t border-[#A9DDF5] dark:border-slate-700 px-8 py-2.5 flex items-center justify-between text-xs text-[#444444] dark:text-slate-300 shrink-0">
+      <div className="bg-white dark:bg-[#131C31] border-t border-[#DDD6EE] dark:border-slate-700 px-8 py-2.5 flex items-center justify-between text-xs text-[#5B5670] dark:text-slate-300 shrink-0">
         <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#22A06B] animate-ping" />
-          <span className="font-semibold text-[#483878] dark:text-slate-100">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#1E9E63] animate-ping" />
+          <span className="font-semibold text-[#2D0184] dark:text-slate-100">
             درة المنورة للنقليات · بث مباشر ومحدث لحظياً · التدوير كل {rotationSec} ثانية
           </span>
         </div>
-        <div className="flex items-center gap-4 text-[#444444] dark:text-slate-300">
+        <div className="flex items-center gap-4 text-[#5B5670] dark:text-slate-300">
           <span>حركة الحافلات تقديرية استناداً إلى الجدول الزمني المنقضي</span>
           <span>© درة المنورة للنقليات</span>
         </div>

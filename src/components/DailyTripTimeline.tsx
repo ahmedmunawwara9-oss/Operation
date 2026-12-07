@@ -247,22 +247,22 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
   const hours = Array.from({ length: 25 }, (_, i) => i);
 
   return (
-    <div className="w-full bg-white/95 dark:bg-[#131C31]/95 rounded-2xl border border-[#A9DDF5] dark:border-slate-700 p-5 lg:p-6 shadow-sm">
+    <div className="w-full bg-white/95 dark:bg-[#131C31]/95 rounded-2xl border border-[#DDD6EE] dark:border-slate-700 p-5 lg:p-6 shadow-sm">
       {/* Timeline Header & Sub-tabs */}
-      <div className="flex flex-col gap-3.5 pb-4 border-b border-[#A9DDF5]/60 dark:border-slate-700">
+      <div className="flex flex-col gap-3.5 pb-4 border-b border-[#E8E3F3] dark:border-slate-700">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#483878] flex items-center justify-center text-white shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[#2D0184] flex items-center justify-center text-white shadow-sm">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base lg:text-lg font-black text-[#483878] dark:text-slate-100 tracking-tight flex items-center gap-2">
+              <h2 className="text-base lg:text-lg font-black text-[#2D0184] dark:text-slate-100 tracking-tight flex items-center gap-2">
                 <span>جدول الرحلات والخط الزمني</span>
-                <span className="text-xs font-mono font-bold bg-[#F7FBFE] dark:bg-slate-800 text-[#4A9FD8] dark:text-[#A9DDF5] px-2.5 py-0.5 rounded-full border border-[#A9DDF5] dark:border-slate-700">
+                <span className="text-xs font-mono font-bold bg-[#F6F3FB] dark:bg-slate-800 text-[#2E76C1] dark:text-[#9B84D6] px-2.5 py-0.5 rounded-full border border-[#DDD6EE] dark:border-slate-700">
                   12:00 ص – 00:00 ليلاً
                 </span>
               </h2>
-              <p className="text-xs text-[#444444] dark:text-slate-300 mt-0.5">
+              <p className="text-xs text-[#5B5670] dark:text-slate-300 mt-0.5">
                 اليوم التشغيلي يبدأ 12:00 ص (00:00) وينتهي 00:00 ليلاً · تُنقل الرحلات المنتهية تلقائياً إلى الأرشيف
               </p>
             </div>
@@ -271,14 +271,14 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
           {/* Sub-tabs (المخطط الزمني / الأرشيف) + Save to Archive Button */}
           {enableArchive && (
             <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-end">
-              <div className="flex items-center gap-1 bg-[#F7FBFE] dark:bg-slate-800 p-1 rounded-xl border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold">
+              <div className="flex items-center gap-1 bg-[#F6F3FB] dark:bg-slate-800 p-1 rounded-xl border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold">
                 <button
                   type="button"
                   onClick={() => setSubTab('timeline')}
                   className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                     subTab === 'timeline'
-                      ? 'bg-[#E8742A] text-white shadow-sm font-black'
-                      : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                      ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                      : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                   }`}
                 >
                   <Calendar className="w-3.5 h-3.5" />
@@ -289,8 +289,8 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   onClick={() => setSubTab('archive')}
                   className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                     subTab === 'archive'
-                      ? 'bg-[#483878] text-white shadow-sm font-black'
-                      : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                      ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                      : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                   }`}
                 >
                   <Archive className="w-3.5 h-3.5" />
@@ -299,7 +299,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                     className={`px-1.5 py-0.5 rounded-md font-mono text-xs font-black ${
                       subTab === 'archive'
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#A9DDF5]/35 dark:bg-slate-700 text-[#483878] dark:text-[#A9DDF5]'
+                        : 'bg-[#F4F0FB] dark:bg-slate-700 text-[#2D0184] dark:text-[#9B84D6]'
                     }`}
                   >
                     {archives.length}
@@ -312,7 +312,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   <button
                     type="button"
                     onClick={openSaveArchiveForm}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E8742A] hover:bg-[#d5651e] text-white text-xs font-black shadow-sm transition-all cursor-pointer active:scale-95"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E85D04] hover:bg-[#D45500] text-white text-[17px] font-bold shadow-sm transition-all cursor-pointer active:scale-95"
                   >
                     <BookmarkPlus className="w-4 h-4" />
                     <span>حفظ في الأرشيف</span>
@@ -349,17 +349,17 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
         {enableArchive && isSaveFormOpen && (
           <form
             onSubmit={handleSaveToArchive}
-            className="p-4 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/80 border border-[#4A9FD8] shadow-sm space-y-3"
+            className="p-4 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/80 border border-[#9B84D6] shadow-sm space-y-3"
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#483878] dark:text-slate-100">
-                <BookmarkPlus className="w-4 h-4 text-[#E8742A]" />
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#2D0184] dark:text-slate-100">
+                <BookmarkPlus className="w-4 h-4 text-[#FC6801]" />
                 <span>حفظ جدول الرحلات الحالي ({trips.length} رحلة) في الأرشيف</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsSaveFormOpen(false)}
-                className="p-1 rounded-lg text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white cursor-pointer"
+                className="p-1 rounded-lg text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -367,7 +367,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#483878] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-bold text-[#2D0184] dark:text-slate-200 mb-1">
                   اسم / عنوان الجدول *
                 </label>
                 <input
@@ -377,12 +377,12 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   value={archiveTitle}
                   onChange={(e) => setArchiveTitle(e.target.value)}
                   placeholder="مثال: جدول تشغيل الفترة المسائية"
-                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#444444] dark:text-slate-100 font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#1F1840] dark:text-slate-100 font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#483878] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-bold text-[#2D0184] dark:text-slate-200 mb-1">
                   تاريخ التشغيل *
                 </label>
                 <input
@@ -390,12 +390,12 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   required
                   value={archiveDate}
                   onChange={(e) => setArchiveDate(e.target.value)}
-                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#444444] dark:text-slate-100 font-mono font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#1F1840] dark:text-slate-100 font-mono font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#483878] dark:text-slate-200 mb-1">
+                <label className="block text-xs font-bold text-[#2D0184] dark:text-slate-200 mb-1">
                   ملاحظات (اختياري)
                 </label>
                 <input
@@ -404,7 +404,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   value={archiveNotes}
                   onChange={(e) => setArchiveNotes(e.target.value)}
                   placeholder="ملاحظات تشغيلية حول الجدول..."
-                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#444444] dark:text-slate-100 font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+                  className="w-full bg-white dark:bg-slate-900 text-xs text-[#1F1840] dark:text-slate-100 font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none"
                 />
               </div>
             </div>
@@ -413,14 +413,14 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
               <button
                 type="button"
                 onClick={() => setIsSaveFormOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold text-[#444444] dark:text-slate-200 hover:text-[#483878] dark:hover:text-white cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold text-[#5B5670] dark:text-slate-200 hover:text-[#2D0184] dark:hover:text-white cursor-pointer"
               >
                 إلغاء
               </button>
               <button
                 type="submit"
                 disabled={isSavingArchive}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#E8742A] hover:bg-[#d5651e] disabled:opacity-50 text-white text-xs font-black shadow-sm cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#E85D04] hover:bg-[#D45500] disabled:opacity-50 text-white text-[17px] font-bold shadow-sm cursor-pointer"
               >
                 <BookmarkPlus className="w-4 h-4" />
                 <span>{isSavingArchive ? 'جارٍ الحفظ...' : 'تأكيد الحفظ في الأرشيف'}</span>
@@ -431,7 +431,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
 
         {/* Auto-archive notification banner */}
         {autoArchiveNotice && autoArchiveNotice.count > 0 && subTab === 'timeline' && (
-          <div className="p-3 rounded-xl border bg-[#22A06B]/10 border-[#22A06B]/35 text-[#22A06B] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <div className="p-3 rounded-xl border bg-[#1E9E63]/10 border-[#1E9E63]/35 text-[#1E9E63] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
@@ -445,7 +445,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                   setSubTab('archive');
                   onDismissAutoArchiveNotice?.();
                 }}
-                className="px-3 py-1 rounded-lg bg-[#483878] text-white text-xs font-black cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-[#2D0184] text-white text-xs font-black cursor-pointer"
               >
                 فتح الأرشيف
               </button>
@@ -468,7 +468,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
           <div
             className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-bold ${
               saveFeedback.type === 'success'
-                ? 'bg-[#22A06B]/10 border-[#22A06B]/35 text-[#22A06B]'
+                ? 'bg-[#1E9E63]/10 border-[#1E9E63]/35 text-[#1E9E63]'
                 : 'bg-[#D92D20]/10 border-[#D92D20]/35 text-[#D92D20]'
             }`}
           >
@@ -485,7 +485,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                 <button
                   type="button"
                   onClick={() => setSubTab('archive')}
-                  className="px-3 py-1 rounded-lg bg-[#483878] text-white text-xs font-black cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[#2D0184] text-white text-xs font-black cursor-pointer"
                 >
                   فتح الأرشيف
                 </button>
@@ -505,14 +505,14 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
         {subTab === 'timeline' && (
           <div className="flex flex-wrap items-center gap-2 w-full">
             {/* View Mode Switcher (Timeline vs By Bus Gantt vs By Route Gantt) */}
-            <div className="flex flex-wrap items-center gap-1 bg-[#F7FBFE] dark:bg-slate-800 p-1 rounded-xl border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold">
+            <div className="flex flex-wrap items-center gap-1 bg-[#F6F3FB] dark:bg-slate-800 p-1 rounded-xl border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setGanttMode('timeline')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   ganttMode === 'timeline'
-                    ? 'bg-[#483878] text-white shadow-sm font-black'
-                    : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                    ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                    : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
@@ -523,8 +523,8 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                 onClick={() => setGanttMode('bus')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   ganttMode === 'bus'
-                    ? 'bg-[#483878] text-white shadow-sm font-black'
-                    : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                    ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                    : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                 }`}
               >
                 <Bus className="w-3.5 h-3.5" />
@@ -535,8 +535,8 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                 onClick={() => setGanttMode('route')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   ganttMode === 'route'
-                    ? 'bg-[#E8742A] text-white shadow-sm font-black'
-                    : 'text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white'
+                    ? 'bg-[#2D0184] text-white shadow-sm font-black'
+                    : 'text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white'
                 }`}
               >
                 <Navigation className="w-3.5 h-3.5" />
@@ -547,7 +547,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             <select
               value={busFilter}
               onChange={(e) => setBusFilter(e.target.value)}
-              className="bg-[#F7FBFE] dark:bg-slate-800 text-xs text-[#444444] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none"
+              className="bg-[#F6F3FB] dark:bg-slate-800 text-xs text-[#1F1840] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none"
             >
               <option value="all">جميع الحافلات ({uniqueBuses.length})</option>
               {uniqueBuses.map((bus) => (
@@ -560,7 +560,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             <select
               value={driverFilter}
               onChange={(e) => setDriverFilter(e.target.value)}
-              className="bg-[#F7FBFE] dark:bg-slate-800 text-xs text-[#444444] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none max-w-[150px] truncate"
+              className="bg-[#F6F3FB] dark:bg-slate-800 text-xs text-[#1F1840] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none max-w-[150px] truncate"
             >
               <option value="all">جميع السائقين ({uniqueDrivers.length})</option>
               {uniqueDrivers.map((driver) => (
@@ -573,7 +573,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             <select
               value={routeFilter}
               onChange={(e) => setRouteFilter(e.target.value)}
-              className="bg-[#F7FBFE] dark:bg-slate-800 text-xs text-[#444444] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none max-w-[180px] truncate"
+              className="bg-[#F6F3FB] dark:bg-slate-800 text-xs text-[#1F1840] dark:text-slate-200 font-semibold px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none max-w-[180px] truncate"
             >
               <option value="all">جميع المسارات ({uniqueRoutes.length})</option>
               {uniqueRoutes.map((route) => (
@@ -584,13 +584,13 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             </select>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#4A9FD8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#2E76C1] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="بحث في المخطط..."
-                className="bg-[#F7FBFE] dark:bg-slate-800 text-xs text-[#444444] dark:text-slate-100 pr-8 pl-3 py-2 rounded-xl border border-[#A9DDF5] dark:border-slate-700 focus:border-[#4A9FD8] outline-none w-36 placeholder:text-slate-500 dark:placeholder:text-slate-400"
+                className="bg-[#F6F3FB] dark:bg-slate-800 text-xs text-[#1F1840] dark:text-slate-100 pr-8 pl-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 focus:border-[#2D0184] outline-none w-36 placeholder:text-[#5B5670] dark:placeholder:text-slate-400"
               />
             </div>
 
@@ -627,18 +627,18 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
         <>
           {ganttMode !== 'timeline' && (
             /* Legend (Strictly Separated Status Colors for Gantt views) */
-            <div className="flex flex-wrap items-center gap-4 py-2.5 text-xs text-[#444444] dark:text-slate-300 border-b border-[#A9DDF5]/50 dark:border-slate-700">
-              <span className="font-bold text-[#483878] dark:text-slate-100">دليل الألوان:</span>
+            <div className="flex flex-wrap items-center gap-4 py-2.5 text-xs text-[#5B5670] dark:text-slate-300 border-b border-[#E8E3F3] dark:border-slate-700">
+              <span className="font-bold text-[#2D0184] dark:text-slate-100">دليل الألوان:</span>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-2.5 rounded-sm bg-[#4A9FD8]" />
+                <span className="w-3 h-2.5 rounded-sm bg-[#5B33B8]" />
                 <span>رحلة قادمة</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-2.5 rounded-sm bg-[#2E7CF6]" />
+                <span className="w-3 h-2.5 rounded-sm bg-[#2E76C1]" />
                 <span>جاري التنفيذ (متحركة)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-2.5 rounded-sm bg-[#22A06B]" />
+                <span className="w-3 h-2.5 rounded-sm bg-[#1E9E63]" />
                 <span>مكتملة / منتهية</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -675,8 +675,8 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
       <div className="mt-4 overflow-x-auto">
         <div className="min-w-[950px] relative">
           {/* Time axis header */}
-          <div className="flex border-b border-[#A9DDF5] dark:border-slate-700 pb-2 text-xs font-mono font-bold text-[#444444] dark:text-slate-300">
-            <div className="w-32 shrink-0 pr-2 font-bold text-[#483878] dark:text-slate-100 text-xs">الحافلة</div>
+          <div className="flex border-b border-[#DDD6EE] dark:border-slate-700 pb-2 text-xs font-mono font-bold text-[#5B5670] dark:text-slate-300">
+            <div className="w-32 shrink-0 pr-2 font-bold text-[#2D0184] dark:text-slate-100 text-xs">الحافلة</div>
             <div className="flex-1 relative flex justify-between">
               {hours.filter((h) => h % 2 === 0).map((hour) => (
                 <div key={hour} className="text-center">
@@ -704,13 +704,13 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             {/* Vertical grid lines */}
             <div className="absolute inset-y-0 right-0 left-32 flex justify-between pointer-events-none opacity-25">
               {hours.filter((h) => h % 2 === 0).map((hour) => (
-                <div key={hour} className="w-px h-full bg-[#4A9FD8]" />
+                <div key={hour} className="w-px h-full bg-[#9B84D6]" />
               ))}
             </div>
 
             {/* Bus Rows */}
             {Object.keys(groupedByBus).length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#444444] dark:text-slate-300 font-medium">
+              <div className="py-10 text-center text-xs text-[#5B5670] dark:text-slate-300 font-medium">
                 لا توجد رحلات مطابقة للمعايير
               </div>
             ) : (
@@ -722,12 +722,12 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                 return (
                   <div
                     key={busId}
-                    className="flex items-center h-10 hover:bg-[#EEF7FC] dark:hover:bg-slate-800/70 rounded-xl transition-colors group relative"
+                    className="flex items-center h-10 hover:bg-[#F4F0FB] dark:hover:bg-slate-800/70 rounded-xl transition-colors group relative"
                   >
                     {/* Bus Label */}
                     <div className="w-32 shrink-0 pr-2 flex items-center gap-1.5">
-                      <Bus className="w-4 h-4 text-[#4A9FD8] shrink-0" />
-                      <span className="font-mono text-xs font-bold text-[#483878] dark:text-slate-100 truncate">
+                      <Bus className="w-4 h-4 text-[#2E76C1] shrink-0" />
+                      <span className="font-mono text-xs font-bold text-[#2D0184] dark:text-slate-100 truncate">
                         {busId}
                       </span>
                       {hasBusConflict && (
@@ -736,17 +736,17 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                     </div>
 
                     {/* Timeline bar track */}
-                    <div className="flex-1 h-7 bg-[#F7FBFE] dark:bg-slate-800 rounded-lg relative overflow-hidden border border-[#A9DDF5] dark:border-slate-700">
+                    <div className="flex-1 h-7 bg-[#F6F3FB] dark:bg-slate-800 rounded-lg relative overflow-hidden border border-[#DDD6EE] dark:border-slate-700">
                       {busTrips.map((trip) => {
                         const { leftPercent, widthPercent } = calculateBarPosition(trip);
                         const hasConflict = trip.conflicts && trip.conflicts.length > 0;
 
-                        let barBg = 'bg-[#4A9FD8] text-white';
+                        let barBg = 'bg-[#5B33B8] text-white';
                         if (hasConflict) barBg = 'bg-[#D92D20] text-white';
                         else if (trip.status === 'in_progress_scheduled' || trip.status === 'started_actual')
-                          barBg = 'bg-[#2E7CF6] text-white';
+                          barBg = 'bg-[#2E76C1] text-white';
                         else if (trip.status === 'completed_scheduled' || trip.status === 'completed_actual')
-                          barBg = 'bg-[#22A06B] text-white';
+                          barBg = 'bg-[#1E9E63] text-white';
                         else if (trip.status === 'needs_confirmation') barBg = 'bg-[#E5A100] text-white';
                         else if (trip.status === 'delayed_confirmed') barBg = 'bg-[#D92D20] text-white';
 
@@ -771,7 +771,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                               width: `${widthPercent}%`,
                             }}
                             aria-label={`${trip.tripNumber} - حافلة ${trip.busId} - ${trip.driverName}`}
-                            className={`absolute top-1 bottom-1 rounded-md px-2 flex items-center justify-between text-xs font-bold cursor-pointer shadow-sm transition-transform hover:scale-y-110 hover:z-30 outline-none focus-visible:ring-2 focus-visible:ring-[#483878] ${barBg}`}
+                            className={`absolute top-1 bottom-1 rounded-md px-2 flex items-center justify-between text-xs font-bold cursor-pointer shadow-sm transition-transform hover:scale-y-110 hover:z-30 outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184] ${barBg}`}
                           >
                             <span className="truncate">{trip.tripNumber}</span>
                             <span className="font-mono text-xs opacity-95 hidden sm:inline">
@@ -797,7 +797,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
       {/* Delete Current Schedule Confirmation Modal */}
       {isConfirmDeleteScheduleOpen && onDeleteCurrentSchedule && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#483878]/45 dark:bg-slate-950/75 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#2D0184]/45 dark:bg-slate-950/75 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-delete-schedule-title"
@@ -806,8 +806,8 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             className="fixed inset-0"
             onClick={() => setIsConfirmDeleteScheduleOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden text-[#444444] dark:text-slate-200">
-            <div className="p-5 border-b border-[#A9DDF5]/60 dark:border-slate-700 bg-[#F7FBFE] dark:bg-slate-900/60 flex items-center justify-between gap-3">
+          <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden text-[#1F1840] dark:text-slate-200">
+            <div className="p-5 border-b border-[#E8E3F3] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#D92D20]/15 text-[#D92D20] border border-[#D92D20]/30 flex items-center justify-center shrink-0">
                   <Trash2 className="w-5 h-5" />
@@ -815,11 +815,11 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
                 <div>
                   <h3
                     id="confirm-delete-schedule-title"
-                    className="text-base font-black text-[#483878] dark:text-white"
+                    className="text-base font-black text-[#2D0184] dark:text-white"
                   >
                     تأكيد حذف الجدول الحالي
                   </h3>
-                  <p className="text-xs text-[#444444] dark:text-slate-300 font-medium">
+                  <p className="text-xs text-[#5B5670] dark:text-slate-300 font-medium">
                     إجراء تشغيلي حساس
                   </p>
                 </div>
@@ -827,7 +827,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
               <button
                 type="button"
                 onClick={() => setIsConfirmDeleteScheduleOpen(false)}
-                className="p-2 rounded-xl text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white hover:bg-[#EEF7FC] dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-xl text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white hover:bg-[#F4F0FB] dark:hover:bg-slate-800 cursor-pointer"
                 aria-label="إغلاق نافذة التأكيد"
               >
                 <X className="w-4 h-4" />
@@ -835,7 +835,7 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
             </div>
 
             <div className="p-5 space-y-3 text-xs leading-relaxed">
-              <p className="font-bold text-[#483878] dark:text-slate-100 text-sm">
+              <p className="font-bold text-[#2D0184] dark:text-slate-100 text-sm">
                 هل أنت متأكد من حذف الجدول الحالي بالكامل ({trips.length} رحلة)؟
               </p>
               <div className="p-3 rounded-xl bg-[#D92D20]/[0.06] dark:bg-[#D92D20]/15 border border-[#D92D20]/30 text-[#D92D20] dark:text-red-300 font-semibold space-y-1">
@@ -844,11 +844,11 @@ export const DailyTripTimeline: React.FC<DailyTripTimelineProps> = ({
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#A9DDF5]/60 dark:border-slate-700 bg-[#F7FBFE] dark:bg-slate-900/60 flex items-center justify-end gap-2.5">
+            <div className="p-4 border-t border-[#E8E3F3] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60 flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsConfirmDeleteScheduleOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 text-xs font-bold text-[#444444] dark:text-slate-200 hover:border-[#4A9FD8] cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 text-xs font-bold text-[#5B5670] dark:text-slate-200 hover:border-[#9B84D6] cursor-pointer"
               >
                 إلغاء
               </button>

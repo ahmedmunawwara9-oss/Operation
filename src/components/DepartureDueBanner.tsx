@@ -180,8 +180,8 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
               onMouseLeave={() => setIsPaused(false)}
               className={`w-full min-h-[64px] px-4 py-2.5 rounded-[8px] border border-r-4 flex items-center justify-between gap-3 transition-colors shadow-2xs ${
                 currentItem.isOverdue
-                  ? 'bg-[#FEF2F2] dark:bg-[#3A1417] border-[#FECACA] dark:border-red-800/70 border-r-[#D92D20]'
-                  : 'bg-[#EAF2FF] dark:bg-[#102240] border-[#C7DCFF] dark:border-blue-800/70 border-r-[#2E7CF6]'
+                  ? 'bg-[#D92D20]/8 dark:bg-[#3A1417] border-[#D92D20]/30 dark:border-red-800/70 border-r-[#D92D20]'
+                  : 'bg-[#2E76C1]/8 dark:bg-[#102240] border-[#2E76C1]/25 dark:border-blue-800/70 border-r-[#2E76C1]'
               }`}
             >
               {/* Right Side (RTL start): Status icon, headline, trip details, elapsed counter */}
@@ -190,7 +190,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                   className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                     currentItem.isOverdue
                       ? 'bg-[#D92D20]/15 text-[#D92D20] dark:text-red-300'
-                      : 'bg-[#2E7CF6]/15 text-[#2E7CF6] dark:text-blue-300'
+                      : 'bg-[#2E76C1]/15 text-[#2E76C1] dark:text-blue-300'
                   }`}
                 >
                   {currentItem.isOverdue ? (
@@ -204,31 +204,31 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                   className={`text-sm font-black whitespace-nowrap shrink-0 ${
                     currentItem.isOverdue
                       ? 'text-[#D92D20] dark:text-red-300'
-                      : 'text-[#1E3A8A] dark:text-blue-100'
+                      : 'text-[#2D0184] dark:text-blue-100'
                   }`}
                 >
                   {currentItem.isOverdue ? 'لم تنطلق في موعدها' : 'حان وقت الانطلاق'}
                 </span>
 
-                <span className="text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true">
+                <span className="text-[#DDD6EE] dark:text-slate-600 shrink-0" aria-hidden="true">
                   |
                 </span>
 
                 <div className="flex items-center gap-2.5 min-w-0 flex-wrap text-xs sm:text-[13px]">
-                  <span className="font-mono font-black px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 text-[#31037F] dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 shrink-0">
+                  <span className="font-mono font-black px-2 py-0.5 rounded bg-white/85 dark:bg-slate-900/70 text-[#2D0184] dark:text-slate-100 border border-[#DDD6EE] dark:border-slate-700 shrink-0">
                     {currentItem.trip.tripNumber}
                   </span>
 
-                  <span className="font-mono font-bold text-[#2E7CF6] dark:text-blue-300 shrink-0">
+                  <span className="font-mono font-bold text-[#2E76C1] dark:text-blue-300 shrink-0">
                     حافلة {currentItem.trip.busId}
                   </span>
 
-                  <span className="font-bold text-[#1E293B] dark:text-slate-200 truncate max-w-[260px]">
+                  <span className="font-bold text-[#1F1840] dark:text-slate-200 truncate max-w-[260px]">
                     {currentItem.trip.origin} ← {currentItem.trip.destination}
                   </span>
 
                   <span
-                    className="font-semibold text-[#475569] dark:text-slate-300 truncate max-w-[160px]"
+                    className="font-semibold text-[#5B5670] dark:text-slate-300 truncate max-w-[160px]"
                     title={currentItem.trip.driverName}
                   >
                     السائق: {formatShortDriverName(currentItem.trip.driverName)}
@@ -239,7 +239,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                     className={`font-mono tabular-nums font-black px-2 py-0.5 rounded shrink-0 ${
                       currentItem.isOverdue
                         ? 'bg-[#D92D20] text-white'
-                        : 'bg-[#2E7CF6]/15 text-[#1D4ED8] dark:text-blue-200'
+                        : 'bg-[#2E76C1]/15 text-[#2E76C1] dark:text-blue-200'
                     }`}
                   >
                     {formatElapsedTimer(currentItem.elapsedSeconds)}
@@ -250,14 +250,14 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
               {/* Left Side (RTL end): Pagination (if > 1) + Action buttons */}
               <div className="flex items-center gap-2 shrink-0">
                 {visibleItems.length > 1 && (
-                  <div className="flex items-center gap-1 bg-white/85 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-1 text-xs font-bold text-[#31037F] dark:text-slate-200">
+                  <div className="flex items-center gap-1 bg-white/85 dark:bg-slate-900/70 border border-[#DDD6EE] dark:border-slate-700 rounded-lg px-1.5 py-1 text-xs font-bold text-[#2D0184] dark:text-slate-200">
                     <button
                       type="button"
                       onClick={() =>
                         setActiveIndex((prev) => (prev - 1 + visibleItems.length) % visibleItems.length)
                       }
                       aria-label="الرحلة السابقة"
-                      className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-0.5 rounded hover:bg-[#F4F0FB] dark:hover:bg-slate-800 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -268,7 +268,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                       type="button"
                       onClick={() => setActiveIndex((prev) => (prev + 1) % visibleItems.length)}
                       aria-label="الرحلة التالية"
-                      className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="p-0.5 rounded hover:bg-[#F4F0FB] dark:hover:bg-slate-800 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -289,7 +289,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                     <button
                       type="button"
                       onClick={() => onConfirmDeparture(currentItem.trip.id)}
-                      className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[#31037F] hover:bg-[#250261] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[#2D0184] hover:bg-[#5B33B8] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Check className="w-4 h-4 shrink-0" />
                       <span>تأكيد الانطلاق</span>
@@ -298,7 +298,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                     <button
                       type="button"
                       onClick={() => onViewTripDetails(currentItem.trip)}
-                      className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 border border-[#2E7CF6]/40 dark:border-slate-600 text-[#31037F] dark:text-slate-100 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white/85 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-600 text-[#2D0184] dark:text-slate-100 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>تفاصيل</span>
                     </button>
@@ -308,7 +308,7 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
                       onClick={handleDismissCurrent}
                       aria-label="إخفاء التنبيه مؤقتاً"
                       title="إخفاء التنبيه مؤقتاً"
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#475569] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5B5670] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -326,9 +326,9 @@ export const DepartureDueBanner: React.FC<DepartureDueBannerProps> = ({
           <button
             type="button"
             onClick={handleRestoreAll}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#EAF2FF] dark:bg-[#102240] border border-[#2E7CF6]/40 dark:border-blue-800/70 text-[#31037F] dark:text-blue-200 text-xs font-bold hover:bg-[#DCEAFE] dark:hover:bg-blue-950 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#2E76C1]/10 dark:bg-[#102240] border border-[#2E76C1]/35 dark:border-blue-800/70 text-[#2D0184] dark:text-blue-200 text-xs font-bold hover:bg-[#2E76C1]/18 dark:hover:bg-blue-950 transition-colors cursor-pointer"
           >
-            <BellRing className="w-3.5 h-3.5 text-[#2E7CF6]" />
+            <BellRing className="w-3.5 h-3.5 text-[#2E76C1]" />
             <span>
               {hiddenDueCount} {hiddenDueCount === 1 ? 'رحلة حان وقت انطلاقها' : 'رحلات حان وقت انطلاقها'} بانتظار التأكيد (إظهار)
             </span>

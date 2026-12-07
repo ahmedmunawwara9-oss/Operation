@@ -96,12 +96,12 @@ export const ReportExportButtons: React.FC<ReportExportButtonsProps> = ({
         <div
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
             statusMessage.type === 'success'
-              ? 'bg-[#22A06B]/10 text-[#22A06B] border-[#22A06B]/30'
+              ? 'bg-[#1E9E63]/10 text-[#1E9E63] border-[#1E9E63]/30'
               : 'bg-[#D92D20]/10 text-[#D92D20] border-[#D92D20]/30'
           }`}
         >
           {statusMessage.type === 'success' ? (
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#22A06B]" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#1E9E63]" />
           ) : (
             <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#D92D20]" />
           )}
@@ -121,12 +121,12 @@ export const ReportExportButtons: React.FC<ReportExportButtonsProps> = ({
         }
         className={`flex items-center gap-1.5 rounded-xl font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed shadow-sm ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-xs sm:text-sm'
-        } bg-white dark:bg-slate-800 hover:bg-[#A9DDF5]/25 dark:hover:bg-slate-700 text-[#483878] dark:text-slate-100 border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8]`}
+        } bg-white dark:bg-slate-800 hover:bg-[#F4F0FB] dark:hover:bg-slate-700 text-[#2D0184] dark:text-slate-100 border-[#DDD6EE] dark:border-slate-700 hover:border-[#2E76C1]`}
       >
         {exportingType === 'excel' ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#4A9FD8]" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#2E76C1]" />
         ) : (
-          <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 text-[#4A9FD8]" />
+          <FileSpreadsheet className="w-3.5 h-3.5 shrink-0 text-[#2E76C1]" />
         )}
         <span>تصدير Excel</span>
       </button>
@@ -142,8 +142,8 @@ export const ReportExportButtons: React.FC<ReportExportButtonsProps> = ({
             : 'تصدير قائمة الرحلات الحالية كملف PDF منسق للمشاركة'
         }
         className={`flex items-center gap-1.5 rounded-xl font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed shadow-xs ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-xs sm:text-sm'
-        } bg-[#E8742A] hover:bg-[#d6661f] text-white border-[#E8742A] shadow-[#E8742A]/20`}
+          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-[17px]'
+        } bg-[#E85D04] hover:bg-[#D45500] text-white border-[#E85D04] shadow-[#E85D04]/20`}
       >
         {exportingType === 'pdf' ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />

@@ -9,7 +9,14 @@ import {
   classifySegmentTitle,
   normalizeRouteSegmentId,
 } from './routeClassifier';
-import { normalizeToWesternDigits } from './dateTimeUtils';
+import { STATISTICS_CONFIG } from '../config/statisticsConfig';
+import { getOperationalDateString, normalizeToWesternDigits } from './dateTimeUtils';
+
+export const MISSING_FROM_LATEST_FILE_REASON = 'غير موجود في آخر ملف';
+
+export function isRouteSegmentSoftDeleted(seg: RouteSegment): boolean {
+  return seg.deleted === true || seg.missingFromLatestImport === true;
+}
 
 export interface RouteExcelColumns {
   routeCode: string;      // المسار
@@ -65,6 +72,10 @@ export interface UpsertPreviewResult {
   updatedItems: UpsertUpdatedItem[];
   unchangedSegments: RouteSegment[];
   errorRows: ParsedRouteErrorRow[];
+  unknownColumns: string[];
+  newlyDiscoveredColumns: string[];
+  missingFutureCandidates: RouteSegment[];
+  missingFutureToSoftDelete: RouteSegment[];
   noDateCount: number;
   inFileDuplicatesRemoved: number;
   totalProcessedRows: number;
@@ -92,13 +103,43 @@ const COMPACT_HEADER_SYNONYMS: Record<keyof RouteColumnMapping, string[]> = {
   status: ['الحالة', 'حالةالمسار', 'status'],
 };
 
+function normalizeWhitespaceAndMarks(val: unknown): string {
+  if (val === undefined || val === null) return '';
+  return String(val)
+    .normalize('NFC')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function compactHeader(text: string): string {
-  return normalizeToWesternDigits(String(text || ''))
+  return normalizeToWesternDigits(normalizeWhitespaceAndMarks(text))
     .replace(/\s+/g, '')
     .replace(/[إأآ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .toLowerCase()
     .trim();
+}
+
+export function getUnknownRouteColumns(
+  headers: string[],
+  mapping: RouteColumnMapping
+): string[] {
+  const mappedHeaders = new Set(
+    Object.values(mapping)
+      .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+      .map((v) => v.trim())
+  );
+  const seen = new Set<string>();
+  const unknown: string[] = [];
+  for (const h of headers) {
+    const trimmed = h.trim();
+    if (!trimmed || mappedHeaders.has(trimmed) || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    unknown.push(trimmed);
+  }
+  return unknown;
 }
 
 export function autoDetectRouteColumns(headers: string[]): {
@@ -167,8 +208,17 @@ export async function readRouteExcelFile(file: File): Promise<ParsedRouteWorkboo
     }
   }
 
-  const rawHeaders = (matrix[headerRowIdx] as unknown[]).map((c) => String(c ?? '').trim());
-  const headers = rawHeaders.filter((h) => h.length > 0);
+  const rawHeaders = (matrix[headerRowIdx] as unknown[]).map((c) =>
+    normalizeWhitespaceAndMarks(c)
+  );
+  const headers: string[] = [];
+  const seenHeaderSet = new Set<string>();
+  for (const h of rawHeaders) {
+    if (h.length > 0 && !seenHeaderSet.has(h)) {
+      seenHeaderSet.add(h);
+      headers.push(h);
+    }
+  }
   const rawRows: Record<string, unknown>[] = [];
 
   for (let r = headerRowIdx + 1; r < matrix.length; r++) {
@@ -178,10 +228,12 @@ export async function readRouteExcelFile(file: File): Promise<ParsedRouteWorkboo
     rawHeaders.forEach((headerName, colIdx) => {
       if (!headerName) return;
       const cell = rowArr[colIdx];
-      if (cell !== undefined && cell !== null && String(cell).trim() !== '') {
+      if (cell !== undefined && cell !== null && normalizeWhitespaceAndMarks(cell) !== '') {
         hasValue = true;
       }
-      rowObj[headerName] = cell ?? '';
+      if (!(headerName in rowObj) || rowObj[headerName] === '') {
+        rowObj[headerName] = cell ?? '';
+      }
     });
     if (hasValue) {
       rawRows.push(rowObj);
@@ -201,7 +253,7 @@ export async function readRouteExcelFile(file: File): Promise<ParsedRouteWorkboo
 
 function formatSaudiPartsFromUtcEpoch(utcMs: number): { date: string; time: string } {
   const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Riyadh',
+    timeZone: STATISTICS_CONFIG.SAUDI_TIMEZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -260,24 +312,31 @@ export function parseRouteStartDateTime(rawValue: unknown): {
         raw: String(rawValue),
       };
     }
-    const wholeDays = Math.floor(rawValue);
+    let wholeDays = Math.floor(rawValue);
     const fracDay = rawValue - wholeDays;
-    const totalMinutes = Math.round(fracDay * 1440);
-    const hh = Math.floor(totalMinutes / 60) % 24;
-    const mm = totalMinutes % 60;
+    const hasTimeFraction = fracDay >= 1e-6;
+    const totalMinutes = hasTimeFraction ? Math.round(fracDay * 1440) : 0;
+    if (totalMinutes >= 1440) {
+      wholeDays += Math.floor(totalMinutes / 1440);
+    }
+    const minsOfDay = totalMinutes % 1440;
+    const hh = Math.floor(minsOfDay / 60) % 24;
+    const mm = minsOfDay % 60;
     const excelEpochUtc = Date.UTC(1899, 11, 30);
     const targetUtc = new Date(excelEpochUtc + wholeDays * 86400000);
     const y = targetUtc.getUTCFullYear();
     const m = String(targetUtc.getUTCMonth() + 1).padStart(2, '0');
     const d = String(targetUtc.getUTCDate()).padStart(2, '0');
     const dateStr = `${y}-${m}-${d}`;
-    const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    const timeStr = hasTimeFraction
+      ? `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+      : '';
     return {
       isEmpty: false,
       isValid: true,
       date: dateStr,
       time: timeStr,
-      raw: `${dateStr} ${timeStr}`,
+      raw: timeStr ? `${dateStr} ${timeStr}` : dateStr,
     };
   }
 
@@ -295,7 +354,7 @@ export function parseRouteStartDateTime(rawValue: unknown): {
     };
   }
 
-  const trimmed = normalizeToWesternDigits(String(rawValue)).trim();
+  const trimmed = normalizeToWesternDigits(normalizeWhitespaceAndMarks(rawValue));
   if (!trimmed) {
     return { isEmpty: true, isValid: true, date: '', time: '', raw: '' };
   }
@@ -320,9 +379,9 @@ export function parseRouteStartDateTime(rawValue: unknown): {
     }
   }
 
-  // Standard YYYY-MM-DD or YYYY/MM/DD with optional HH:mm(:ss) (and AM/PM / ص / م)
+  // Standard YYYY-MM-DD or YYYY/MM/DD with optional HH:mm(:ss.sss) (and AM/PM / ص / م / صباحاً / مساءً)
   const ymdMatch = trimmed.match(
-    /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|am|pm|ص|م)?)?$/
+    /^(\d{4})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(AM|PM|am|pm|صباحاً|صباحا|مساءً|مساءا|ص|م)?)?$/
   );
   if (ymdMatch) {
     const y = Number(ymdMatch[1]);
@@ -337,8 +396,8 @@ export function parseRouteStartDateTime(rawValue: unknown): {
     if (mm > 59 || hh > 23) {
       return { isEmpty: false, isValid: false, date: '', time: '', raw: trimmed };
     }
-    if ((meridiem === 'pm' || meridiem === 'م') && hh < 12) hh += 12;
-    if ((meridiem === 'am' || meridiem === 'ص') && hh === 12) hh = 0;
+    if ((meridiem === 'pm' || meridiem === 'م' || meridiem === 'مساءً' || meridiem === 'مساءا') && hh < 12) hh += 12;
+    if ((meridiem === 'am' || meridiem === 'ص' || meridiem === 'صباحاً' || meridiem === 'صباحا') && hh === 12) hh = 0;
 
     return {
       isEmpty: false,
@@ -351,11 +410,11 @@ export function parseRouteStartDateTime(rawValue: unknown): {
 
   // DD/MM/YYYY or DD-MM-YYYY with optional time
   const dmyMatch = trimmed.match(
-    /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|am|pm|ص|م)?)?$/
+    /^(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{4})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(AM|PM|am|pm|صباحاً|صباحا|مساءً|مساءا|ص|م)?)?$/
   );
   if (dmyMatch) {
-    let p1 = Number(dmyMatch[1]);
-    let p2 = Number(dmyMatch[2]);
+    const p1 = Number(dmyMatch[1]);
+    const p2 = Number(dmyMatch[2]);
     const y = Number(dmyMatch[3]);
     // Standard in Saudi/Odoo exports is DD/MM/YYYY unless middle > 12 (MM/DD/YYYY)
     let d = p1;
@@ -373,8 +432,8 @@ export function parseRouteStartDateTime(rawValue: unknown): {
     if (mm > 59 || hh > 23) {
       return { isEmpty: false, isValid: false, date: '', time: '', raw: trimmed };
     }
-    if ((meridiem === 'pm' || meridiem === 'م') && hh < 12) hh += 12;
-    if ((meridiem === 'am' || meridiem === 'ص') && hh === 12) hh = 0;
+    if ((meridiem === 'pm' || meridiem === 'م' || meridiem === 'مساءً' || meridiem === 'مساءا') && hh < 12) hh += 12;
+    if ((meridiem === 'am' || meridiem === 'ص' || meridiem === 'صباحاً' || meridiem === 'صباحا') && hh === 12) hh = 0;
 
     return {
       isEmpty: false,
@@ -401,22 +460,127 @@ export function parseRouteStartDateTime(rawValue: unknown): {
   return { isEmpty: false, isValid: false, date: '', time: '', raw: trimmed.slice(0, 64) };
 }
 
+function normalizeTimeString(rawTime: string): string {
+  const clean = normalizeToWesternDigits(normalizeWhitespaceAndMarks(rawTime));
+  if (!clean) return '';
+  const m = clean.match(
+    /^(\d{1,2}):(\d{1,2})(?::\d{2}(?:\.\d+)?)?\s*(AM|PM|am|pm|صباحاً|صباحا|مساءً|مساءا|ص|م)?$/
+  );
+  if (!m) return clean;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const meridiem = (m[3] || '').toLowerCase();
+  if (hh > 23 || mm > 59) return clean;
+  if ((meridiem === 'pm' || meridiem === 'م' || meridiem === 'مساءً' || meridiem === 'مساءا') && hh < 12) hh += 12;
+  if ((meridiem === 'am' || meridiem === 'ص' || meridiem === 'صباحاً' || meridiem === 'صباحا') && hh === 12) hh = 0;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+function normalizeStoredRouteDateTime(
+  dateVal: unknown,
+  timeVal: unknown,
+  rawVal?: unknown
+): { date: string; time: string } {
+  const dateStr = normalizeToWesternDigits(normalizeWhitespaceAndMarks(dateVal));
+  const timeStr = normalizeToWesternDigits(normalizeWhitespaceAndMarks(timeVal));
+
+  if (dateStr) {
+    const combined = timeStr ? `${dateStr} ${timeStr}` : dateStr;
+    const parsed = parseRouteStartDateTime(combined);
+    if (!parsed.isEmpty && parsed.isValid) {
+      return { date: parsed.date, time: parsed.time };
+    }
+    const parsedDateOnly = parseRouteStartDateTime(dateStr);
+    if (!parsedDateOnly.isEmpty && parsedDateOnly.isValid) {
+      return {
+        date: parsedDateOnly.date,
+        time: timeStr ? normalizeTimeString(timeStr) : parsedDateOnly.time,
+      };
+    }
+  }
+
+  if (rawVal !== undefined && rawVal !== null && normalizeWhitespaceAndMarks(rawVal)) {
+    const parsedRaw = parseRouteStartDateTime(rawVal);
+    if (!parsedRaw.isEmpty && parsedRaw.isValid) {
+      return { date: parsedRaw.date, time: parsedRaw.time };
+    }
+  }
+
+  return {
+    date: dateStr,
+    time: timeStr ? normalizeTimeString(timeStr) : '',
+  };
+}
+
 function normalizeSegmentStatus(raw: unknown): SegmentStatus {
-  const s = String(raw ?? '').replace(/\s+/g, ' ').trim();
-  if (s === 'ملغي' || s === 'ملغى' || s.toLowerCase() === 'cancelled' || s.toLowerCase() === 'canceled') {
+  const s = normalizeToWesternDigits(normalizeWhitespaceAndMarks(raw));
+  const lower = s.toLowerCase();
+  if (s === 'ملغي' || s === 'ملغى' || lower === 'cancelled' || lower === 'canceled') {
     return 'ملغي';
   }
-  if (s === 'مغلق' || s === 'مكتمل' || s.toLowerCase() === 'closed' || s.toLowerCase() === 'done') {
+  if (s === 'مغلق' || s === 'مكتمل' || lower === 'closed' || lower === 'done' || lower === 'completed') {
     return 'مغلق';
   }
   return 'جديد';
+}
+
+function normalizeBusNumberValue(raw: unknown): string {
+  const clean = normalizeToWesternDigits(normalizeWhitespaceAndMarks(raw));
+  if (!clean) return '';
+  // Strip trailing ".0" from numeric Excel integer reads like "104.0"
+  if (/^\d+\.0+$/.test(clean)) {
+    return clean.replace(/\.0+$/, '');
+  }
+  return clean;
 }
 
 function cellStr(row: Record<string, unknown>, col: string | undefined, maxLen: number): string {
   if (!col) return '';
   const val = row[col];
   if (val === undefined || val === null) return '';
-  return String(val).replace(/\s+/g, ' ').trim().slice(0, maxLen);
+  return normalizeWhitespaceAndMarks(val).slice(0, maxLen);
+}
+
+function formatExtraCellValue(cell: unknown): string {
+  if (cell === undefined || cell === null) return '';
+  if (cell instanceof Date && !Number.isNaN(cell.getTime())) {
+    const saudi = formatSaudiPartsFromUtcEpoch(cell.getTime());
+    return `${saudi.date} ${saudi.time}`.slice(0, 500);
+  }
+  if (typeof cell === 'number' && Number.isFinite(cell)) {
+    return String(cell).slice(0, 500);
+  }
+  return normalizeWhitespaceAndMarks(cell).slice(0, 500);
+}
+
+function normalizeCompareText(val: unknown): string {
+  return normalizeToWesternDigits(normalizeWhitespaceAndMarks(val)).replace(
+    /[\u2013\u2014\u2212]/g,
+    '-'
+  );
+}
+
+function normalizeTitleCompare(val: unknown): string {
+  return normalizeCompareText(val).replace(/\s*#\s*/g, ' # ');
+}
+
+function normalizeExtraForComparison(val: unknown): string {
+  const clean = normalizeCompareText(val);
+  if (!clean) return '';
+  // If value represents a full date/datetime string, normalize its canonical format before comparing
+  if (
+    /^\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}/.test(clean) ||
+    /^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4}/.test(clean)
+  ) {
+    const parsed = parseRouteStartDateTime(clean);
+    if (!parsed.isEmpty && parsed.isValid) {
+      return parsed.time ? `${parsed.date} ${parsed.time}` : parsed.date;
+    }
+  }
+  if (/^\d{1,2}:\d{2}(:\d{2})?/.test(clean)) {
+    return normalizeTimeString(clean);
+  }
+  return clean;
 }
 
 const COMPARABLE_FIELDS: { key: keyof RouteSegment; label: string }[] = [
@@ -434,24 +598,79 @@ const COMPARABLE_FIELDS: { key: keyof RouteSegment; label: string }[] = [
   { key: 'status', label: 'الحالة' },
 ];
 
+function getNormalizedComparableFieldValue(seg: RouteSegment, key: keyof RouteSegment): string {
+  switch (key) {
+    case 'rawTitle':
+      return normalizeTitleCompare(seg.rawTitle);
+    case 'category':
+      return normalizeCompareText(seg.category);
+    case 'busNumber':
+      return normalizeBusNumberValue(seg.busNumber);
+    case 'status':
+      return normalizeSegmentStatus(seg.status);
+    case 'routeStartDate':
+      return normalizeStoredRouteDateTime(seg.routeStartDate, seg.routeStartTime, seg.routeStartRaw).date;
+    case 'routeStartTime':
+      return normalizeStoredRouteDateTime(seg.routeStartDate, seg.routeStartTime, seg.routeStartRaw).time;
+    default:
+      return normalizeCompareText(seg[key]);
+  }
+}
+
+function getSaudiNowParts(referenceNow: Date): { date: string; time: string } {
+  return formatSaudiPartsFromUtcEpoch(referenceNow.getTime());
+}
+
 export function analyzeRouteExcelUpsert(params: {
   rawRows: Record<string, unknown>[];
+  headers?: string[];
   mapping: RouteColumnMapping;
   existingSegments: RouteSegment[];
   rules: ClassificationRule[];
   updatedByUid: string;
+  treatAsFullFutureSnapshot?: boolean;
+  referenceNow?: Date;
 }): UpsertPreviewResult {
-  const { rawRows, mapping, existingSegments, rules, updatedByUid } = params;
+  const {
+    rawRows,
+    headers = [],
+    mapping,
+    existingSegments,
+    rules,
+    updatedByUid,
+    treatAsFullFutureSnapshot = false,
+    referenceNow = new Date(),
+  } = params;
   const nowMs = Date.now();
   const errorRows: ParsedRouteErrorRow[] = [];
 
-  // Deduplicate rows within the same file by routeCode, keeping the LAST occurrence
+  const unknownColumns = getUnknownRouteColumns(
+    headers.length > 0
+      ? headers
+      : rawRows.length > 0
+      ? Object.keys(rawRows[0])
+      : [],
+    mapping
+  ).slice(0, 40);
+
+  const existingExtraKeys = new Set<string>();
+  for (const seg of existingSegments) {
+    if (seg.extra && typeof seg.extra === 'object') {
+      for (const k of Object.keys(seg.extra)) {
+        existingExtraKeys.add(k);
+      }
+    }
+  }
+  const newlyDiscoveredColumns = unknownColumns.filter((col) => !existingExtraKeys.has(col));
+
+  // Deduplicate rows within the same file by normalized segmentId, keeping the LAST occurrence
   const dedupedMap = new Map<string, { rowNumber: number; segment: RouteSegment }>();
+  const allFileSegmentIds = new Set<string>();
   let duplicateKeyCount = 0;
 
   rawRows.forEach((row, idx) => {
     const rowNumber = idx + 2; // 1-indexed + header row
-    const routeCode = cellStr(row, mapping.routeCode, 128);
+    const routeCode = normalizeToWesternDigits(cellStr(row, mapping.routeCode, 128));
     const rawTitle = cellStr(row, mapping.title, 300);
     const rawStartCell = mapping.routeStart ? row[mapping.routeStart] : '';
 
@@ -465,6 +684,9 @@ export function analyzeRouteExcelUpsert(params: {
       });
       return;
     }
+
+    const segmentId = normalizeRouteSegmentId(routeCode);
+    allFileSegmentIds.add(segmentId);
 
     const parsedDate = parseRouteStartDateTime(rawStartCell);
     if (!parsedDate.isEmpty && !parsedDate.isValid) {
@@ -480,36 +702,54 @@ export function analyzeRouteExcelUpsert(params: {
 
     const cleanedTitle = cleanSegmentTitle(rawTitle).slice(0, 300);
     const category = classifySegmentTitle(cleanedTitle, rules).slice(0, 80);
+
+    let extraMap: Record<string, string> | undefined;
+    if (unknownColumns.length > 0) {
+      const built: Record<string, string> = {};
+      for (const colName of unknownColumns) {
+        const safeKey = colName.slice(0, 80);
+        if (!safeKey) continue;
+        built[safeKey] = formatExtraCellValue(row[colName]);
+      }
+      if (Object.keys(built).length > 0) {
+        extraMap = built;
+      }
+    }
+
     const segment: RouteSegment = {
-      segmentId: normalizeRouteSegmentId(routeCode),
+      segmentId,
       routeCode,
       rawTitle,
       cleanedTitle,
       category,
-      tripName: cellStr(row, mapping.tripName, 128),
+      tripName: normalizeToWesternDigits(cellStr(row, mapping.tripName, 128)),
       clientName: cellStr(row, mapping.clientName, 160),
       nationality: cellStr(row, mapping.nationality, 80),
-      clientCode: cellStr(row, mapping.clientCode, 80),
+      clientCode: normalizeToWesternDigits(cellStr(row, mapping.clientCode, 80)),
       fromLocation: cellStr(row, mapping.fromLocation, 160),
       toLocation: cellStr(row, mapping.toLocation, 160),
       routeStartRaw: parsedDate.raw.slice(0, 64),
       routeStartDate: parsedDate.date.slice(0, 16),
       routeStartTime: parsedDate.time.slice(0, 16),
-      busNumber: normalizeToWesternDigits(cellStr(row, mapping.busNumber, 64)),
+      busNumber: normalizeBusNumberValue(cellStr(row, mapping.busNumber, 64)),
       status: normalizeSegmentStatus(mapping.status ? row[mapping.status] : 'جديد'),
+      ...(extraMap ? { extra: extraMap } : {}),
+      deleted: false,
+      missingFromLatestImport: false,
       updatedAt: nowMs,
       updatedBy: updatedByUid || 'local',
     };
 
-    if (dedupedMap.has(routeCode)) {
+    if (dedupedMap.has(segmentId)) {
       duplicateKeyCount++;
     }
-    dedupedMap.set(routeCode, { rowNumber, segment });
+    dedupedMap.set(segmentId, { rowNumber, segment });
   });
 
-  const existingByRouteCode = new Map<string, RouteSegment>();
+  const existingBySegmentId = new Map<string, RouteSegment>();
   for (const seg of existingSegments) {
-    existingByRouteCode.set(seg.routeCode, seg);
+    const id = seg.segmentId || normalizeRouteSegmentId(seg.routeCode);
+    existingBySegmentId.set(id, seg);
   }
 
   const newSegments: RouteSegment[] = [];
@@ -520,31 +760,69 @@ export function analyzeRouteExcelUpsert(params: {
   dedupedMap.forEach(({ segment }) => {
     if (!segment.routeStartDate) noDateCount++;
 
-    const prev = existingByRouteCode.get(segment.routeCode);
+    const prev = existingBySegmentId.get(segment.segmentId);
     if (!prev) {
       newSegments.push(segment);
       return;
     }
 
     const changes: SegmentFieldDiff[] = [];
+
+    if (isRouteSegmentSoftDeleted(prev)) {
+      changes.push({
+        field: '__restored__',
+        label: 'حالة السجل',
+        before: prev.deletionReason || MISSING_FROM_LATEST_FILE_REASON,
+        after: 'مستعاد في الملف',
+      });
+    }
+
     for (const f of COMPARABLE_FIELDS) {
-      const beforeVal = String(prev[f.key] ?? '');
-      const afterVal = String(segment[f.key] ?? '');
-      if (beforeVal !== afterVal) {
+      const beforeNorm = getNormalizedComparableFieldValue(prev, f.key);
+      const afterNorm = getNormalizedComparableFieldValue(segment, f.key);
+      if (beforeNorm !== afterNorm) {
         changes.push({
           field: f.key,
           label: f.label,
-          before: beforeVal || 'فارغ',
-          after: afterVal || 'فارغ',
+          before: String(prev[f.key] ?? '') || 'فارغ',
+          after: String(segment[f.key] ?? '') || 'فارغ',
         });
       }
     }
+
+    // Compare unknown (extra) columns present in this file using normalized comparison
+    if (segment.extra) {
+      for (const colKey of Object.keys(segment.extra)) {
+        const beforeRaw = prev.extra?.[colKey] ?? '';
+        const afterRaw = segment.extra[colKey] ?? '';
+        if (normalizeExtraForComparison(beforeRaw) !== normalizeExtraForComparison(afterRaw)) {
+          changes.push({
+            field: `extra:${colKey}`,
+            label: colKey,
+            before: beforeRaw || 'فارغ',
+            after: afterRaw || 'فارغ',
+          });
+        }
+      }
+    }
+
+    const mergedExtra: Record<string, string> | undefined =
+      prev.extra || segment.extra
+        ? Object.fromEntries(
+            Object.entries({ ...(prev.extra || {}), ...(segment.extra || {}) }).slice(0, 40)
+          )
+        : undefined;
 
     if (changes.length > 0) {
       updatedItems.push({
         segment: {
           ...segment,
           segmentId: prev.segmentId || segment.segmentId,
+          ...(mergedExtra ? { extra: mergedExtra } : {}),
+          deleted: false,
+          missingFromLatestImport: false,
+          deletionReason: undefined,
+          deletedAt: undefined,
         },
         previous: prev,
         changes,
@@ -554,11 +832,53 @@ export function analyzeRouteExcelUpsert(params: {
     }
   });
 
+  // Identify existing active future segments not present in the imported file
+  const saudiNow = getSaudiNowParts(referenceNow);
+  const missingFutureCandidates: RouteSegment[] = [];
+  for (const seg of existingSegments) {
+    if (isRouteSegmentSoftDeleted(seg)) continue;
+    const id = seg.segmentId || normalizeRouteSegmentId(seg.routeCode);
+    if (allFileSegmentIds.has(id)) continue;
+
+    const normDt = normalizeStoredRouteDateTime(
+      seg.routeStartDate,
+      seg.routeStartTime,
+      seg.routeStartRaw
+    );
+    if (!normDt.date) continue;
+    const isFuture =
+      normDt.date > saudiNow.date ||
+      (normDt.date === saudiNow.date && (!normDt.time || normDt.time >= saudiNow.time));
+    if (isFuture) {
+      missingFutureCandidates.push(seg);
+    }
+  }
+
+  missingFutureCandidates.sort((a, b) =>
+    `${a.routeStartDate}${a.routeStartTime}`.localeCompare(`${b.routeStartDate}${b.routeStartTime}`)
+  );
+
+  const missingFutureToSoftDelete: RouteSegment[] = treatAsFullFutureSnapshot
+    ? missingFutureCandidates.map((seg) => ({
+        ...seg,
+        deleted: true,
+        deletedAt: nowMs,
+        missingFromLatestImport: true,
+        deletionReason: MISSING_FROM_LATEST_FILE_REASON,
+        updatedAt: nowMs,
+        updatedBy: updatedByUid || 'local',
+      }))
+    : [];
+
   return {
     newSegments,
     updatedItems,
     unchangedSegments,
     errorRows,
+    unknownColumns,
+    newlyDiscoveredColumns,
+    missingFutureCandidates,
+    missingFutureToSoftDelete,
     noDateCount,
     inFileDuplicatesRemoved: duplicateKeyCount,
     totalProcessedRows: rawRows.length,

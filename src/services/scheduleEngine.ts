@@ -268,42 +268,42 @@ export function getStatusMeta(status: TripStatus, lang: 'ar' | 'en' = 'ar'): {
     case 'in_progress_scheduled':
       return {
         label: lang === 'ar' ? 'جاري حسب الجدول' : 'In Progress (Sched)',
-        badgeBg: 'bg-[#22A06B]/10',
-        badgeText: 'text-[#22A06B]',
-        badgeBorder: 'border-[#22A06B]/30',
-        colorHex: '#22A06B',
+        badgeBg: 'bg-[#1E9E63]/10',
+        badgeText: 'text-[#1E9E63]',
+        badgeBorder: 'border-[#1E9E63]/30',
+        colorHex: '#1E9E63',
       };
     case 'started_actual':
       return {
         label: lang === 'ar' ? 'بدأت فعلياً' : 'Started (Actual)',
-        badgeBg: 'bg-[#22A06B]/10',
-        badgeText: 'text-[#22A06B]',
-        badgeBorder: 'border-[#22A06B]/30',
-        colorHex: '#22A06B',
+        badgeBg: 'bg-[#1E9E63]/10',
+        badgeText: 'text-[#1E9E63]',
+        badgeBorder: 'border-[#1E9E63]/30',
+        colorHex: '#1E9E63',
       };
     case 'scheduled_upcoming':
       return {
         label: lang === 'ar' ? 'مجدولة قادمة' : 'Upcoming',
-        badgeBg: 'bg-[#2E7CF6]/10',
-        badgeText: 'text-[#2E7CF6]',
-        badgeBorder: 'border-[#2E7CF6]/30',
-        colorHex: '#2E7CF6',
+        badgeBg: 'bg-[#2E76C1]/10',
+        badgeText: 'text-[#2E76C1]',
+        badgeBorder: 'border-[#2E76C1]/30',
+        colorHex: '#2E76C1',
       };
     case 'completed_scheduled':
       return {
         label: lang === 'ar' ? 'منتهية حسب الجدول' : 'Completed (Sched)',
-        badgeBg: 'bg-[#22A06B]/10',
-        badgeText: 'text-[#22A06B]',
-        badgeBorder: 'border-[#22A06B]/30',
-        colorHex: '#22A06B',
+        badgeBg: 'bg-[#1E9E63]/10',
+        badgeText: 'text-[#1E9E63]',
+        badgeBorder: 'border-[#1E9E63]/30',
+        colorHex: '#1E9E63',
       };
     case 'completed_actual':
       return {
         label: lang === 'ar' ? 'مكتملة فعلياً' : 'Completed (Actual)',
-        badgeBg: 'bg-[#22A06B]/10',
-        badgeText: 'text-[#22A06B]',
-        badgeBorder: 'border-[#22A06B]/30',
-        colorHex: '#22A06B',
+        badgeBg: 'bg-[#1E9E63]/10',
+        badgeText: 'text-[#1E9E63]',
+        badgeBorder: 'border-[#1E9E63]/30',
+        colorHex: '#1E9E63',
       };
     case 'delayed_confirmed':
       return {
@@ -332,18 +332,18 @@ export function getStatusMeta(status: TripStatus, lang: 'ar' | 'en' = 'ar'): {
     case 'cancelled':
       return {
         label: lang === 'ar' ? 'ملغاة' : 'Cancelled',
-        badgeBg: 'bg-slate-100',
-        badgeText: 'text-[#444444]',
-        badgeBorder: 'border-slate-200',
-        colorHex: '#444444',
+        badgeBg: 'bg-[#F4F0FB]',
+        badgeText: 'text-[#5B5670]',
+        badgeBorder: 'border-[#DDD6EE]',
+        colorHex: '#5B5670',
       };
     default:
       return {
         label: lang === 'ar' ? 'غير معروف' : 'Unknown',
-        badgeBg: 'bg-[#2E7CF6]/10',
-        badgeText: 'text-[#2E7CF6]',
-        badgeBorder: 'border-[#2E7CF6]/30',
-        colorHex: '#2E7CF6',
+        badgeBg: 'bg-[#2E76C1]/10',
+        badgeText: 'text-[#2E76C1]',
+        badgeBorder: 'border-[#2E76C1]/30',
+        colorHex: '#2E76C1',
       };
   }
 }
