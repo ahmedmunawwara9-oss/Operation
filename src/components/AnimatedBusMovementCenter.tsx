@@ -197,7 +197,7 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
       {/* Header: Title + Segmented Tabs (قائمة | خريطة) + Operation Type & Status Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
-          <h2 className="text-[18px] font-bold text-[#2D0184] dark:text-slate-100">
+          <h2 className="text-[18px] font-bold text-[#483878] dark:text-slate-100">
             حركة الحافلات
           </h2>
 
@@ -205,17 +205,17 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
             <div
               role="tablist"
               aria-label="طريقة عرض حركة الحافلات"
-              className="inline-flex items-center p-0.5 rounded-xl bg-[#F4F0FB] dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700"
+              className="inline-flex items-center p-0.5 rounded-xl bg-[#EEF2F7] dark:bg-slate-800 border border-[#D9D3E8] dark:border-slate-700"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'list'}
                 onClick={() => onChangeViewMode('list')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/30 ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/30 ${
                   viewMode === 'list'
-                    ? 'bg-[#2D0184] text-white shadow-2xs'
-                    : 'text-[#5B5670] dark:text-slate-300 hover:bg-white/60 hover:text-[#2D0184] dark:hover:bg-slate-700/60'
+                    ? 'bg-[#31037F] text-white shadow-2xs'
+                    : 'text-[#483878] dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
                 }`}
               >
                 <List className="w-3.5 h-3.5 shrink-0" />
@@ -226,10 +226,10 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                 role="tab"
                 aria-selected={viewMode === 'map'}
                 onClick={() => onChangeViewMode('map')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/30 ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/30 ${
                   viewMode === 'map'
-                    ? 'bg-[#2D0184] text-white shadow-2xs'
-                    : 'text-[#5B5670] dark:text-slate-300 hover:bg-white/60 hover:text-[#2D0184] dark:hover:bg-slate-700/60'
+                    ? 'bg-[#31037F] text-white shadow-2xs'
+                    : 'text-[#483878] dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60'
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5 shrink-0" />
@@ -247,7 +247,7 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                 value={operationTypeFilter}
                 onChange={(e) => setOperationTypeFilter(e.target.value)}
                 aria-label="تصفية حسب نوع العملية"
-                className="h-8 px-2.5 rounded-xl bg-[#F6F3FB] dark:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 text-[12px] font-bold text-[#2D0184] dark:text-slate-200 focus:outline-none focus:border-[#2D0184] dark:focus:border-[#2E76C1] cursor-pointer max-w-[180px]"
+                className="h-8 px-2.5 rounded-xl bg-[#F7FBFE] dark:bg-slate-800 border border-[#D9D3E8] dark:border-slate-700 text-[12px] font-bold text-[#483878] dark:text-slate-200 focus:outline-none focus:border-[#31037F] dark:focus:border-[#4A9FD8] cursor-pointer max-w-[180px]"
               >
                 <option value="all">نوع العملية: الكل</option>
                 {operationTypes.map((op) => (
@@ -268,10 +268,10 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                     type="button"
                     onClick={() => setStatusFilter(chip.id)}
                     aria-pressed={isActive}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/30 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/30 ${
                       isActive
-                        ? 'bg-[#2D0184] text-white shadow-2xs'
-                        : 'bg-[#F6F3FB] dark:bg-slate-800 text-[#5B5670] dark:text-slate-300 border border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6]'
+                        ? 'bg-[#483878] text-white shadow-2xs'
+                        : 'bg-[#F7FBFE] dark:bg-slate-800 text-[#444444] dark:text-slate-300 border border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8]'
                     }`}
                   >
                     <span>{chip.label}</span>
@@ -292,16 +292,16 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
       ) : (
         <div className="flex flex-col gap-2 max-h-[600px] overflow-y-auto pl-0.5">
           {trips.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/60 border border-[#DDD6EE] dark:border-slate-700">
-              <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[#5B5670] dark:text-slate-300">
-                <Bus className="w-4 h-4 text-[#2E76C1] shrink-0" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/60 border border-[#A9DDF5]/70 dark:border-slate-700">
+              <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[#444444] dark:text-slate-300">
+                <Bus className="w-4 h-4 text-[#4A9FD8] shrink-0" aria-hidden="true" />
                 <span>لا توجد رحلات مجدولة للعرض حالياً</span>
               </div>
               {onOpenImport && (
                 <button
                   type="button"
                   onClick={onOpenImport}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E85D04] hover:bg-[#D45500] text-white text-[17px] font-bold cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E8742A] hover:bg-[#d5651e] text-white text-[13px] font-bold cursor-pointer transition-colors"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>استيراد جدول</span>
@@ -309,8 +309,8 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
               )}
             </div>
           ) : displayTrips.length === 0 ? (
-            <div className="flex items-center gap-2.5 py-3 px-4 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/60 border border-[#DDD6EE] dark:border-slate-700 text-[13px] font-semibold text-[#5B5670] dark:text-slate-300">
-              <Bus className="w-4 h-4 text-[#2E76C1] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 py-3 px-4 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/60 border border-[#A9DDF5]/70 dark:border-slate-700 text-[13px] font-semibold text-[#444444] dark:text-slate-300">
+              <Bus className="w-4 h-4 text-[#4A9FD8] shrink-0" aria-hidden="true" />
               <span>لا توجد حافلات مطابقة للتصفية الحالية</span>
             </div>
           ) : (
@@ -332,20 +332,20 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
               const isNearDelay = !isMajorDelay && delayMinutes > 0;
               const isDelayedException = isMajorDelay || isNearDelay;
 
-              let statusColor = '#1E9E63';
+              let statusColor = '#22A06B';
               let timingBadgeClasses =
-                'bg-[#1E9E63]/10 text-[#1E9E63] dark:text-emerald-300 border border-[#1E9E63]/30';
+                'bg-[#22A06B]/10 text-[#1B8759] dark:text-emerald-300 border border-[#22A06B]/30';
               let timingLabel = 'في الموعد';
 
               if (isMajorDelay) {
                 statusColor = '#D92D20';
                 timingBadgeClasses =
-                  'bg-[#D92D20]/12 text-[#D92D20] dark:text-red-300 border border-[#D92D20]/35';
+                  'bg-[#D92D20]/12 text-[#B42318] dark:text-red-300 border border-[#D92D20]/35';
                 timingLabel = delayMinutes > 0 ? `متأخر ${delayMinutes} د` : 'متأخر';
               } else if (isNearDelay) {
-                statusColor = '#E5A100';
+                statusColor = '#E8742A';
                 timingBadgeClasses =
-                  'bg-[#E5A100]/12 text-[#855C00] dark:text-amber-300 border border-[#E5A100]/45';
+                  'bg-[#E8742A]/12 text-[#C2410C] dark:text-orange-300 border border-[#E8742A]/40';
                 timingLabel = `متأخر ${delayMinutes} د`;
               }
 
@@ -356,22 +356,22 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                   key={trip.id}
                   type="button"
                   onClick={() => onSelectTrip && onSelectTrip(trip)}
-                  className="w-full text-right px-3.5 py-2 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6] transition-colors flex flex-col gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/25"
+                  className="w-full text-right px-3.5 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 border border-[#A9DDF5]/80 dark:border-slate-700 hover:border-[#4A9FD8] transition-colors flex flex-col gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25"
                 >
-                  {/* Line 1: Primary Bus Badge + Route + Explicit Timing Status & Exception Badges */}
+                  {/* Line 1: Navy Bus Badge + Route + Explicit Timing Status & Exception Badges */}
                   <div className="flex items-center justify-between gap-2.5 min-w-0 w-full">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="px-2 py-0.5 rounded-lg bg-[#2D0184] text-white font-mono text-[12px] font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded-lg bg-[#483878] text-white font-mono text-[12px] font-bold shrink-0">
                         {trip.busId || '—'}
                       </span>
                       {!isDelayedException && (
                         <span
-                          className="w-2 h-2 rounded-full bg-[#1E9E63] shrink-0 ring-2 ring-[#1E9E63]/20"
+                          className="w-2 h-2 rounded-full bg-[#22A06B] shrink-0 ring-2 ring-[#22A06B]/20"
                           aria-hidden="true"
                         />
                       )}
                       <span
-                        className="text-[13.5px] font-bold text-[#2D0184] dark:text-slate-100 truncate min-w-0"
+                        className="text-[13.5px] font-bold text-[#483878] dark:text-slate-100 truncate min-w-0"
                         title={routeLabel}
                       >
                         {routeLabel}
@@ -380,13 +380,13 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
 
                     <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                       {awaitingArrival && (
-                        <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold shrink-0 whitespace-nowrap bg-[#E5A100]/12 text-[#855C00] dark:text-amber-300 border border-[#E5A100]/40">
+                        <span className="px-2 py-0.5 rounded-full text-[11.5px] font-bold shrink-0 whitespace-nowrap bg-[#E5A100]/12 text-[#92400E] dark:text-amber-300 border border-[#E5A100]/35">
                           بانتظار تأكيد الوصول
                         </span>
                       )}
                       {hasConflict && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-bold shrink-0 whitespace-nowrap bg-[#D92D20]/10 text-[#D92D20] dark:text-red-300 border border-[#D92D20]/30"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-bold shrink-0 whitespace-nowrap bg-[#D92D20]/10 text-[#B42318] dark:text-red-300 border border-[#D92D20]/30"
                           title="يوجد تعارض مجدول في هذه الرحلة"
                         >
                           <AlertTriangle className="w-3 h-3 shrink-0" />
@@ -405,7 +405,7 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                   <div className="flex items-center gap-3 min-w-0 w-full">
                     <div className="flex items-center gap-2.5 min-w-0 shrink-0">
                       <span
-                        className="text-[13px] font-semibold text-[#1F1840] dark:text-slate-100 truncate w-[124px] text-right shrink-0"
+                        className="text-[13px] font-semibold text-[#1E293B] dark:text-slate-100 truncate w-[124px] text-right shrink-0"
                         title={trip.driverName || 'غير محدد'}
                       >
                         {shortDriver}
@@ -413,15 +413,15 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
 
                       <span
                         dir="ltr"
-                        className="font-mono tabular-nums text-[13px] font-bold text-[#2D0184] dark:text-slate-100 whitespace-nowrap shrink-0"
+                        className="font-mono tabular-nums text-[13px] font-bold text-[#2E2252] dark:text-slate-100 whitespace-nowrap shrink-0"
                       >
                         {trip.departureTime} – {trip.arrivalTime}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2.5 flex-1 min-w-0 py-0.5">
-                      {/* 10px Progress Bar (#E4DCF5 Track) with Compact Side-View DMTC Bus SVG */}
-                      <div className="relative flex-1 min-w-[70px] h-2.5 rounded-full bg-[#E4DCF5] dark:bg-slate-700 mx-8">
+                      {/* 10px Progress Bar (#DCD6EC Track) with Compact Side-View DMTC Bus SVG */}
+                      <div className="relative flex-1 min-w-[70px] h-2.5 rounded-full bg-[#DCD6EC] dark:bg-slate-700 mx-8">
                         <motion.div
                           className="h-full rounded-full"
                           style={{ backgroundColor: statusColor }}
@@ -507,19 +507,19 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                       {/* ETA + Progress Percentage or "لم تنطلق" */}
                       <div className="flex items-center gap-2 shrink-0">
                         {isCompleted ? (
-                          <span className="text-[12px] font-bold text-[#1E9E63] whitespace-nowrap">
+                          <span className="text-[12px] font-bold text-[#22A06B] whitespace-nowrap">
                             وصلت
                           </span>
                         ) : notDeparted ? (
                           <span
-                            className="text-[12px] font-semibold text-[#5B5670] dark:text-slate-300 font-mono tabular-nums whitespace-nowrap"
+                            className="text-[12px] font-semibold text-[#5B7083] dark:text-slate-300 font-mono tabular-nums whitespace-nowrap"
                             title={`موعد الوصول المتوقع: ${trip.arrivalTime}`}
                           >
                             ETA {trip.arrivalTime}
                           </span>
                         ) : (
                           <span
-                            className="text-[12px] font-bold text-[#2D0184] dark:text-[#9B84D6] font-mono tabular-nums whitespace-nowrap"
+                            className="text-[12px] font-bold text-[#483878] dark:text-[#A9DDF5] font-mono tabular-nums whitespace-nowrap"
                             title={`الوصول المتوقع: ${trip.arrivalTime}`}
                           >
                             متبقي {formatEtaRemaining(trip.remainingMinutes)}
@@ -527,11 +527,11 @@ export const AnimatedBusMovementCenter: React.FC<AnimatedBusMovementCenterProps>
                         )}
 
                         {notDeparted ? (
-                          <span className="px-2 py-0.5 rounded-md bg-[#E4DCF5]/70 dark:bg-slate-700 text-[#5B5670] dark:text-slate-200 text-[12px] font-bold whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-[#475569] dark:text-slate-200 text-[12px] font-bold whitespace-nowrap">
                             لم تنطلق
                           </span>
                         ) : (
-                          <span className="font-mono tabular-nums text-[14px] font-extrabold text-[#2D0184] dark:text-white whitespace-nowrap min-w-[38px] text-left">
+                          <span className="font-mono tabular-nums text-[14px] font-extrabold text-[#2E2252] dark:text-white whitespace-nowrap min-w-[38px] text-left">
                             {progressPercent}%
                           </span>
                         )}

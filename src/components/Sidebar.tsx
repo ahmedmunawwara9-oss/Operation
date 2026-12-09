@@ -1,7 +1,6 @@
 import React from 'react';
 import {
-  PieChart,
-  Activity,
+  Home,
   Bus,
   Calendar,
   Bell,
@@ -31,26 +30,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const getNavBtnClass = (isActive: boolean) =>
     isActive
-      ? 'bg-[#2D0184] text-white shadow-sm font-bold'
-      : 'text-[#1F1840] dark:text-slate-200 hover:text-[#2D0184] dark:hover:text-white hover:bg-[#F4F0FB] dark:hover:bg-slate-800 font-semibold';
+      ? 'bg-[#E8742A] text-white shadow-sm font-bold'
+      : 'text-[#1E293B] dark:text-slate-200 hover:text-[#483878] dark:hover:text-white hover:bg-[#A9DDF5]/25 dark:hover:bg-slate-800 font-semibold';
 
   return (
-    <aside className="fixed bottom-0 left-0 right-0 z-40 flex flex-row items-center justify-around bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-md border-t border-[#DDD6EE] dark:border-slate-700 rounded-t-2xl px-1.5 py-1.5 shadow-lg md:static md:w-[104px] md:flex-col md:justify-between md:rounded-2xl md:border md:p-2.5 md:shadow-sm shrink-0 select-none">
+    <aside className="fixed bottom-0 left-0 right-0 z-40 flex flex-row items-center justify-around bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-md border-t border-[#A9DDF5] dark:border-slate-700 rounded-t-2xl px-1.5 py-1.5 shadow-lg md:static md:w-[104px] md:flex-col md:justify-between md:rounded-2xl md:border md:p-2.5 md:shadow-sm shrink-0 select-none">
       {/* Navigation Buttons */}
       <nav aria-label="التنقل الرئيسي" className="w-full flex flex-row md:flex-col items-stretch justify-around md:justify-start gap-1 md:gap-2">
-        {/* 1. الإحصائيات (Default Main Tab) */}
-        <button
-          type="button"
-          onClick={() => onSelectTab('statistics')}
-          className={`flex-1 md:flex-none md:w-full py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer text-center ${getNavBtnClass(
-            activeTab === 'statistics'
-          )}`}
-        >
-          <PieChart className="w-6 h-6 shrink-0" />
-          <span className="text-[13px] leading-tight whitespace-nowrap">الإحصائيات</span>
-        </button>
-
-        {/* 2. التشغيل اليومي */}
+        {/* 1. العمليات */}
         <button
           type="button"
           onClick={() => onSelectTab('dashboard')}
@@ -58,8 +45,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             activeTab === 'dashboard'
           )}`}
         >
-          <Activity className="w-6 h-6 shrink-0" />
-          <span className="text-[12px] leading-tight whitespace-nowrap">التشغيل اليومي</span>
+          <Home className="w-6 h-6 shrink-0" />
+          <span className="text-[13px] leading-tight whitespace-nowrap">العمليات</span>
         </button>
 
         {/* 2. الحافلات */}
@@ -140,7 +127,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onOpenImport}
-          className="flex-1 md:flex-none md:w-full py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-colors font-semibold text-[#2D0184] dark:text-[#9B84D6] hover:text-[#2D0184] hover:bg-[#E4DCF5] dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 bg-[#F4F0FB] dark:bg-slate-800/70 cursor-pointer text-center"
+          className="flex-1 md:flex-none md:w-full py-2.5 px-1.5 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-colors font-semibold text-[#2E2252] dark:text-[#A9DDF5] hover:text-[#E8742A] hover:bg-[#A9DDF5]/20 dark:hover:bg-slate-800 border border-[#A9DDF5] dark:border-slate-700 bg-[#F7FBFE] dark:bg-slate-800/70 cursor-pointer text-center"
           title="استيراد وتحديث جدول إكسل"
         >
           <FileSpreadsheet className="w-6 h-6 shrink-0" />
@@ -149,8 +136,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Bottom Status Indicator: النظام يعمل (Desktop sidebar only) */}
-      <div className="hidden md:flex w-full mt-4 pt-3 border-t border-[#E8E3F3] dark:border-slate-700 items-center justify-center gap-1.5 text-[#1E9E63] dark:text-emerald-400 font-bold text-[13px]">
-        <span className="w-2.5 h-2.5 rounded-full bg-[#1E9E63] shrink-0" aria-hidden="true" />
+      <div className="hidden md:flex w-full mt-4 pt-3 border-t border-[#A9DDF5]/60 dark:border-slate-700 items-center justify-center gap-1.5 text-[#22A06B] dark:text-emerald-400 font-bold text-[13px]">
+        <span className="w-2.5 h-2.5 rounded-full bg-[#22A06B] shrink-0" aria-hidden="true" />
         <span className="whitespace-nowrap">النظام يعمل</span>
       </div>
     </aside>

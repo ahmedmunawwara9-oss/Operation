@@ -74,18 +74,18 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
     <section className="w-full card-white rounded-2xl p-4 sm:p-5 select-none flex flex-col gap-4">
       {/* Compact Header */}
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[16px] font-bold text-[#2D0184] dark:text-slate-100">
+        <h2 className="text-[16px] font-bold text-[#483878] dark:text-slate-100">
           الرحلات القادمة
         </h2>
-        <span className="text-[13px] font-mono font-bold text-[#2D0184] dark:text-[#9B84D6] bg-[#F4F0FB] dark:bg-slate-800 px-2.5 py-0.5 rounded-full border border-[#DDD6EE] dark:border-slate-700">
+        <span className="text-[13px] font-mono font-bold text-[#483878] dark:text-[#A9DDF5] bg-[#EEF2F7] dark:bg-slate-800 px-2.5 py-0.5 rounded-full border border-[#CBD5E1] dark:border-slate-700">
           {allUpcomingTrips.length}
         </span>
       </div>
 
       {/* Compact Empty State or Clean List */}
       {upcomingTrips.length === 0 ? (
-        <div className="flex items-center gap-2 py-2 text-[13px] font-medium text-[#5B5670] dark:text-slate-300">
-          <Clock className="w-4 h-4 text-[#2E76C1] shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 py-2 text-[13px] font-medium text-[#444444] dark:text-slate-300">
+          <Clock className="w-4 h-4 text-[#4A9FD8] shrink-0" aria-hidden="true" />
           <span>لا توجد رحلات قادمة حالياً</span>
         </div>
       ) : (
@@ -101,27 +101,27 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                 (isNear || isDueNow) && !departed && isTripUnassigned(trip);
 
               let rowStyle =
-                'bg-[#F6F3FB] dark:bg-slate-800/70 border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6]';
+                'bg-[#F7FBFE] dark:bg-slate-800/70 border-[#A9DDF5]/80 dark:border-slate-700 hover:border-[#4A9FD8]';
               let badgeStyle =
-                'bg-[#F4F0FB] dark:bg-slate-800 text-[#2D0184] dark:text-slate-200 border-[#DDD6EE] dark:border-slate-600 font-bold';
+                'bg-[#EEF2F7] dark:bg-slate-800 text-[#334155] dark:text-slate-200 border-[#CBD5E1] dark:border-slate-600 font-bold';
               let badgeText = '';
 
               if (isDueNow) {
                 rowStyle =
-                  'bg-[#2E76C1]/10 dark:bg-[#2E76C1]/20 border-[#2E76C1]/65';
+                  'bg-[#4A9FD8]/12 dark:bg-[#4A9FD8]/20 border-[#2E7CF6]/70';
                 badgeStyle =
-                  'bg-[#2E76C1]/15 text-[#2E76C1] dark:text-blue-300 border-[#2E76C1]/45 font-bold';
+                  'bg-[#2E7CF6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#2E7CF6]/45 font-bold';
                 badgeText = departed ? 'انطلقت الآن' : 'حان وقت الانطلاق';
               } else if (isNear) {
                 rowStyle =
                   'bg-[#E5A100]/10 dark:bg-[#E5A100]/15 border-[#E5A100]/45';
                 badgeStyle =
-                  'bg-[#E5A100]/15 text-[#855C00] dark:text-amber-300 border-[#E5A100]/45 font-mono tabular-nums font-bold';
+                  'bg-[#E5A100]/18 text-[#92400E] dark:text-[#FDE68A] border-[#E5A100]/45 font-mono tabular-nums font-bold';
                 badgeText = `تنطلق بعد ${formatCountdownMMSS(diffMs)}`;
               } else {
                 const totalMinutes = Math.max(1, Math.ceil(diffMs / 60000));
                 badgeStyle =
-                  'bg-[#F4F0FB] dark:bg-slate-800 text-[#2D0184] dark:text-slate-200 border-[#DDD6EE] dark:border-slate-600 font-bold';
+                  'bg-[#EEF2F7] dark:bg-slate-800 text-[#334155] dark:text-slate-200 border-[#CBD5E1] dark:border-slate-600 font-bold';
                 badgeText = `تنطلق بعد ${totalMinutes} د`;
               }
 
@@ -142,33 +142,33 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   onClick={() => onSelectTrip && onSelectTrip(trip)}
-                  className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer flex flex-col gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/25 dark:focus-visible:ring-[#9B84D6]/35 ${rowStyle}`}
+                  className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer flex flex-col gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25 dark:focus-visible:ring-[#A9DDF5]/35 ${rowStyle}`}
                 >
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="font-mono text-[13px] font-bold text-[#2D0184] dark:text-slate-100 shrink-0">
+                      <span className="font-mono text-[13px] font-bold text-[#483878] dark:text-slate-100 shrink-0">
                         {hasBus ? trip.busId : 'غير محدد'}
                       </span>
                       <span
-                        className="text-[13px] font-semibold text-[#1F1840] dark:text-slate-200 truncate"
+                        className="text-[13px] font-semibold text-[#444444] dark:text-slate-200 truncate"
                         title={trip.destination}
                       >
                         {trip.destination}
                       </span>
                     </div>
 
-                    <span className="font-mono tabular-nums text-[13px] font-bold text-[#2D0184] dark:text-slate-100 shrink-0">
+                    <span className="font-mono tabular-nums text-[13px] font-bold text-[#483878] dark:text-slate-100 shrink-0">
                       {trip.departureTime}
                     </span>
                   </div>
 
                   {/* Subtitle Line: Route (Origin ← Destination) + Driver Name */}
-                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#5B5670] dark:text-slate-300 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#5B7083] dark:text-slate-300 min-w-0">
                     <span className="truncate" title={routeSummary}>
                       {routeSummary}
                     </span>
                     <span
-                      className="font-semibold text-[#2D0184] dark:text-slate-200 shrink-0 truncate max-w-[130px]"
+                      className="font-semibold text-[#483878] dark:text-slate-200 shrink-0 truncate max-w-[130px]"
                       title={trip.driverName || 'غير محدد'}
                     >
                       {shortDriver}
@@ -183,7 +183,7 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {trip.conflicts && trip.conflicts.length > 0 && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#D92D20]/10 text-[#D92D20] dark:text-red-300 border border-[#D92D20]/30"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#D92D20]/10 text-[#B42318] dark:text-red-300 border border-[#D92D20]/30"
                           title="يوجد تعارض مجدول في هذه الرحلة"
                         >
                           <AlertTriangle className="w-3 h-3 shrink-0" />
@@ -193,7 +193,7 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
 
                       {unassignedNear && (
                         <span
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#D92D20]/12 text-[#D92D20] dark:text-red-300 border border-[#D92D20]/35"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-bold bg-[#D92D20]/12 text-[#B42318] dark:text-red-300 border border-[#D92D20]/35"
                           title="الرحلة تقترب من الإقلاع بدون حافلة أو سائق مسندين"
                         >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -211,16 +211,16 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
 
       {/* Footer: Recently Departed Log ("انطلقت مؤخراً") */}
       {recentlyDepartedTrips.length > 0 && (
-        <div className="pt-3 border-t border-[#E8E3F3] dark:border-slate-700/80">
+        <div className="pt-3 border-t border-[#A9DDF5]/50 dark:border-slate-700/80">
           <button
             type="button"
             onClick={() => setShowRecentlyDeparted((prev) => !prev)}
-            className="w-full flex items-center justify-between text-[13px] font-bold text-[#2D0184] dark:text-[#9B84D6] hover:text-[#5B33B8] dark:hover:text-white hover:bg-[#F6F3FB] dark:hover:bg-slate-800/70 transition-colors cursor-pointer px-3 py-2 rounded-xl border border-[#DDD6EE] dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/25 dark:focus-visible:ring-[#9B84D6]/35"
+            className="w-full flex items-center justify-between text-[13px] font-bold text-[#483878] dark:text-[#A9DDF5] hover:text-[#31037F] dark:hover:text-white hover:bg-[#F7FBFE] dark:hover:bg-slate-800/70 transition-colors cursor-pointer px-3 py-2 rounded-xl border border-[#D9D3E8] dark:border-slate-700 bg-white/70 dark:bg-slate-800/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25 dark:focus-visible:ring-[#A9DDF5]/35"
           >
             <span className="inline-flex items-center gap-1.5">
-              <History className="w-4 h-4 text-[#1E9E63]" />
+              <History className="w-4 h-4 text-[#22A06B]" />
               <span>انطلقت مؤخراً</span>
-              <span className="px-2 py-0.5 rounded-full text-[12px] font-mono bg-[#1E9E63]/10 text-[#1E9E63] border border-[#1E9E63]/30">
+              <span className="px-2 py-0.5 rounded-full text-[12px] font-mono bg-[#22A06B]/10 text-[#22A06B] border border-[#22A06B]/30">
                 {recentlyDepartedTrips.length}
               </span>
             </span>
@@ -246,18 +246,18 @@ export const UpcomingDeparturesBoard: React.FC<UpcomingDeparturesBoardProps> = (
                       type="button"
                       key={trip.id}
                       onClick={() => onSelectTrip && onSelectTrip(trip)}
-                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F6F3FB] dark:bg-slate-800/70 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 border border-[#DDD6EE] dark:border-slate-700 text-right text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/25"
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#F7FBFE] dark:bg-slate-800/70 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 border border-[#A9DDF5]/60 dark:border-slate-700 text-right text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/25"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="inline-flex items-center gap-1 font-mono font-bold text-[#2D0184] dark:text-slate-100 shrink-0">
-                          <Bus className="w-3.5 h-3.5 text-[#2E76C1]" />
+                        <span className="inline-flex items-center gap-1 font-mono font-bold text-[#483878] dark:text-slate-100 shrink-0">
+                          <Bus className="w-3.5 h-3.5 text-[#4A9FD8]" />
                           {trip.busId}
                         </span>
-                        <span className="text-[#5B5670] dark:text-slate-300 truncate" title={trip.destination}>
+                        <span className="text-[#444444] dark:text-slate-300 truncate" title={trip.destination}>
                           {trip.destination}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums font-bold text-[#1E9E63] text-[12px] shrink-0">
+                      <span className="font-mono tabular-nums font-bold text-[#22A06B] text-[12px] shrink-0">
                         {trip.actualDepartureTime || trip.departureTime}
                       </span>
                     </button>

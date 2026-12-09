@@ -57,11 +57,11 @@ export const TripHoverTooltip: React.FC<TripHoverTooltipProps> = ({ hovered }) =
         top: `${y}px`,
         transform: placeBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
       }}
-      className="fixed z-50 w-72 pointer-events-none rounded-2xl bg-white/98 dark:bg-[#0F172A]/98 backdrop-blur-md border border-[#DDD6EE] dark:border-slate-600 shadow-xl p-3 text-right transition-opacity duration-150"
+      className="fixed z-50 w-72 pointer-events-none rounded-2xl bg-white/98 dark:bg-[#0F172A]/98 backdrop-blur-md border border-[#A9DDF5] dark:border-slate-600 shadow-xl p-3 text-right transition-opacity duration-150"
     >
       {/* Header: Trip Number + Status Badge */}
-      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E8E3F3] dark:border-slate-700">
-        <span className="font-mono text-xs font-black text-[#2D0184] dark:text-slate-100 truncate">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#A9DDF5]/60 dark:border-slate-700">
+        <span className="font-mono text-xs font-black text-[#483878] dark:text-slate-100 truncate">
           {trip.tripNumber}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
@@ -75,7 +75,7 @@ export const TripHoverTooltip: React.FC<TripHoverTooltipProps> = ({ hovered }) =
             <span>{statusMeta.label}</span>
           </span>
           {isAwaitingArrivalConfirmation(trip) && (
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E5A100]/12 text-[#855C00] dark:text-amber-300 border border-[#E5A100]/35 whitespace-nowrap">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#E5A100]/12 text-[#92400E] dark:text-amber-300 border border-[#E5A100]/35 whitespace-nowrap">
               بانتظار تأكيد الوصول
             </span>
           )}
@@ -83,7 +83,7 @@ export const TripHoverTooltip: React.FC<TripHoverTooltipProps> = ({ hovered }) =
             (trip.status === 'completed_scheduled' || trip.status === 'completed_actual') && (
               <span
                 title="حُسبت من الجدول المستورد"
-                className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#1E9E63]/10 text-[#1E9E63] dark:text-emerald-300 border border-[#1E9E63]/30 whitespace-nowrap"
+                className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#22A06B]/10 text-[#22A06B] dark:text-emerald-300 border border-[#22A06B]/30 whitespace-nowrap"
               >
                 منجزة تلقائياً
               </span>
@@ -94,38 +94,38 @@ export const TripHoverTooltip: React.FC<TripHoverTooltipProps> = ({ hovered }) =
       {/* Body: Bus ID, Driver Name, Time & Route */}
       <div className="space-y-1.5 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[#5B5670] dark:text-slate-300 font-semibold">
-            <Bus className="w-3.5 h-3.5 text-[#2E76C1] shrink-0" />
+          <div className="flex items-center gap-1.5 text-[#444444] dark:text-slate-300 font-semibold">
+            <Bus className="w-3.5 h-3.5 text-[#4A9FD8] shrink-0" />
             <span>رقم الحافلة:</span>
           </div>
-          <span className="font-mono font-black text-[#1F1840] dark:text-slate-100">
+          <span className="font-mono font-black text-[#483878] dark:text-slate-100">
             {trip.busId || 'غير محدد'}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[#5B5670] dark:text-slate-300 font-semibold shrink-0">
-            <User className="w-3.5 h-3.5 text-[#FC6801] shrink-0" />
+          <div className="flex items-center gap-1.5 text-[#444444] dark:text-slate-300 font-semibold shrink-0">
+            <User className="w-3.5 h-3.5 text-[#E8742A] shrink-0" />
             <span>اسم السائق:</span>
           </div>
-          <span className="font-bold text-[#1F1840] dark:text-slate-100 truncate">
+          <span className="font-bold text-[#483878] dark:text-slate-100 truncate">
             {trip.driverName || 'غير محدد'}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[#5B5670] dark:text-slate-300 font-semibold shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#2E76C1] shrink-0" />
+          <div className="flex items-center gap-1.5 text-[#444444] dark:text-slate-300 font-semibold shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#4A9FD8] shrink-0" />
             <span>الوقت:</span>
           </div>
-          <span className="font-mono font-bold text-[#1F1840] dark:text-slate-200 tabular-nums" dir="ltr">
+          <span className="font-mono font-bold text-[#483878] dark:text-slate-200 tabular-nums" dir="ltr">
             {trip.departureTime} - {trip.arrivalTime}
           </span>
         </div>
 
-        <div className="flex items-start gap-1.5 pt-0.5 text-[#5B5670] dark:text-slate-300">
-          <Navigation className="w-3.5 h-3.5 text-[#2E76C1] shrink-0 mt-0.5" />
-          <span className="font-semibold text-[#1F1840] dark:text-slate-200 line-clamp-1">
+        <div className="flex items-start gap-1.5 pt-0.5 text-[#444444] dark:text-slate-300">
+          <Navigation className="w-3.5 h-3.5 text-[#4A9FD8] shrink-0 mt-0.5" />
+          <span className="font-semibold text-[#483878] dark:text-slate-200 line-clamp-1">
             {routeLabel}
           </span>
         </div>

@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   Check,
   Calendar,
-  Download,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import {
@@ -22,7 +21,6 @@ import {
   classifyImportedTripStatus,
   applyImportedTripClassification,
   mergeTrips,
-  downloadSampleExcelTemplate,
   MergeTripsMode,
   MergeTripsResult,
 } from '../services/excelParser';
@@ -65,7 +63,6 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
     departureTime: '',
     arrivalTime: '',
     tripDate: '',
-    tripType: '',
     route: '',
     passengerCount: '',
     plateNumber: '',
@@ -84,7 +81,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   const [mergeMode, setMergeMode] = useState<MergeTripsMode>('skip');
   const [importSummary, setImportSummary] = useState<Pick<
     MergeTripsResult,
-    'added' | 'skipped' | 'updated' | 'replacedCount' | 'duplicatesInFile'
+    'added' | 'skipped' | 'updated' | 'duplicatesInFile'
   > | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -189,8 +186,8 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   };
 
   const handleProceedToPreview = () => {
-    if (!mapping.departureTime) {
-      setErrorMsg('يجب تعيين عمود الوقت (وقت الانطلاق) على الأقل للمتابعة.');
+    if (!mapping.departureTime || !mapping.arrivalTime) {
+      setErrorMsg('يجب تعيين عمود وقت الانطلاق ووقت الوصول على الأقل للمتابعة.');
       return;
     }
     setErrorMsg(null);
@@ -256,7 +253,6 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         added: summary.added,
         skipped: summary.skipped,
         updated: summary.updated,
-        replacedCount: summary.replacedCount,
         duplicatesInFile: summary.duplicatesInFile,
       });
     } else {
@@ -286,76 +282,70 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
 
   const validCount = previews.filter((p) => !p.isExcluded && p.isValid).length;
   const invalidCount = previews.filter((p) => !p.isValid).length;
-  const missingDateCount = previews.filter((p) =>
-    p.errors.some((e) => e.includes('التاريخ'))
-  ).length;
-  const emptyTypeCount = previews.filter((p) =>
-    p.errors.some((e) => e.includes('نوع المقطع'))
-  ).length;
   const dateWarningCount = previews.filter((p) =>
     p.warnings.includes('تعذّر قراءة تاريخ هذا الصف، تم استخدام تاريخ التشغيل')
   ).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D0184]/45 dark:bg-slate-950/75 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-4xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-700 rounded-2xl shadow-lg flex flex-col max-h-[90vh] overflow-hidden text-[#1F1840] dark:text-slate-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#483878]/45 dark:bg-slate-950/75 backdrop-blur-xs animate-fadeIn">
+      <div className="w-full max-w-4xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-700 rounded-2xl shadow-lg flex flex-col max-h-[90vh] overflow-hidden text-[#444444] dark:text-slate-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-[#DDD6EE] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60">
+        <div className="flex items-center justify-between p-5 border-b border-[#A9DDF5] dark:border-slate-700 bg-[#F7FBFE] dark:bg-slate-900/60">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#2D0184] flex items-center justify-center text-white shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[#483878] flex items-center justify-center text-white shadow-sm">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-black text-[#2D0184] dark:text-white">
+              <h2 className="text-base sm:text-lg font-black text-[#483878] dark:text-white">
                 استيراد جدول الرحلات من ملف Excel / CSV
               </h2>
-              <p className="text-xs text-[#5B5670] dark:text-slate-300 font-medium">
+              <p className="text-xs text-[#444444] dark:text-slate-300 font-medium">
                 معالجة ذكية ومطابقة تلقائية لأسطول درة المنورة للنقليات
               </p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="p-2 rounded-xl text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Steps */}
-        <div className="flex items-center justify-center gap-6 py-3 bg-white dark:bg-[#131C31] border-b border-[#E8E3F3] dark:border-slate-700 text-xs font-bold">
+        <div className="flex items-center justify-center gap-6 py-3 bg-white dark:bg-[#131C31] border-b border-[#A9DDF5]/60 dark:border-slate-700 text-xs font-bold">
           <div
             className={`flex items-center gap-1.5 ${
-              step === 'upload' ? 'text-[#2D0184] dark:text-[#E4DCF5]' : 'text-[#1E9E63] dark:text-emerald-400'
+              step === 'upload' ? 'text-[#E8742A]' : 'text-[#22A06B] dark:text-emerald-400'
             }`}
           >
-            <span className="w-6 h-6 rounded-full bg-[#F6F3FB] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
+            <span className="w-6 h-6 rounded-full bg-[#F7FBFE] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
               1
             </span>
             <span>اختيار الملف</span>
           </div>
-          <span className="text-[#9B84D6] dark:text-slate-600">←</span>
+          <span className="text-[#A9DDF5] dark:text-slate-600">←</span>
           <div
             className={`flex items-center gap-1.5 ${
               step === 'mapping'
-                ? 'text-[#2D0184] dark:text-[#E4DCF5]'
+                ? 'text-[#E8742A]'
                 : step === 'preview'
-                ? 'text-[#1E9E63] dark:text-emerald-400'
-                : 'text-[#5B5670] dark:text-slate-400'
+                ? 'text-[#22A06B] dark:text-emerald-400'
+                : 'text-[#444444] dark:text-slate-400'
             }`}
           >
-            <span className="w-6 h-6 rounded-full bg-[#F6F3FB] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
+            <span className="w-6 h-6 rounded-full bg-[#F7FBFE] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
               2
             </span>
             <span>مطابقة الأعمدة</span>
           </div>
-          <span className="text-[#9B84D6] dark:text-slate-600">←</span>
+          <span className="text-[#A9DDF5] dark:text-slate-600">←</span>
           <div
             className={`flex items-center gap-1.5 ${
-              step === 'preview' ? 'text-[#2D0184] dark:text-[#E4DCF5]' : 'text-[#5B5670] dark:text-slate-400'
+              step === 'preview' ? 'text-[#E8742A]' : 'text-[#444444] dark:text-slate-400'
             }`}
           >
-            <span className="w-6 h-6 rounded-full bg-[#F6F3FB] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
+            <span className="w-6 h-6 rounded-full bg-[#F7FBFE] dark:bg-slate-800 flex items-center justify-center font-mono text-xs border border-current">
               3
             </span>
             <span>المعاينة والاعتماد</span>
@@ -374,20 +364,17 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         <div className="p-6 overflow-y-auto flex-1">
           {importSummary ? (
             <div className="py-10 px-6 text-center space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#1E9E63]/15 dark:bg-emerald-950/60 text-[#1E9E63] dark:text-emerald-400 flex items-center justify-center mx-auto border border-[#1E9E63]/30">
+              <div className="w-16 h-16 rounded-2xl bg-[#22A06B]/15 dark:bg-emerald-950/60 text-[#22A06B] dark:text-emerald-400 flex items-center justify-center mx-auto border border-[#22A06B]/30">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-lg font-black text-[#2D0184] dark:text-white">
+              <h3 className="text-lg font-black text-[#483878] dark:text-white">
                 تم استيراد ودمج جدول الرحلات بنجاح
               </h3>
-              <p className="text-sm font-bold text-[#1E9E63] dark:text-emerald-400 bg-[#1E9E63]/10 dark:bg-emerald-950/40 border border-[#1E9E63]/30 rounded-2xl py-3 px-5 inline-block">
-                تمت إضافة {importSummary.added} رحلة
-                {importSummary.replacedCount > 0 ? `، واستبدال ${importSummary.replacedCount} سجل ضمن الفترة` : ''}
-                {importSummary.skipped > 0 ? `، وتخطي ${importSummary.skipped} مكررة` : ''}
-                {importSummary.updated > 0 ? `، وتحديث ${importSummary.updated}` : ''}
+              <p className="text-sm font-bold text-[#22A06B] dark:text-emerald-400 bg-[#22A06B]/10 dark:bg-emerald-950/40 border border-[#22A06B]/30 rounded-2xl py-3 px-5 inline-block">
+                تمت إضافة {importSummary.added} رحلة، وتخطي {importSummary.skipped} مكررة، وتحديث {importSummary.updated}
               </p>
               {importSummary.duplicatesInFile > 0 && (
-                <p className="text-xs text-[#5B5670] dark:text-slate-300 font-semibold">
+                <p className="text-xs text-[#444444] dark:text-slate-300 font-semibold">
                   كما تم تجاهل {importSummary.duplicatesInFile} رحلة مكررة داخل نفس الملف والاحتفاظ بأول سجل لها.
                 </p>
               )}
@@ -405,7 +392,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     handleFileUpload(e.dataTransfer.files[0]);
                   }
                 }}
-                className="border-2 border-dashed border-[#2E76C1]/60 dark:border-slate-600 hover:border-[#2D0184] rounded-2xl p-10 text-center bg-[#F6F3FB] dark:bg-slate-800/60 hover:bg-[#F4F0FB] dark:hover:bg-slate-800 transition-all cursor-pointer group"
+                className="border-2 border-dashed border-[#4A9FD8]/60 dark:border-slate-600 hover:border-[#E8742A] rounded-2xl p-10 text-center bg-[#F7FBFE] dark:bg-slate-800/60 hover:bg-[#EEF7FC] dark:hover:bg-slate-800 transition-all cursor-pointer group"
               >
                 <input
                   type="file"
@@ -419,35 +406,21 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                   className="hidden"
                 />
 
-                <div className="w-16 h-16 rounded-2xl bg-[#E4DCF5] dark:bg-slate-700/70 text-[#2D0184] dark:text-[#E4DCF5] flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 rounded-2xl bg-[#A9DDF5]/40 dark:bg-slate-700/70 text-[#483878] dark:text-[#A9DDF5] flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                   <Upload className="w-8 h-8" />
                 </div>
 
-                <h3 className="text-base font-black text-[#2D0184] dark:text-white mb-1">
+                <h3 className="text-base font-black text-[#483878] dark:text-white mb-1">
                   اسحب وأفلت ملف إكسل هنا أو انقر لتصفح الجهاز
                 </h3>
-                <p className="text-xs text-[#5B5670] dark:text-slate-300 mb-4 font-medium">
+                <p className="text-xs text-[#444444] dark:text-slate-300 mb-4 font-medium">
                   يدعم صيغ .xlsx و .xls و .csv مع كشف فوري لأسماء الأعمدة باللغة العربية والإنجليزية
                 </p>
 
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#131C31] text-xs font-bold text-[#2D0184] dark:text-slate-100 border border-[#DDD6EE] dark:border-slate-700 shadow-sm">
-                  <FileText className="w-4 h-4 text-[#FC6801]" />
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#131C31] text-xs font-bold text-[#483878] dark:text-slate-100 border border-[#A9DDF5] dark:border-slate-700 shadow-sm">
+                  <FileText className="w-4 h-4 text-[#E8742A]" />
                   <span>تحديد ملف جدول الرحلات</span>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F4F0FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 text-xs">
-                <span className="font-bold text-[#2D0184] dark:text-slate-200">
-                  تحتاج إلى ملف جاهز للتعبئة؟ يتضمن النموذج: التاريخ، نوع المقطع، رقم الرحلة، الوقت، الحافلة، السائق، المسار.
-                </span>
-                <button
-                  type="button"
-                  onClick={downloadSampleExcelTemplate}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2D0184] hover:bg-[#5B33B8] text-white font-bold shrink-0 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>تحميل نموذج Excel</span>
-                </button>
               </div>
             </div>
           )}
@@ -455,13 +428,13 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
           {step === 'mapping' && (
             <div className="space-y-4">
               {sheetNames.length > 1 && (
-                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700">
-                  <Layers className="w-4 h-4 text-[#2E76C1]" />
-                  <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100">ورقة العمل (Sheet):</span>
+                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700">
+                  <Layers className="w-4 h-4 text-[#4A9FD8]" />
+                  <span className="text-xs font-bold text-[#483878] dark:text-slate-100">ورقة العمل (Sheet):</span>
                   <select
                     value={selectedSheet}
                     onChange={(e) => handleSheetChange(e.target.value)}
-                    className="bg-white dark:bg-[#131C31] text-xs font-bold text-[#1F1840] dark:text-slate-100 px-3 py-1.5 rounded-lg border border-[#DDD6EE] dark:border-slate-700 outline-none"
+                    className="bg-white dark:bg-[#131C31] text-xs font-bold text-[#483878] dark:text-slate-100 px-3 py-1.5 rounded-lg border border-[#A9DDF5] dark:border-slate-700 outline-none"
                   >
                     {sheetNames.map((sheet) => (
                       <option key={sheet} value={sheet}>
@@ -472,16 +445,16 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-xs text-[#5B5670] dark:text-slate-300 font-semibold">
-                <p>الملف: <strong className="text-[#2D0184] dark:text-white">{fileName}</strong> ({rawRows.length} صف)</p>
+              <div className="flex items-center justify-between text-xs text-[#444444] dark:text-slate-300 font-semibold">
+                <p>الملف: <strong className="text-[#483878] dark:text-white">{fileName}</strong> ({rawRows.length} صف)</p>
                 <p>تأكد من مطابقة حقول الرحلات الأساسية</p>
               </div>
 
               {/* Operation Date & 00:00-24:00 Day Rule */}
-              <div className="p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Calendar className="w-4 h-4 text-[#2E76C1] shrink-0" />
-                  <label htmlFor="excel-operation-date" className="text-xs font-bold text-[#2D0184] dark:text-slate-100 whitespace-nowrap">
+                  <Calendar className="w-4 h-4 text-[#4A9FD8] shrink-0" />
+                  <label htmlFor="excel-operation-date" className="text-xs font-bold text-[#483878] dark:text-slate-100 whitespace-nowrap">
                     تاريخ التشغيل:
                   </label>
                   <input
@@ -489,19 +462,19 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     type="date"
                     value={operationDate}
                     onChange={(e) => setOperationDate(e.target.value)}
-                    className="bg-white dark:bg-[#131C31] text-xs font-bold font-mono text-[#1F1840] dark:text-slate-100 px-3 py-1.5 rounded-xl border border-[#DDD6EE] dark:border-slate-700 outline-none focus:border-[#2E76C1]"
+                    className="bg-white dark:bg-[#131C31] text-xs font-bold font-mono text-[#483878] dark:text-slate-100 px-3 py-1.5 rounded-xl border border-[#A9DDF5] dark:border-slate-700 outline-none focus:border-[#4A9FD8]"
                   />
-                  <span className="text-xs font-semibold text-[#2E76C1] dark:text-[#9B84D6]">
+                  <span className="text-xs font-semibold text-[#4A9FD8] dark:text-[#A9DDF5]">
                     (اليوم: 12:00 ص – 00:00 ليلاً)
                   </span>
                 </div>
 
-                <label className="flex items-center gap-2 text-xs font-semibold text-[#5B5670] dark:text-slate-200 cursor-pointer select-none">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#444444] dark:text-slate-200 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={afterMidnightNextDay}
                     onChange={(e) => setAfterMidnightNextDay(e.target.checked)}
-                    className="rounded accent-[#2D0184] cursor-pointer"
+                    className="rounded accent-[#E8742A] cursor-pointer"
                   />
                   <span>ترحيل رحلات ما قبل 06:00 ص لليوم التالي</span>
                 </label>
@@ -510,29 +483,28 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               {/* Mapping Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
-                  { key: 'tripDate', label: 'التاريخ (التاريخ)', required: false },
-                  { key: 'tripType', label: 'نوع المقطع (مثل: مزارات المدينة)', required: false },
-                  { key: 'tripNumber', label: 'رقم الرحلة', required: false },
-                  { key: 'departureTime', label: 'الوقت / وقت الانطلاق *', required: true },
-                  { key: 'busId', label: 'الحافلة', required: false },
-                  { key: 'driverName', label: 'السائق', required: false },
-                  { key: 'route', label: 'المسار / الخط', required: false },
-                  { key: 'arrivalTime', label: 'وقت الوصول (اختياري)', required: false },
-                  { key: 'origin', label: 'نقطة الانطلاق', required: false },
-                  { key: 'destination', label: 'الوجهة', required: false },
+                  { key: 'tripNumber', label: 'رقم الرحلة *', required: true },
+                  { key: 'busId', label: 'رقم الحافلة *', required: true },
+                  { key: 'driverName', label: 'اسم السائق *', required: true },
+                  { key: 'origin', label: 'نقطة الانطلاق *', required: true },
+                  { key: 'destination', label: 'الوجهة *', required: true },
+                  { key: 'departureTime', label: 'وقت الانطلاق *', required: true },
+                  { key: 'arrivalTime', label: 'وقت الوصول *', required: true },
                   { key: 'actualArrivalTime', label: 'وقت الوصول الفعلي (أولوية على المجدول)', required: false },
                   { key: 'actualDepartureTime', label: 'وقت الانطلاق الفعلي', required: false },
+                  { key: 'tripDate', label: 'تاريخ الرحلة', required: false },
+                  { key: 'route', label: 'المسار / الخط', required: false },
                   { key: 'passengerCount', label: 'عدد الركاب', required: false },
                   { key: 'plateNumber', label: 'رقم اللوحة', required: false },
                   { key: 'notes', label: 'ملاحظات', required: false },
                 ].map((field) => (
                   <div
                     key={field.key}
-                    className="p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 flex items-center justify-between gap-3"
+                    className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 flex items-center justify-between gap-3"
                   >
                     <div>
-                      <span className="text-xs font-bold text-[#2D0184] dark:text-slate-100 block">{field.label}</span>
-                      <span className="text-xs text-[#5B5670] dark:text-slate-400">
+                      <span className="text-xs font-bold text-[#483878] dark:text-slate-100 block">{field.label}</span>
+                      <span className="text-xs text-[#444444] dark:text-slate-400">
                         {field.required ? 'حقل رئيسي' : 'حقل اختياري'}
                       </span>
                     </div>
@@ -542,10 +514,10 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                       onChange={(e) =>
                         setMapping({ ...mapping, [field.key]: e.target.value })
                       }
-                      className={`text-xs text-[#1F1840] dark:text-slate-100 font-semibold px-2.5 py-1.5 rounded-xl border outline-none bg-white dark:bg-[#131C31] max-w-[180px] ${
+                      className={`text-xs text-[#483878] dark:text-slate-100 font-semibold px-2.5 py-1.5 rounded-xl border outline-none bg-white dark:bg-[#131C31] max-w-[180px] ${
                         field.required && !mapping[field.key as keyof ColumnMapping]
                           ? 'border-[#E5A100]'
-                          : 'border-[#DDD6EE] dark:border-slate-700'
+                          : 'border-[#A9DDF5] dark:border-slate-700'
                       }`}
                     >
                       <option value="">-- غير محدد --</option>
@@ -564,10 +536,10 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
           {step === 'preview' && (
             <div className="space-y-4">
               {/* Operation Date & 00:00-24:00 Controls in Preview */}
-              <div className="p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Calendar className="w-4 h-4 text-[#2E76C1] shrink-0" />
-                  <label htmlFor="excel-preview-operation-date" className="text-xs font-bold text-[#2D0184] dark:text-slate-100 whitespace-nowrap">
+                  <Calendar className="w-4 h-4 text-[#4A9FD8] shrink-0" />
+                  <label htmlFor="excel-preview-operation-date" className="text-xs font-bold text-[#483878] dark:text-slate-100 whitespace-nowrap">
                     تاريخ التشغيل:
                   </label>
                   <input
@@ -575,65 +547,65 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     type="date"
                     value={operationDate}
                     onChange={(e) => handleUpdatePreviewDateSettings(e.target.value, afterMidnightNextDay)}
-                    className="bg-white dark:bg-[#131C31] text-xs font-bold font-mono text-[#1F1840] dark:text-slate-100 px-3 py-1.5 rounded-xl border border-[#DDD6EE] dark:border-slate-700 outline-none focus:border-[#2E76C1]"
+                    className="bg-white dark:bg-[#131C31] text-xs font-bold font-mono text-[#483878] dark:text-slate-100 px-3 py-1.5 rounded-xl border border-[#A9DDF5] dark:border-slate-700 outline-none focus:border-[#4A9FD8]"
                   />
-                  <span className="text-xs font-semibold text-[#2E76C1] dark:text-[#9B84D6]">
+                  <span className="text-xs font-semibold text-[#4A9FD8] dark:text-[#A9DDF5]">
                     (اليوم: 12:00 ص – 00:00 ليلاً)
                   </span>
                 </div>
 
-                <label className="flex items-center gap-2 text-xs font-semibold text-[#5B5670] dark:text-slate-200 cursor-pointer select-none">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#444444] dark:text-slate-200 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={afterMidnightNextDay}
                     onChange={(e) => handleUpdatePreviewDateSettings(operationDate, e.target.checked)}
-                    className="rounded accent-[#2D0184] cursor-pointer"
+                    className="rounded accent-[#E8742A] cursor-pointer"
                   />
                   <span>ترحيل رحلات ما قبل 06:00 ص لليوم التالي</span>
                 </label>
               </div>
 
               {/* Pre-import Status Summary Breakdown */}
-              <div className="p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 space-y-3 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-[#2D0184] dark:text-white font-black">
-                      <CheckCircle2 className="w-4 h-4 text-[#1E9E63]" />
+                    <div className="flex items-center gap-1.5 text-[#483878] dark:text-white font-black">
+                      <CheckCircle2 className="w-4 h-4 text-[#22A06B]" />
                       <span>معاينة حالات الرحلات عند الاستيراد ({validCount} صالحة)</span>
                     </div>
                     {dateWarningCount > 0 && (
-                      <div className="flex items-center gap-1 text-[#855C00] dark:text-amber-400 font-bold">
+                      <div className="flex items-center gap-1 text-[#9A6B00] dark:text-amber-400 font-bold">
                         <AlertTriangle className="w-3.5 h-3.5 text-[#E5A100]" />
                         <span>{dateWarningCount} صف بتحذير تاريخ</span>
                       </div>
                     )}
                   </div>
-                  <p className="text-xs text-[#5B5670] dark:text-slate-300">
+                  <p className="text-xs text-[#444444] dark:text-slate-300">
                     يمكنك استبعاد أي صف بإلغاء التحديد أمامه
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div
-                    className="p-2.5 rounded-xl bg-[#1E9E63]/10 dark:bg-emerald-950/40 border border-[#1E9E63]/30 flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-xl bg-[#22A06B]/10 dark:bg-emerald-950/40 border border-[#22A06B]/30 flex items-center justify-between gap-2"
                     title="حُسبت من الجدول المستورد"
                   >
-                    <span className="font-bold text-[#1E9E63] dark:text-emerald-300">منجزة تلقائياً</span>
-                    <span className="font-mono font-black text-base text-[#1E9E63] dark:text-emerald-300">
+                    <span className="font-bold text-[#22A06B] dark:text-emerald-300">منجزة تلقائياً</span>
+                    <span className="font-mono font-black text-base text-[#22A06B] dark:text-emerald-300">
                       {autoCompletedCount}
                     </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#2E76C1]/10 dark:bg-blue-950/40 border border-[#2E76C1]/30 flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#2E76C1] dark:text-blue-300">على الطريق</span>
-                    <span className="font-mono font-black text-base text-[#2E76C1] dark:text-blue-300">
+                  <div className="p-2.5 rounded-xl bg-[#2E7CF6]/10 dark:bg-blue-950/40 border border-[#2E7CF6]/30 flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#2E7CF6] dark:text-blue-300">على الطريق</span>
+                    <span className="font-mono font-black text-base text-[#2E7CF6] dark:text-blue-300">
                       {inProgressCount}
                     </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#131C31] border border-[#DDD6EE] dark:border-slate-600 flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#2D0184] dark:text-[#E4DCF5]">قادمة</span>
-                    <span className="font-mono font-black text-base text-[#2D0184] dark:text-white">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-[#131C31] border border-[#A9DDF5] dark:border-slate-600 flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#483878] dark:text-[#A9DDF5]">قادمة</span>
+                    <span className="font-mono font-black text-base text-[#483878] dark:text-white">
                       {upcomingCount}
                     </span>
                   </div>
@@ -642,14 +614,14 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                     className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
                       invalidCount > 0
                         ? 'bg-[#D92D20]/10 dark:bg-red-950/40 border-[#D92D20]/35'
-                        : 'bg-white dark:bg-[#131C31] border-[#DDD6EE] dark:border-slate-700'
+                        : 'bg-white dark:bg-[#131C31] border-[#A9DDF5]/70 dark:border-slate-700'
                     }`}
                   >
                     <span
                       className={`font-bold ${
                         invalidCount > 0
                           ? 'text-[#D92D20] dark:text-red-300'
-                          : 'text-[#5B5670] dark:text-slate-300'
+                          : 'text-[#444444] dark:text-slate-300'
                       }`}
                     >
                       صفوف بها أخطاء
@@ -658,98 +630,73 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                       className={`font-mono font-black text-base ${
                         invalidCount > 0
                           ? 'text-[#D92D20] dark:text-red-300'
-                          : 'text-[#5B5670] dark:text-slate-300'
+                          : 'text-[#444444] dark:text-slate-300'
                       }`}
                     >
                       {invalidCount}
                     </span>
                   </div>
                 </div>
-                {invalidCount > 0 && (
-                  <div className="p-2.5 rounded-xl bg-[#D92D20]/10 dark:bg-red-950/50 border border-[#D92D20]/35 flex flex-wrap items-center gap-3 text-xs font-bold text-[#D92D20] dark:text-red-300">
-                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>
-                      يوجد {invalidCount} صف يحتوي على أخطاء وسيتم استبعاده تلقائياً:
-                      {missingDateCount > 0 ? ` (${missingDateCount} تاريخ مفقود/غير صالح)` : ''}
-                      {emptyTypeCount > 0 ? ` (${emptyTypeCount} نوع مقطع فارغ)` : ''}
-                    </span>
-                  </div>
-                )}
               </div>
 
               {/* Merge Summary & Mode Options (shown only when existing trips exist) */}
               {hasExistingTrips && dryRunMerge && (
-                <div className="p-3.5 rounded-2xl bg-[#F6F3FB] dark:bg-slate-800/70 border border-[#DDD6EE] dark:border-slate-700 space-y-2.5 text-xs">
+                <div className="p-3.5 rounded-2xl bg-[#F7FBFE] dark:bg-slate-800/70 border border-[#A9DDF5] dark:border-slate-700 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold text-[#2D0184] dark:text-[#E4DCF5]">
-                      {mergeMode === 'replace_period'
-                        ? `سيتم استبدال ${dryRunMerge.replacedCount} رحلة ضمن نطاق التواريخ المستورد وإضافة ${dryRunMerge.added} رحلة`
-                        : `سيتم إضافة ${dryRunMerge.added} رحلة جديدة، و${dryRunMerge.skipped + dryRunMerge.updated} رحلة مكررة موجودة مسبقاً`}
+                    <p className="font-bold text-[#483878] dark:text-[#A9DDF5]">
+                      سيتم إضافة {dryRunMerge.added} رحلة جديدة، و{dryRunMerge.skipped + dryRunMerge.updated} رحلة مكررة موجودة مسبقًا
                     </p>
                     {dryRunMerge.duplicatesInFile > 0 && (
-                      <span className="text-xs font-semibold text-[#855C00] dark:text-amber-400">
+                      <span className="text-xs font-semibold text-[#9A6B00] dark:text-amber-400">
                         ({dryRunMerge.duplicatesInFile} مكررة داخل الملف)
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 pt-1">
-                    <label className="flex items-center gap-2 font-semibold text-[#5B5670] dark:text-slate-200 cursor-pointer">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                    <label className="flex items-center gap-2 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer">
                       <input
                         type="radio"
                         name="excel-merge-mode"
                         value="skip"
                         checked={mergeMode === 'skip'}
                         onChange={() => setMergeMode('skip')}
-                        className="accent-[#2D0184] cursor-pointer"
+                        className="accent-[#E8742A] cursor-pointer"
                       />
-                      <span>إضافة إلى الموجود (دون تكرار)</span>
+                      <span>إضافة الجديد فقط وتخطي المكرر</span>
                     </label>
 
-                    <label className="flex items-center gap-2 font-semibold text-[#5B5670] dark:text-slate-200 cursor-pointer">
+                    <label className="flex items-center gap-2 font-semibold text-[#444444] dark:text-slate-200 cursor-pointer">
                       <input
                         type="radio"
                         name="excel-merge-mode"
                         value="update"
                         checked={mergeMode === 'update'}
                         onChange={() => setMergeMode('update')}
-                        className="accent-[#2D0184] cursor-pointer"
+                        className="accent-[#E8742A] cursor-pointer"
                       />
-                      <span>إضافة وتحديث المكرر</span>
-                    </label>
-
-                    <label className="flex items-center gap-2 font-semibold text-[#5B5670] dark:text-slate-200 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="excel-merge-mode"
-                        value="replace_period"
-                        checked={mergeMode === 'replace_period'}
-                        onChange={() => setMergeMode('replace_period')}
-                        className="accent-[#2D0184] cursor-pointer"
-                      />
-                      <span>استبدال الفترة المستوردة</span>
+                      <span>إضافة الجديد وتحديث المكرر (مع الحفاظ على حالة التشغيل الفعلية)</span>
                     </label>
                   </div>
                 </div>
               )}
 
-              <div className="border border-[#DDD6EE] dark:border-slate-700 rounded-2xl overflow-x-auto max-h-[360px]">
+              <div className="border border-[#A9DDF5] dark:border-slate-700 rounded-2xl overflow-x-auto max-h-[360px]">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-[#F4F0FB] dark:bg-slate-800 sticky top-0 z-10 text-[#2D0184] dark:text-slate-100 font-bold border-b border-[#DDD6EE] dark:border-slate-700">
+                  <thead className="bg-[#EEF7FC] dark:bg-slate-800 sticky top-0 z-10 text-[#483878] dark:text-slate-100 font-bold border-b border-[#A9DDF5] dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3 text-center">تضمين</th>
                       <th className="py-2.5 px-3">رقم الصف</th>
-                      <th className="py-2.5 px-3">نوع المقطع</th>
                       <th className="py-2.5 px-3">رقم الرحلة</th>
                       <th className="py-2.5 px-3">الحافلة</th>
                       <th className="py-2.5 px-3">السائق</th>
-                      <th className="py-2.5 px-3">المحطات / المسار</th>
-                      <th className="py-2.5 px-3 text-center">التاريخ</th>
+                      <th className="py-2.5 px-3">المحطات</th>
+                      <th className="py-2.5 px-3 text-center">التاريخ المحسوب</th>
                       <th className="py-2.5 px-3 text-center">المواعيد</th>
                       <th className="py-2.5 px-3">الحالة / التحقق</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E3F3] dark:divide-slate-700/70">
+                  <tbody className="divide-y divide-[#A9DDF5]/40 dark:divide-slate-700/70">
                     {previews.map((row) => {
                       const dateWarning = row.warnings.find((w) =>
                         w.includes('تعذّر قراءة تاريخ هذا الصف')
@@ -765,7 +712,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                               ? 'bg-[#D92D20]/[0.06] dark:bg-[#D92D20]/15'
                               : dateWarning
                               ? 'bg-[#E5A100]/[0.07] dark:bg-[#E5A100]/10'
-                              : 'hover:bg-[#F6F3FB] dark:hover:bg-slate-800/60'
+                              : 'hover:bg-[#F7FBFE] dark:hover:bg-slate-800/60'
                           }`}
                         >
                           <td className="py-2 px-3 text-center">
@@ -773,32 +720,29 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                               type="checkbox"
                               checked={!row.isExcluded}
                               onChange={() => handleToggleRowExclusion(row.rowIndex)}
-                              className="rounded accent-[#2D0184] cursor-pointer"
+                              className="rounded accent-[#E8742A] cursor-pointer"
                             />
                           </td>
-                          <td className="py-2 px-3 font-mono text-[#5B5670] dark:text-slate-400">{row.rowIndex}</td>
-                          <td className="py-2 px-3 font-bold text-[#2D0184] dark:text-[#E4DCF5] whitespace-nowrap">
-                            {row.parsed?.tripType || '-'}
-                          </td>
-                          <td className="py-2 px-3 font-mono font-bold text-[#1F1840] dark:text-slate-100">
+                          <td className="py-2 px-3 font-mono text-[#444444] dark:text-slate-400">{row.rowIndex}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-[#483878] dark:text-slate-100">
                             {row.parsed?.tripNumber || '-'}
                           </td>
-                          <td className="py-2 px-3 font-mono text-[#2E76C1] font-bold">
+                          <td className="py-2 px-3 font-mono text-[#4A9FD8] font-bold">
                             {row.parsed?.busId || '-'}
                           </td>
-                          <td className="py-2 px-3 text-[#1F1840] dark:text-slate-200 font-medium">
+                          <td className="py-2 px-3 text-[#444444] dark:text-slate-200 font-medium">
                             {row.parsed?.driverName || '-'}
                           </td>
-                          <td className="py-2 px-3 text-[#5B5670] dark:text-slate-300">
-                            {row.parsed?.route || `${row.parsed?.origin || '-'} ← ${row.parsed?.destination || '-'}`}
+                          <td className="py-2 px-3 text-[#444444] dark:text-slate-300">
+                            {row.parsed?.origin || '-'} ← {row.parsed?.destination || '-'}
                           </td>
-                          <td className="py-2 px-3 text-center font-mono font-bold text-[#2D0184] dark:text-[#E4DCF5] whitespace-nowrap">
+                          <td className="py-2 px-3 text-center font-mono font-bold text-[#483878] dark:text-[#A9DDF5] whitespace-nowrap">
                             {row.parsed?.tripDate || '-'}
                           </td>
-                          <td className="py-2 px-3 text-center font-mono font-semibold text-[#1F1840] dark:text-slate-100 whitespace-nowrap">
+                          <td className="py-2 px-3 text-center font-mono font-semibold text-[#483878] dark:text-slate-100 whitespace-nowrap">
                             <div>{row.parsed?.departureTime} - {row.parsed?.arrivalTime}</div>
                             {row.parsed?.actualArrivalTime && (
-                              <div className="text-[11px] text-[#1E9E63] dark:text-emerald-400">
+                              <div className="text-[11px] text-[#22A06B] dark:text-emerald-400">
                                 وصول فعلي: {row.parsed.actualArrivalTime}
                               </div>
                             )}
@@ -817,23 +761,23 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                                 {rowCls?.computedStatus === 'auto_completed' ? (
                                   <span
                                     title="حُسبت من الجدول المستورد"
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#1E9E63]/10 text-[#1E9E63] dark:text-emerald-300 border border-[#1E9E63]/30 cursor-help"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#22A06B]/10 text-[#22A06B] dark:text-emerald-300 border border-[#22A06B]/30 cursor-help"
                                   >
                                     <CheckCircle2 className="w-3 h-3 shrink-0" />
                                     <span>منجزة تلقائياً</span>
                                   </span>
                                 ) : rowCls?.computedStatus === 'in_progress' ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#2E76C1]/10 text-[#2E76C1] dark:text-blue-300 border border-[#2E76C1]/30">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#2E7CF6]/10 text-[#2E7CF6] dark:text-blue-300 border border-[#2E7CF6]/30">
                                     <span>على الطريق</span>
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#F4F0FB] dark:bg-slate-800 text-[#2D0184] dark:text-[#E4DCF5] border border-[#DDD6EE] dark:border-slate-600">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#F0F5FA] dark:bg-slate-800 text-[#483878] dark:text-[#A9DDF5] border border-[#A9DDF5] dark:border-slate-600">
                                     <span>قادمة</span>
                                   </span>
                                 )}
                                 {dateWarning && (
                                   <span
-                                    className="text-xs text-[#855C00] dark:text-amber-400 font-bold inline-flex items-center gap-1"
+                                    className="text-xs text-[#9A6B00] dark:text-amber-400 font-bold inline-flex items-center gap-1"
                                     title={row.warnings.join('، ')}
                                   >
                                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#E5A100]" />
@@ -855,11 +799,11 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-[#DDD6EE] dark:border-slate-700 bg-[#F6F3FB] dark:bg-slate-900/60">
+        <div className="flex items-center justify-between p-4 border-t border-[#A9DDF5] dark:border-slate-700 bg-[#F7FBFE] dark:bg-slate-900/60">
           {importSummary ? (
             <button
               onClick={handleClose}
-              className="mr-auto flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-[17px] font-bold bg-[#E85D04] hover:bg-[#D45500] text-white transition-all shadow-sm cursor-pointer"
+              className="mr-auto flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#E8742A] hover:bg-[#d5651e] text-white transition-all shadow-sm cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>إغلاق</span>
@@ -869,14 +813,14 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               {step === 'upload' ? (
                 <button
                   onClick={handleClose}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#5B5670] dark:text-slate-300 hover:text-[#2D0184] dark:hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#444444] dark:text-slate-300 hover:text-[#483878] dark:hover:text-white cursor-pointer"
                 >
                   إلغاء
                 </button>
               ) : (
                 <button
                   onClick={() => setStep(step === 'preview' ? 'mapping' : 'upload')}
-                  className="flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold text-[#2D0184] dark:text-[#E4DCF5] hover:underline cursor-pointer"
+                  className="flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold text-[#483878] dark:text-[#A9DDF5] hover:underline cursor-pointer"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                   <span>الخطوة السابقة</span>
@@ -886,7 +830,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
               {step === 'mapping' && (
                 <button
                   onClick={handleProceedToPreview}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-[17px] font-bold bg-[#E85D04] hover:bg-[#D45500] text-white transition-all shadow-sm cursor-pointer"
+                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#E8742A] hover:bg-[#d5651e] text-white transition-all shadow-sm cursor-pointer"
                 >
                   <span>معاينة البيانات ({rawRows.length} صف)</span>
                   <ArrowLeft className="w-4 h-4" />
@@ -897,7 +841,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                 <button
                   onClick={handleFinalImport}
                   disabled={validCount === 0}
-                  className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-[17px] font-bold bg-[#E85D04] hover:bg-[#D45500] text-white transition-all shadow-sm disabled:opacity-40 cursor-pointer"
+                  className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#E8742A] hover:bg-[#d5651e] text-white transition-all shadow-sm disabled:opacity-40 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>تأكيد الاستيراد ({validCount} رحلة)</span>

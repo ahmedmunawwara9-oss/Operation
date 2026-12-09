@@ -200,13 +200,13 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
 
       let category: MapStatusCategory = 'on_road';
       let statusLabel = 'على الطريق';
-      let color = '#2E76C1';
+      let color = '#2E7CF6';
       let t = Math.max(0.08, Math.min(0.92, trip.progress || 0.1));
 
       if (isCompleted) {
         category = 'completed';
         statusLabel = 'منجزة';
-        color = '#1E9E63';
+        color = '#22A06B';
         t = 0.96;
       } else if (delayMinutes >= 15 || isConflict) {
         category = 'delayed';
@@ -223,7 +223,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
       } else if (isUpcoming) {
         category = 'upcoming';
         statusLabel = 'قادمة';
-        color = '#5B33B8';
+        color = '#4A9FD8';
         t = 0.05;
       }
 
@@ -295,10 +295,10 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
 
   const filterButtons: Array<{ id: 'all' | MapStatusCategory; label: string; count: number; dot?: string }> = [
     { id: 'all', label: 'الكل', count: plottedBuses.length },
-    { id: 'on_road', label: 'على الطريق', count: counts.on_road, dot: '#2E76C1' },
-    { id: 'upcoming', label: 'قادمة', count: counts.upcoming, dot: '#5B33B8' },
+    { id: 'on_road', label: 'على الطريق', count: counts.on_road, dot: '#2E7CF6' },
+    { id: 'upcoming', label: 'قادمة', count: counts.upcoming, dot: '#4A9FD8' },
     { id: 'delayed', label: 'متأخرة', count: counts.delayed, dot: '#D92D20' },
-    { id: 'completed', label: 'منجزة', count: counts.completed, dot: '#1E9E63' },
+    { id: 'completed', label: 'منجزة', count: counts.completed, dot: '#22A06B' },
   ];
 
   const cityList = Object.values(CITIES);
@@ -312,14 +312,14 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
       {/* Header & Interactive Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#F4F0FB] dark:bg-[#2D0184]/40 border border-[#DDD6EE] dark:border-[#9B84D6]/20 flex items-center justify-center text-[#2D0184] dark:text-[#9B84D6]">
+          <div className="w-9 h-9 rounded-xl bg-[#483878]/10 dark:bg-[#483878]/40 border border-[#483878]/15 dark:border-[#A9DDF5]/20 flex items-center justify-center text-[#483878] dark:text-[#A9DDF5]">
             <Navigation className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-[16px] sm:text-[18px] font-bold text-[#2D0184] dark:text-slate-100">
+            <h2 className="text-[16px] sm:text-[18px] font-bold text-[#483878] dark:text-slate-100">
               خريطة مسارات الحافلات بين المدن
             </h2>
-            <p className="text-[13px] text-[#5B5670] dark:text-slate-300">
+            <p className="text-[13px] text-[#444444] dark:text-slate-300">
               موقع تقديري تفاعلي بين جدة ومكة المكرمة والمدينة المنورة حسب حالة كل رحلة
             </p>
           </div>
@@ -336,8 +336,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                 aria-pressed={isActive}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#2D0184] text-white shadow-2xs'
-                    : 'bg-[#F6F3FB] dark:bg-slate-800 text-[#5B5670] dark:text-slate-200 border border-[#DDD6EE] dark:border-slate-700 hover:border-[#9B84D6]'
+                    ? 'bg-[#483878] text-white shadow-2xs'
+                    : 'bg-[#F7FBFE] dark:bg-slate-800 text-[#444444] dark:text-slate-200 border border-[#A9DDF5] dark:border-slate-700 hover:border-[#4A9FD8]'
                 }`}
               >
                 {btn.dot && (
@@ -362,7 +362,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                 setSelectedCity(null);
                 setStatusFilter('all');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[13px] font-bold text-[#2E76C1] hover:bg-[#2E76C1]/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[13px] font-bold text-[#E8742A] hover:bg-[#E8742A]/10 transition-colors cursor-pointer"
               title="عرض جميع المدن والحالات"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -382,8 +382,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
               }
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[13px] font-bold transition-colors cursor-pointer ${
                 isExpanded
-                  ? 'bg-[#2D0184] text-white hover:bg-[#5B33B8] shadow-2xs'
-                  : 'bg-[#F4F0FB] dark:bg-slate-800 text-[#2D0184] dark:text-[#9B84D6] border border-[#DDD6EE] dark:border-slate-600 hover:bg-[#E4DCF5] dark:hover:bg-slate-700'
+                  ? 'bg-[#483878] text-white hover:bg-[#3a2d63] shadow-2xs'
+                  : 'bg-[#EEF7FC] dark:bg-slate-800 text-[#483878] dark:text-[#A9DDF5] border border-[#4A9FD8]/60 dark:border-slate-600 hover:bg-[#E1F1FA] dark:hover:bg-slate-700'
               }`}
             >
               {isExpanded ? (
@@ -403,7 +403,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
       </div>
 
       {/* Interactive SVG Schematic Map */}
-      <div className="relative w-full rounded-2xl bg-[#F4F0FB] dark:bg-[#0D1526] border border-[#DDD6EE] dark:border-slate-700 overflow-hidden">
+      <div className="relative w-full rounded-2xl bg-[#F2F8FD] dark:bg-[#0D1526] border border-[#A9DDF5] dark:border-slate-700 overflow-hidden">
         <svg
           viewBox="0 0 700 370"
           className={
@@ -430,8 +430,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
               />
             </pattern>
             <radialGradient id="cityGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#2E76C1" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#2E76C1" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4A9FD8" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#4A9FD8" stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -440,20 +440,20 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
             width="700"
             height="370"
             fill="url(#routeMapGrid)"
-            className="text-[#2D0184] dark:text-[#9B84D6]"
+            className="text-[#483878] dark:text-[#A9DDF5]"
           />
 
           {/* Red Sea Coastline Schematic Accent (West of Jeddah-Madinah) */}
           <path
             d="M 0 0 L 125 0 C 138 75, 118 145, 134 215 C 148 275, 135 330, 152 370 L 0 370 Z"
-            fill="#2E76C1"
+            fill="#4A9FD8"
             fillOpacity="0.1"
           />
           <text
             x="64"
             y="215"
             textAnchor="middle"
-            className="fill-[#2E76C1] dark:fill-[#9B84D6]/70 text-[13px] font-bold"
+            className="fill-[#4A9FD8] dark:fill-[#A9DDF5]/70 text-[13px] font-bold"
             opacity="0.7"
           >
             البحر الأحمر
@@ -475,8 +475,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                 <path
                   d={pathD}
                   fill="none"
-                  stroke={isHighlighted ? '#9B84D6' : '#94A3B8'}
-                  strokeOpacity={isHighlighted ? 0.5 : 0.25}
+                  stroke={isHighlighted ? '#4A9FD8' : '#94A3B8'}
+                  strokeOpacity={isHighlighted ? 0.45 : 0.25}
                   strokeWidth={isHighlighted ? 12 : 9}
                   strokeLinecap="round"
                 />
@@ -484,8 +484,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                 <path
                   d={pathD}
                   fill="none"
-                  stroke={isHighlighted ? '#2E76C1' : '#5B5670'}
-                  strokeOpacity={isHighlighted ? 0.9 : 0.5}
+                  stroke={isHighlighted ? '#2E7CF6' : '#64748B'}
+                  strokeOpacity={isHighlighted ? 0.9 : 0.55}
                   strokeWidth={2.5}
                   strokeDasharray="7 7"
                   strokeLinecap="round"
@@ -524,8 +524,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                   r={11}
                   className={
                     isCitySelected
-                      ? 'fill-[#FC6801] stroke-white'
-                      : 'fill-[#2D0184] dark:fill-[#5B33B8] stroke-white dark:stroke-slate-900'
+                      ? 'fill-[#E8742A] stroke-white'
+                      : 'fill-[#483878] dark:fill-[#4A9FD8] stroke-white dark:stroke-slate-900'
                   }
                   strokeWidth={3}
                 />
@@ -549,8 +549,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                     rx={10}
                     className={
                       isCitySelected
-                        ? 'fill-[#2D0184] stroke-[#FC6801]'
-                        : 'fill-white/95 dark:fill-slate-900/95 stroke-[#DDD6EE] dark:stroke-slate-600'
+                        ? 'fill-[#483878] stroke-[#E8742A]'
+                        : 'fill-white/95 dark:fill-slate-900/95 stroke-[#A9DDF5] dark:stroke-slate-600'
                     }
                     strokeWidth={1.5}
                   />
@@ -561,7 +561,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                     className={`text-[13px] font-bold ${
                       isCitySelected
                         ? 'fill-white'
-                        : 'fill-[#2D0184] dark:fill-slate-100'
+                        : 'fill-[#483878] dark:fill-slate-100'
                     }`}
                   >
                     {city.name} ({cityTripsCount})
@@ -635,7 +635,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
                     x={0}
                     y={3}
                     textAnchor="middle"
-                    className="fill-[#2D0184] dark:fill-slate-100 text-[10px] font-mono font-bold"
+                    className="fill-[#483878] dark:fill-slate-100 text-[10px] font-mono font-bold"
                   >
                     {bus.trip.busId}
                   </text>
@@ -647,8 +647,8 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
 
         {/* Empty Notice when no trips map to the 3 cities */}
         {visibleBuses.length === 0 && (
-          <div className="px-4 py-2.5 border-t border-[#E8E3F3] dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 flex items-center gap-2 text-[13px] font-semibold text-[#5B5670] dark:text-slate-300">
-            <MapPin className="w-4 h-4 text-[#2E76C1] shrink-0" />
+          <div className="px-4 py-2.5 border-t border-[#A9DDF5]/60 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 flex items-center gap-2 text-[13px] font-semibold text-[#444444] dark:text-slate-300">
+            <MapPin className="w-4 h-4 text-[#4A9FD8] shrink-0" />
             <span>لا توجد حافلات مطابقة على مسارات جدة ومكة والمدينة حالياً</span>
           </div>
         )}
@@ -658,18 +658,18 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="absolute bottom-3 left-3 right-3 sm:left-4 sm:right-auto sm:min-w-[300px] rounded-xl bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-md border border-[#DDD6EE] dark:border-slate-600 shadow-lg p-3 flex items-center justify-between gap-3 pointer-events-none"
+            className="absolute bottom-3 left-3 right-3 sm:left-4 sm:right-auto sm:min-w-[300px] rounded-xl bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-md border border-[#A9DDF5] dark:border-slate-600 shadow-lg p-3 flex items-center justify-between gap-3 pointer-events-none"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-[#2D0184] text-white font-mono text-[12px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-[#483878] text-white font-mono text-[12px] font-bold">
                   {hoveredBus.trip.busId}
                 </span>
-                <span className="text-[13px] font-bold text-[#2D0184] dark:text-slate-100 truncate">
+                <span className="text-[13px] font-bold text-[#483878] dark:text-slate-100 truncate">
                   {hoveredBus.trip.origin} ← {hoveredBus.trip.destination}
                 </span>
               </div>
-              <p className="text-[12px] text-[#5B5670] dark:text-slate-300 mt-1 truncate">
+              <p className="text-[12px] text-[#444444] dark:text-slate-300 mt-1 truncate">
                 السائق: {formatShortDriverName(hoveredBus.trip.driverName)} ·{' '}
                 <span className="font-mono font-bold">
                   {hoveredBus.trip.departureTime} – {hoveredBus.trip.arrivalTime}
@@ -684,7 +684,7 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
               >
                 {hoveredBus.statusLabel}
               </span>
-              <div className="text-[12px] font-mono font-bold text-[#2D0184] dark:text-[#9B84D6] mt-1">
+              <div className="text-[12px] font-mono font-bold text-[#483878] dark:text-[#A9DDF5] mt-1">
                 {hoveredBus.progressPct}%
               </div>
             </div>
@@ -693,19 +693,19 @@ export const CityRouteMap: React.FC<CityRouteMapProps> = ({
       </div>
 
       {/* Mock Coordinates & City Legend Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#5B5670] dark:text-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#444444] dark:text-slate-300">
         <div className="flex flex-wrap items-center gap-4">
           {cityList.map((city) => (
             <span key={city.id} className="inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#2E76C1]" aria-hidden="true" />
-              <span className="font-bold text-[#2D0184] dark:text-slate-200">{city.name}:</span>
+              <MapPin className="w-3.5 h-3.5 text-[#4A9FD8]" aria-hidden="true" />
+              <span className="font-bold text-[#483878] dark:text-slate-200">{city.name}:</span>
               <span dir="ltr" className="font-mono text-[12px]">
                 {city.mockCoords}
               </span>
             </span>
           ))}
         </div>
-        <span className="text-[12px] text-[#5B5670] dark:text-slate-400">
+        <span className="text-[12px] text-slate-500 dark:text-slate-400">
           اضغط على أي مدينة لتصفية مساراتها، أو على أي حافلة لعرض تفاصيل الرحلة
         </span>
       </div>

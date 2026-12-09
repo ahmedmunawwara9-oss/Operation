@@ -75,14 +75,12 @@ const ALIASES: Record<keyof ColumnMapping, string[]> = {
     'موعد الانطلاق',
     'وقت المغادرة',
     'موعد المغادرة',
-    'الوقت',
     'الانطلاق',
     'وقت البدء',
     'departure time',
     'start time',
     'departure',
     'dep time',
-    'time',
   ],
   arrivalTime: [
     'وقت الوصول',
@@ -102,18 +100,6 @@ const ALIASES: Record<keyof ColumnMapping, string[]> = {
     'date',
     'trip date',
     'operation date',
-  ],
-  tripType: [
-    'نوع المقطع',
-    'نوع الرحلة',
-    'المقطع',
-    'النوع',
-    'فئة الرحلة',
-    'segment type',
-    'trip type',
-    'category',
-    'service type',
-    'type',
   ],
   route: [
     'المسار',
@@ -273,7 +259,6 @@ export function autoDetectColumnMapping(headers: string[]): ColumnMapping {
     departureTime: '',
     arrivalTime: '',
     tripDate: '',
-    tripType: '',
     route: '',
     passengerCount: '',
     plateNumber: '',
@@ -431,26 +416,6 @@ export function applyImportedTripClassification(
   };
 }
 
-function addMinutesToTimeStr(timeStr: string, addMinutes: number): string {
-  const [hStr, mStr] = (timeStr || '00:00').split(':');
-  const h = parseInt(hStr || '0', 10) || 0;
-  const m = parseInt(mStr || '0', 10) || 0;
-  const total = ((h * 60 + m + addMinutes) % 1440 + 1440) % 1440;
-  const nh = Math.floor(total / 60);
-  const nm = total % 60;
-  return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`;
-}
-
-function splitRouteString(routeStr: string): { origin?: string; destination?: string } {
-  const cleaned = (routeStr || '').trim();
-  if (!cleaned) return {};
-  const parts = cleaned.split(/\s*(?:←|→|—|–|-|\/|إلى|الى)\s*/).filter(Boolean);
-  if (parts.length >= 2) {
-    return { origin: parts[0].trim(), destination: parts.slice(1).join(' - ').trim() };
-  }
-  return {};
-}
-
 /**
  * Validates and converts raw rows into preview records with error and warning annotations
  */
@@ -468,23 +433,14 @@ export function validateAndParseRows(
     const errors: string[] = [];
     const warnings: string[] = [];
 
-    const rawTripNum = mapping.tripNumber ? String(row[mapping.tripNumber] || '').trim() : '';
-    const rawBusId = mapping.busId ? String(row[mapping.busId] || '').trim() : '';
-    const rawDriver = mapping.driverName ? String(row[mapping.driverName] || '').trim() : '';
-    const rawRoute = mapping.route ? String(row[mapping.route] || '').trim() : '';
-    const splitRoute = rawRoute ? splitRouteString(rawRoute) : {};
-    const rawOrigin =
-      (mapping.origin ? String(row[mapping.origin] || '').trim() : '') || splitRoute.origin || '';
-    const rawDest =
-      (mapping.destination ? String(row[mapping.destination] || '').trim() : '') ||
-      splitRoute.destination ||
-      '';
-    const hasTypeColumn = Boolean(mapping.tripType);
-    const rawTripType = hasTypeColumn ? String(row[mapping.tripType!] || '').trim() : '';
+    const rawTripNum = String(row[mapping.tripNumber] || '').trim();
+    const rawBusId = String(row[mapping.busId] || '').trim();
+    const rawDriver = String(row[mapping.driverName] || '').trim();
+    const rawOrigin = String(row[mapping.origin] || '').trim();
+    const rawDest = String(row[mapping.destination] || '').trim();
 
-    const rawDepTime = mapping.departureTime ? row[mapping.departureTime] : '';
-    const hasArrivalColumn = Boolean(mapping.arrivalTime);
-    const rawArrTime = hasArrivalColumn ? row[mapping.arrivalTime] : '';
+    const rawDepTime = row[mapping.departureTime];
+    const rawArrTime = row[mapping.arrivalTime];
     const hasDateColumn = Boolean(mapping.tripDate);
     const rawDateCell = hasDateColumn ? row[mapping.tripDate!] : undefined;
     const isDateCellNonEmpty =
@@ -495,30 +451,18 @@ export function validateAndParseRows(
 
     // Cleaned times
     const departureTime = parseExcelTimeOrDate(rawDepTime);
-    const arrivalTime = hasArrivalColumn
-      ? parseExcelTimeOrDate(rawArrTime)
-      : departureTime
-      ? addMinutesToTimeStr(departureTime, 120)
-      : '';
+    const arrivalTime = parseExcelTimeOrDate(rawArrTime);
 
     let tripDate = targetDate;
     let hasRowDate = false;
-    if (hasDateColumn) {
-      if (!isDateCellNonEmpty) {
-        errors.push('التاريخ مفقود');
+    if (isDateCellNonEmpty) {
+      const parsedDate = tryParseExcelDate(rawDateCell);
+      if (parsedDate) {
+        tripDate = parsedDate;
+        hasRowDate = true;
       } else {
-        const parsedDate = tryParseExcelDate(rawDateCell);
-        if (parsedDate) {
-          tripDate = parsedDate;
-          hasRowDate = true;
-        } else {
-          errors.push('صيغة التاريخ غير صالحة');
-        }
+        warnings.push('تعذّر قراءة تاريخ هذا الصف، تم استخدام تاريخ التشغيل');
       }
-    }
-
-    if (hasTypeColumn && !rawTripType) {
-      errors.push('نوع المقطع فارغ');
     }
 
     // Apply after-midnight next-day rule ONLY to rows without a date column
@@ -533,14 +477,14 @@ export function validateAndParseRows(
     if (!departureTime) {
       errors.push('وقت الانطلاق غير صالح أو فارغ');
     }
-    if (hasArrivalColumn && !arrivalTime) {
+    if (!arrivalTime) {
       errors.push('وقت الوصول غير صالح أو فارغ');
     }
 
-    if (!rawOrigin && !rawRoute) {
+    if (!rawOrigin) {
       warnings.push('نقطة الانطلاق غير محددة');
     }
-    if (!rawDest && !rawRoute) {
+    if (!rawDest) {
       warnings.push('نقطة الوصول غير محددة');
     }
     if (!rawBusId) {
@@ -552,11 +496,11 @@ export function validateAndParseRows(
 
     let parsedTrip: Partial<Trip> | undefined;
 
-    if (departureTime && arrivalTime && errors.length === 0) {
+    if (departureTime && arrivalTime) {
       const { departureDateTime, arrivalDateTime, isOvernight, durationMinutes } =
         buildTripDateTimes(tripDate, departureTime, arrivalTime, true);
 
-      if (hasArrivalColumn && durationMinutes === 0) {
+      if (durationMinutes === 0) {
         warnings.push('مدة الرحلة محسوبة بـ 0 دقيقة (وقت الوصول يطابق وقت الانطلاق)');
       }
 
@@ -574,12 +518,12 @@ export function validateAndParseRows(
         : undefined;
 
       const candidateTrip: Partial<Trip> = {
-        id: `imported-${index + 1}-${importNowMs}`,
+        id: `imported-${index + 1}-${Date.now()}`,
         tripNumber: rawTripNum || `TRP-${100 + index + 1}`,
         busId: rawBusId || 'غير محدد',
         driverName: rawDriver || 'غير محدد',
-        origin: rawOrigin || rawRoute || 'محطة الانطلاق',
-        destination: rawDest || rawRoute || 'الوجهة المحددة',
+        origin: rawOrigin || 'محطة الانطلاق',
+        destination: rawDest || 'الوجهة المحددة',
         tripDate,
         departureTime,
         arrivalTime,
@@ -588,8 +532,7 @@ export function validateAndParseRows(
         isOvernight,
         durationMinutes,
         passengerCount: mapping.passengerCount ? parseInt(String(row[mapping.passengerCount]), 10) || 0 : undefined,
-        route: rawRoute || (rawOrigin && rawDest ? `${rawOrigin} ← ${rawDest}` : undefined),
-        tripType: rawTripType || undefined,
+        route: mapping.route ? String(row[mapping.route] || '').trim() : undefined,
         plateNumber: mapping.plateNumber ? String(row[mapping.plateNumber] || '').trim() : undefined,
         notes: mapping.notes ? String(row[mapping.notes] || '').trim() : undefined,
         actualDepartureTime: parsedActualDepartureTime || undefined,
@@ -621,29 +564,23 @@ export function validateAndParseRows(
   return previews;
 }
 
-export type MergeTripsMode = 'skip' | 'update' | 'replace_period';
+export type MergeTripsMode = 'skip' | 'update';
 
 export interface MergeTripsResult {
   merged: Trip[];
   added: number;
   skipped: number;
   updated: number;
-  replacedCount: number;
   duplicatesInFile: number;
 }
 
-/**
- * Composite deduplication key: Date + TripNumber + Time (falls back to busId if tripNumber is auto-generated).
- */
-export function getTripMergeKey(trip: Trip): string {
-  const date = (trip.tripDate || '').trim();
-  const num = (trip.tripNumber || '').trim().toUpperCase();
-  const dep = (trip.departureTime || '').trim();
+function getTripMergeKey(trip: Trip): string {
+  const num = (trip.tripNumber || '').trim();
   const isAutoGenerated = !num || /^TRP-\d+$/i.test(num);
   if (!isAutoGenerated) {
-    return `${date}|${num}|${dep}`;
+    return `${num.toUpperCase()}|${trip.tripDate}`;
   }
-  return `${date}|BUS:${(trip.busId || '').trim()}|${dep}`;
+  return `${(trip.busId || '').trim()}|${trip.tripDate}|${(trip.departureTime || '').trim()}`;
 }
 
 export function mergeTrips(
@@ -651,35 +588,11 @@ export function mergeTrips(
   incoming: Trip[],
   mode: MergeTripsMode
 ): MergeTripsResult {
-  const mergeNowMs = Date.now();
-
-  // Determine imported date period for 'replace_period' mode
-  let periodMinDate = '';
-  let periodMaxDate = '';
-  if (mode === 'replace_period' && incoming.length > 0) {
-    const dates = incoming.map((t) => (t.tripDate || '').trim()).filter(Boolean).sort();
-    if (dates.length > 0) {
-      periodMinDate = dates[0];
-      periodMaxDate = dates[dates.length - 1];
-    }
-  }
-
-  const baseExisting =
-    mode === 'replace_period' && periodMinDate && periodMaxDate
-      ? existing.filter((t) => {
-          const d = (t.tripDate || '').trim();
-          return !d || d < periodMinDate || d > periodMaxDate;
-        })
-      : existing;
-
-  const replacedCount =
-    mode === 'replace_period' ? Math.max(0, existing.length - baseExisting.length) : 0;
-
   const merged: Trip[] = [];
   const usedIds = new Set<string>();
   const existingIndexByKey = new Map<string, number>();
 
-  for (const trip of baseExisting) {
+  for (const trip of existing) {
     let uniqueId = trip.id || `trip-${merged.length + 1}`;
     if (usedIds.has(uniqueId)) {
       let suffix = 1;
@@ -702,6 +615,7 @@ export function mergeTrips(
   let updated = 0;
   let duplicatesInFile = 0;
   const seenIncomingKeys = new Set<string>();
+  const mergeNowMs = Date.now();
 
   for (const incTrip of incoming) {
     const key = getTripMergeKey(incTrip);
@@ -749,7 +663,6 @@ export function mergeTrips(
         isOvernight: incTrip.isOvernight,
         durationMinutes: incTrip.durationMinutes,
         route: incTrip.route,
-        tripType: incTrip.tripType ?? current.tripType,
         plateNumber: incTrip.plateNumber,
         passengerCount: incTrip.passengerCount,
         notes: incTrip.notes,
@@ -758,8 +671,6 @@ export function mergeTrips(
         actualArrivalTime: incTrip.actualArrivalTime ?? current.actualArrivalTime,
         actualStatus: incTrip.actualStatus ?? current.actualStatus,
         delayMinutes: incTrip.delayMinutes ?? current.delayMinutes,
-        confirmedDepartureAt: current.confirmedDepartureAt,
-        confirmedDepartureBy: current.confirmedDepartureBy,
         isElapsedAtImport: incTrip.isElapsedAtImport,
         updatedAt: mergeNowMs,
         updatedBy: incTrip.updatedBy || current.updatedBy,
@@ -776,91 +687,7 @@ export function mergeTrips(
     added,
     skipped,
     updated,
-    replacedCount,
     duplicatesInFile,
   };
 }
-
-/**
- * Generates and downloads a clean Excel (.xlsx) planning template for DMTC schedules.
- */
-export function downloadSampleExcelTemplate(): void {
-  const today = getTodayDateString();
-  const d1 = addDaysToDateString(today, 1);
-  const d2 = addDaysToDateString(today, 2);
-
-  const sampleRows = [
-    {
-      'التاريخ': today,
-      'نوع المقطع': 'مزارات المدينة',
-      'رقم الرحلة': 'DM-101',
-      'الوقت': '08:00',
-      'الحافلة': 'BUS-01',
-      'السائق': 'خالد الحربي',
-      'المسار': 'فندق أنوار المدينة - مسجد قباء',
-    },
-    {
-      'التاريخ': today,
-      'نوع المقطع': 'مزارات مكة',
-      'رقم الرحلة': 'DM-102',
-      'الوقت': '10:30',
-      'الحافلة': 'BUS-04',
-      'السائق': 'محمد العتيبي',
-      'المسار': 'المسجد النبوي - مكة المكرمة',
-    },
-    {
-      'التاريخ': today,
-      'نوع المقطع': 'مغادرات سوريا',
-      'رقم الرحلة': 'DM-103',
-      'الوقت': '14:15',
-      'الحافلة': 'BUS-07',
-      'السائق': 'ياسر الشمري',
-      'المسار': 'المدينة المنورة - منفذ الحديثة',
-    },
-    {
-      'التاريخ': d1,
-      'نوع المقطع': 'مزارات المدينة',
-      'رقم الرحلة': 'DM-201',
-      'الوقت': '07:30',
-      'الحافلة': 'BUS-02',
-      'السائق': 'عمر السبيعي',
-      'المسار': 'المركزية - جبل أحد ومزارات المدينة',
-    },
-    {
-      'التاريخ': d1,
-      'نوع المقطع': 'مزارات مكة',
-      'رقم الرحلة': 'DM-202',
-      'الوقت': '13:00',
-      'الحافلة': 'BUS-05',
-      'السائق': 'سعيد الغامدي',
-      'المسار': 'المدينة المنورة - المسجد الحرام',
-    },
-    {
-      'التاريخ': d2,
-      'نوع المقطع': 'مغادرات سوريا',
-      'رقم الرحلة': 'DM-301',
-      'الوقت': '16:00',
-      'الحافلة': 'BUS-09',
-      'السائق': 'فهد القحطاني',
-      'المسار': 'المدينة المنورة - منفذ الحديثة',
-    },
-  ];
-
-  const sheet = XLSX.utils.json_to_sheet(sampleRows);
-  sheet['!views'] = [{ rightToLeft: true }];
-  sheet['!cols'] = [
-    { wch: 14 }, // التاريخ
-    { wch: 20 }, // نوع المقطع
-    { wch: 14 }, // رقم الرحلة
-    { wch: 10 }, // الوقت
-    { wch: 12 }, // الحافلة
-    { wch: 22 }, // السائق
-    { wch: 34 }, // المسار
-  ];
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheet, 'جدول الرحلات');
-  XLSX.writeFile(wb, 'نموذج_جدول_الرحلات_DMTC.xlsx');
-}
-
 

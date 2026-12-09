@@ -148,113 +148,6 @@ service cloud.firestore {
              data.createdAt is timestamp;
     }
 
-    function isValidScheduleChunk(data) {
-      return data.keys().hasAll([
-               'chunkId', 'scheduleId', 'chunkIndex', 'totalChunks',
-               'dataSource', 'trips', 'updatedBy', 'updatedByName', 'updatedAt'
-             ]) &&
-             data.keys().hasOnly([
-               'chunkId', 'scheduleId', 'chunkIndex', 'totalChunks',
-               'dataSource', 'trips', 'updatedBy', 'updatedByName', 'updatedAt'
-             ]) &&
-             isValidId(data.chunkId) &&
-             data.scheduleId == 'team_active' &&
-             data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex <= 100 &&
-             data.totalChunks is int && data.totalChunks >= 1 && data.totalChunks <= 100 &&
-             data.dataSource in ['scheduled', 'demo'] &&
-             data.trips is list && data.trips.size() <= 400 &&
-             (data.trips.size() == 0 || data.trips[0] is map) &&
-             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
-             data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 128 &&
-             data.updatedAt is timestamp;
-    }
-
-    function isValidTeamSettings(data) {
-      return data.keys().hasAll([
-               'settingId', 'peakDayThreshold', 'departureConfirmDeadlineMinutes',
-               'tripTypeColors', 'updatedBy', 'updatedAt'
-             ]) &&
-             data.keys().hasOnly([
-               'settingId', 'peakDayThreshold', 'departureConfirmDeadlineMinutes',
-               'tripTypeColors', 'updatedBy', 'updatedAt'
-             ]) &&
-             isValidId(data.settingId) &&
-             data.peakDayThreshold is int && data.peakDayThreshold >= 1 && data.peakDayThreshold <= 5000 &&
-             data.departureConfirmDeadlineMinutes is int && data.departureConfirmDeadlineMinutes >= 1 && data.departureConfirmDeadlineMinutes <= 120 &&
-             data.tripTypeColors is map && data.tripTypeColors.size() <= 100 &&
-             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
-             data.updatedAt is timestamp;
-    }
-
-    function isValidRouteSegment(data) {
-      return data.keys().hasAll([
-               'segmentId', 'routeCode', 'rawTitle', 'cleanedTitle', 'category',
-               'tripName', 'clientName', 'nationality', 'clientCode',
-               'fromLocation', 'toLocation', 'routeStartRaw', 'routeStartDate',
-               'routeStartTime', 'busNumber', 'status', 'updatedBy', 'updatedAt'
-             ]) &&
-             data.keys().hasOnly([
-               'segmentId', 'routeCode', 'rawTitle', 'cleanedTitle', 'category',
-               'tripName', 'clientName', 'nationality', 'clientCode',
-               'fromLocation', 'toLocation', 'routeStartRaw', 'routeStartDate',
-               'routeStartTime', 'busNumber', 'status',
-               'extra', 'deleted', 'deletedAt', 'missingFromLatestImport', 'deletionReason',
-               'updatedBy', 'updatedAt'
-             ]) &&
-             isValidId(data.segmentId) &&
-             data.routeCode is string && data.routeCode.size() >= 1 && data.routeCode.size() <= 128 &&
-             data.rawTitle is string && data.rawTitle.size() <= 300 &&
-             data.cleanedTitle is string && data.cleanedTitle.size() <= 300 &&
-             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
-             data.tripName is string && data.tripName.size() <= 128 &&
-             data.clientName is string && data.clientName.size() <= 160 &&
-             data.nationality is string && data.nationality.size() <= 80 &&
-             data.clientCode is string && data.clientCode.size() <= 80 &&
-             data.fromLocation is string && data.fromLocation.size() <= 160 &&
-             data.toLocation is string && data.toLocation.size() <= 160 &&
-             data.routeStartRaw is string && data.routeStartRaw.size() <= 64 &&
-             data.routeStartDate is string && data.routeStartDate.size() <= 16 &&
-             data.routeStartTime is string && data.routeStartTime.size() <= 16 &&
-             data.busNumber is string && data.busNumber.size() <= 64 &&
-             data.status in ['جديد', 'مغلق', 'ملغي'] &&
-             (!('extra' in data) || (data.extra is map && data.extra.size() <= 40)) &&
-             (!('deleted' in data) || data.deleted is bool) &&
-             (!('deletedAt' in data) || (data.deletedAt is int && data.deletedAt >= 0)) &&
-             (!('missingFromLatestImport' in data) || data.missingFromLatestImport is bool) &&
-             (!('deletionReason' in data) || (data.deletionReason is string && data.deletionReason.size() <= 64)) &&
-             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
-             data.updatedAt is timestamp;
-    }
-
-    function isValidRouteMeta(data) {
-      return data.keys().hasAll([
-               'metaId', 'lastImportAt', 'lastImportBy', 'lastImportFileName',
-               'planningDaysCount', 'peakSegmentThreshold',
-               'categories', 'classificationRules', 'importLogs',
-               'updatedBy', 'updatedAt'
-             ]) &&
-             data.keys().hasOnly([
-               'metaId', 'lastImportAt', 'lastImportBy', 'lastImportFileName',
-               'planningDaysCount', 'peakSegmentThreshold',
-               'categories', 'classificationRules', 'importLogs',
-               'updatedBy', 'updatedAt'
-             ]) &&
-             isValidId(data.metaId) &&
-             data.lastImportAt is string && data.lastImportAt.size() <= 64 &&
-             data.lastImportBy is string && data.lastImportBy.size() <= 128 &&
-             data.lastImportFileName is string && data.lastImportFileName.size() <= 200 &&
-             data.planningDaysCount is int && data.planningDaysCount >= 1 && data.planningDaysCount <= 60 &&
-             data.peakSegmentThreshold is int && data.peakSegmentThreshold >= 1 && data.peakSegmentThreshold <= 5000 &&
-             data.categories is list && data.categories.size() <= 80 &&
-             (data.categories.size() == 0 || data.categories[0] is map) &&
-             data.classificationRules is list && data.classificationRules.size() <= 300 &&
-             (data.classificationRules.size() == 0 || data.classificationRules[0] is map) &&
-             data.importLogs is list && data.importLogs.size() <= 30 &&
-             (data.importLogs.size() == 0 || data.importLogs[0] is map) &&
-             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
-             data.updatedAt is timestamp;
-    }
-
     // 4. Users Collection
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isGeneralManager());
@@ -279,12 +172,14 @@ service cloud.firestore {
                     incoming().createdAt == existing().createdAt &&
                     incoming().updatedAt == request.time &&
                     (
+                      // General Manager can update profile, role, and activation status (cannot deactivate self)
                       (
                         isGeneralManager() &&
                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'roleTitle', 'isActive', 'activationCode', 'activatedAt', 'updatedAt']) &&
                         (userId != request.auth.uid || incoming().isActive == true) &&
                         (!('activatedAt' in incoming()) || incoming().activatedAt == request.time || (('activatedAt' in existing()) && incoming().activatedAt == existing().activatedAt))
                       ) ||
+                      // User activating their own pending account in-app
                       (
                         isOwner(userId) &&
                         existing().isActive == false &&
@@ -294,6 +189,7 @@ service cloud.firestore {
                         incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'activatedAt', 'updatedAt']) &&
                         incoming().activatedAt == request.time
                       ) ||
+                      // User updating own display name only
                       (
                         isOwner(userId) &&
                         incoming().isActive == existing().isActive &&
@@ -317,6 +213,7 @@ service cloud.firestore {
     // 6. Schedule Archives Collection
     match /schedule_archives/{archiveId} {
       allow get: if isValidId(archiveId) && isAuthorizedUser();
+      // Cost-optimized list query: no get()/exists() in allow list
       allow list: if isBootstrappedAdmin() ||
                   (isSignedIn() && (resource.data.createdBy == request.auth.uid || resource.data.visibility == 'team'));
       allow create: if isValidId(archiveId) &&
@@ -390,86 +287,6 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isValidId(backupId) &&
                     (isGeneralManager() || (isAuthorizedUser() && existing().createdBy == request.auth.uid));
-    }
-
-    // 9. Chunked Active Schedule Slices
-    match /schedule_chunks/{chunkId} {
-      allow get: if isValidId(chunkId) && isAuthorizedUser();
-      allow list: if isBootstrappedAdmin() ||
-                  (isSignedIn() && resource.data.scheduleId == 'team_active');
-      allow create: if isValidId(chunkId) &&
-                    isAuthorizedUser() &&
-                    isValidScheduleChunk(incoming()) &&
-                    incoming().chunkId == chunkId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow update: if isValidId(chunkId) &&
-                    isAuthorizedUser() &&
-                    isValidScheduleChunk(incoming()) &&
-                    incoming().chunkId == existing().chunkId &&
-                    incoming().scheduleId == existing().scheduleId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow delete: if isValidId(chunkId) && isAuthorizedUser();
-    }
-
-    // 10. Shared Team Settings Collection
-    match /team_settings/{settingId} {
-      allow get: if isValidId(settingId) && isAuthorizedUser();
-      allow list: if false;
-      allow create: if isValidId(settingId) &&
-                    isAuthorizedUser() &&
-                    isValidTeamSettings(incoming()) &&
-                    incoming().settingId == settingId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow update: if isValidId(settingId) &&
-                    isAuthorizedUser() &&
-                    isValidTeamSettings(incoming()) &&
-                    incoming().settingId == existing().settingId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow delete: if isValidId(settingId) && isGeneralManager();
-    }
-
-    // 11. Route Segments Collection (Keyed by sanitized المسار)
-    match /route_segments/{segmentId} {
-      allow get: if isValidId(segmentId) && isAuthorizedUser();
-      allow list: if isBootstrappedAdmin() ||
-                  (isSignedIn() && resource.data.routeCode is string);
-      allow create: if isValidId(segmentId) &&
-                    isAuthorizedUser() &&
-                    isValidRouteSegment(incoming()) &&
-                    incoming().segmentId == segmentId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow update: if isValidId(segmentId) &&
-                    isAuthorizedUser() &&
-                    isValidRouteSegment(incoming()) &&
-                    incoming().segmentId == existing().segmentId &&
-                    incoming().routeCode == existing().routeCode &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow delete: if isValidId(segmentId) && isGeneralManager();
-    }
-
-    // 12. Shared Route Meta & Import State
-    match /route_meta/{metaId} {
-      allow get: if isValidId(metaId) && isAuthorizedUser();
-      allow list: if false;
-      allow create: if isValidId(metaId) &&
-                    isAuthorizedUser() &&
-                    isValidRouteMeta(incoming()) &&
-                    incoming().metaId == metaId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow update: if isValidId(metaId) &&
-                    isAuthorizedUser() &&
-                    isValidRouteMeta(incoming()) &&
-                    incoming().metaId == existing().metaId &&
-                    incoming().updatedBy == request.auth.uid &&
-                    incoming().updatedAt == request.time;
-      allow delete: if isValidId(metaId) && isGeneralManager();
     }
   }
 }

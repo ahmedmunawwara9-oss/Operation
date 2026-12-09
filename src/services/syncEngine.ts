@@ -38,10 +38,7 @@ export function getCanonicalTripKey(t: Partial<Trip>): string {
   const date = String(t.tripDate || '').trim();
   const dep = String(t.departureTime || '').trim();
   const bus = String(t.busId || '').trim();
-  if (num) {
-    return `${date}|${num}|${dep}`;
-  }
-  return `${date}|BUS:${bus}|${dep}`;
+  return `${num}|${date}|${dep}|${bus}`;
 }
 
 export function filterActiveTrips(trips: Trip[]): Trip[] {
@@ -118,7 +115,7 @@ export function softDeleteTrips(
  * Ensures Firestore arrays stay within the 500-item rule limit while preserving all active trips
  * first and keeping the most recent soft-deleted tombstones to prevent stale cache resurrection.
  */
-export function capTripsForCloudStorage(trips: Trip[], maxCount: number = 10000): Trip[] {
+export function capTripsForCloudStorage(trips: Trip[], maxCount: number = 500): Trip[] {
   const active = trips.filter((t) => t.deleted !== true);
   if (active.length >= maxCount) {
     return active.slice(0, maxCount);
@@ -229,7 +226,6 @@ export function diffTripOperationalFields(cloudTrip: Trip, localTrip: Trip): Tri
     });
   }
 
-  checkString('tripType', 'نوع المقطع');
   checkString('notes', 'ملاحظات');
 
   return diffs;
@@ -241,7 +237,6 @@ export function buildFullTripsSignature(trips: Trip[]): string {
       [
         t.id,
         t.tripNumber,
-        t.tripType || '',
         t.busId,
         t.driverName,
         t.origin,
@@ -252,8 +247,6 @@ export function buildFullTripsSignature(trips: Trip[]): string {
         t.actualStatus || '',
         t.actualDepartureTime || '',
         t.actualArrivalTime || '',
-        t.confirmedDepartureAt || '',
-        t.confirmedDepartureBy || '',
         t.delayMinutes || 0,
         t.notes || '',
         t.deleted ? '1' : '0',
@@ -400,7 +393,7 @@ export function analyzeAndMergePerTrip(params: {
   const recommended: 'local' | 'cloud' =
     effectiveLocalDocMs > effectiveCloudDocMs ? 'local' : 'cloud';
 
-  const cappedMerged = capTripsForCloudStorage(mergedTrips, 10000);
+  const cappedMerged = capTripsForCloudStorage(mergedTrips, 500);
   const needsCloudPush =
     buildFullTripsSignature(cappedMerged) !== buildFullTripsSignature(cloudTrips);
 

@@ -32,11 +32,11 @@ export const KPICards: React.FC<KPICardsProps> = ({
       value: delayedCount,
       subtitle: delayedCount === 0 ? 'لا توجد تأخيرات' : 'تأخير نشط · اضغط للعرض',
       subtitleAlert: delayedCount > 0,
-      topStripClass: delayedCount === 0 ? 'border-t-[#1E9E63]' : 'border-t-[#D92D20]',
+      topStripClass: delayedCount === 0 ? 'border-t-[#22A06B]' : 'border-t-[#D92D20]',
       Icon: delayedCount === 0 ? CheckCircle2 : AlertTriangle,
       iconWrapperClass:
         delayedCount === 0
-          ? 'bg-[#1E9E63]/10 text-[#1E9E63] dark:bg-[#1E9E63]/20 dark:text-emerald-300'
+          ? 'bg-[#22A06B]/10 text-[#22A06B] dark:bg-[#22A06B]/20 dark:text-emerald-300'
           : 'bg-[#D92D20]/12 text-[#D92D20] dark:bg-[#D92D20]/25 dark:text-red-300',
     },
     {
@@ -45,10 +45,10 @@ export const KPICards: React.FC<KPICardsProps> = ({
       value: kpis.inProgressTrips,
       subtitle: `${onRoadBuses} حافلة`,
       subtitleAlert: false,
-      topStripClass: 'border-t-[#2E76C1]',
+      topStripClass: 'border-t-[#2E7CF6]',
       Icon: Bus,
       iconWrapperClass:
-        'bg-[#2E76C1]/10 text-[#2E76C1] dark:bg-[#2E76C1]/20 dark:text-blue-300',
+        'bg-[#2E7CF6]/10 text-[#2E7CF6] dark:bg-[#2E7CF6]/20 dark:text-blue-300',
     },
     {
       id: 'upcoming',
@@ -56,10 +56,10 @@ export const KPICards: React.FC<KPICardsProps> = ({
       value: kpis.upcomingTrips,
       subtitle: kpis.upcomingTrips === 0 ? 'لا توجد رحلات قادمة' : 'بانتظار الانطلاق',
       subtitleAlert: false,
-      topStripClass: 'border-t-[#9B84D6]',
+      topStripClass: 'border-t-[#64748B]',
       Icon: Clock,
       iconWrapperClass:
-        'bg-[#F4F0FB] text-[#5B33B8] dark:bg-slate-700/70 dark:text-slate-300',
+        'bg-[#64748B]/12 text-[#5B7083] dark:bg-slate-700/70 dark:text-slate-300',
     },
     {
       id: 'completed',
@@ -67,10 +67,10 @@ export const KPICards: React.FC<KPICardsProps> = ({
       value: kpis.completedTrips,
       subtitle: `${kpis.completedTrips} من ${kpis.totalTrips} · ${completedPct}%`,
       subtitleAlert: false,
-      topStripClass: 'border-t-[#1E9E63]',
+      topStripClass: 'border-t-[#22A06B]',
       Icon: CheckCircle2,
       iconWrapperClass:
-        'bg-[#1E9E63]/10 text-[#1E9E63] dark:bg-[#1E9E63]/20 dark:text-emerald-300',
+        'bg-[#22A06B]/10 text-[#22A06B] dark:bg-[#22A06B]/20 dark:text-emerald-300',
     },
     {
       id: 'all',
@@ -81,10 +81,10 @@ export const KPICards: React.FC<KPICardsProps> = ({
           ? `منها ${kpis.conflictCount} متعارضة`
           : `${kpis.uniqueBusesCount} حافلة مجدولة`,
       subtitleAlert: kpis.conflictCount > 0,
-      topStripClass: 'border-t-[#2D0184] dark:border-t-[#9B84D6]',
+      topStripClass: 'border-t-[#31037F] dark:border-t-[#9366F5]',
       Icon: CalendarDays,
       iconWrapperClass:
-        'bg-[#2D0184]/10 text-[#2D0184] dark:bg-[#2D0184]/35 dark:text-[#E4DCF5]',
+        'bg-[#31037F]/10 text-[#31037F] dark:bg-[#31037F]/35 dark:text-[#C4B5FD]',
     },
   ];
 
@@ -109,12 +109,12 @@ export const KPICards: React.FC<KPICardsProps> = ({
             key={card.id}
             type="button"
             onClick={handleCardClick}
-            className={`min-w-0 w-full rounded-2xl p-4 text-right flex flex-col justify-between gap-2.5 border-t-4 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D0184]/30 ${
+            className={`min-w-0 w-full rounded-2xl p-4 text-right flex flex-col justify-between gap-2.5 border-t-4 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31037F]/30 ${
               hasDelays
                 ? 'bg-[#D92D20]/[0.07] dark:bg-[#D92D20]/15 border border-[#D92D20]/45 dark:border-[#D92D20]/60 card-delayed-pulse'
-                : 'card-white hover:border-[#9B84D6]'
+                : 'card-white hover:border-[#4A9FD8]'
             } ${card.topStripClass} ${
-              isSelected && !isDelayedCard ? 'ring-2 ring-[#2D0184]/35' : ''
+              isSelected && !isDelayedCard ? 'ring-2 ring-[#4A9FD8]/50' : ''
             }`}
           >
             {/* Top row: Title + Small Status Icon */}
@@ -123,7 +123,7 @@ export const KPICards: React.FC<KPICardsProps> = ({
                 className={`text-[14px] font-bold leading-snug truncate ${
                   hasDelays
                     ? 'text-[#D92D20] dark:text-red-300'
-                    : 'text-[#5B5670] dark:text-slate-200'
+                    : 'text-[#444444] dark:text-slate-200'
                 }`}
               >
                 {card.title}
@@ -142,7 +142,7 @@ export const KPICards: React.FC<KPICardsProps> = ({
                 className={`text-[36px] font-extrabold font-mono tabular-nums leading-none ${
                   hasDelays
                     ? 'text-[#D92D20] dark:text-red-400'
-                    : 'text-[#2D0184] dark:text-slate-100'
+                    : 'text-[#483878] dark:text-slate-100'
                 }`}
               >
                 {card.value}
@@ -154,7 +154,7 @@ export const KPICards: React.FC<KPICardsProps> = ({
               className={`text-[13px] font-semibold leading-tight truncate tabular-nums ${
                 card.subtitleAlert
                   ? 'text-[#D92D20] dark:text-red-300'
-                  : 'text-[#5B5670] dark:text-slate-300'
+                  : 'text-[#5B7083] dark:text-slate-300'
               }`}
               title={card.subtitle}
             >
